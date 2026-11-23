@@ -148,8 +148,9 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
   personal best, and grey taken. Every slot cell has a text name, taken and closed cells
   are hatched, your cells carry a dot, and a legend spells it out. Contrast was checked
   against WCAG AA (text 4.5:1, slot cells and control outlines 3:1).
-- The booking form leaves validation to the server (`noValidate`), so its 400 and 409
-  messages appear in the page's live region exactly as the API sends them.
+- The browser checks form input before submission. Booking also checks the selected
+  duration against the loaded slot strip. The server still validates every request and
+  decides conflicts based on current data; its errors appear in the page's live region.
 - Styling is plain CSS. Every colour, typeface, weight, size, space, duration and curve is
   a custom property in `tokens.css`, and the 3D scene reads the same tokens with `cssVar()`.
   The rules live in one partial per part (`styles/components/buttons.css`,

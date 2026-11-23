@@ -201,8 +201,7 @@ export const api = {
 
   bookings: (date?: string | null, signal?: AbortSignal) =>
     request<BookingsResponse>(`/bookings${query({ date })}`, { signal }),
-  /** durationMinutes is sent as typed (null when empty); the server validates it. */
-  createBooking: (rigId: number, start: string, durationMinutes: number | null) =>
+  createBooking: (rigId: number, start: string, durationMinutes: number) =>
     request<Booking>('/bookings', {
       method: 'POST',
       json: { rig_id: rigId, start, duration_minutes: durationMinutes },

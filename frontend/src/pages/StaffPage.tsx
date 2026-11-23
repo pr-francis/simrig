@@ -55,6 +55,11 @@ function LapForm({
       onError({ kind: 'error', title: 'Type the lap as minutes, seconds and thousandths, for example 1:23.456.' })
       return
     }
+    if (lapMs < 10_000 || lapMs > 900_000) {
+      setInvalid(true)
+      onError({ kind: 'error', title: 'Lap time must be between 0:10.000 and 15:00.000.' })
+      return
+    }
     setInvalid(false)
     setSaving(true)
     try {
@@ -78,10 +83,10 @@ function LapForm({
   }
 
   return (
-    <form className="lap-form" onSubmit={submit} noValidate aria-label={`Record a lap for ${booking.user.name}`}>
+    <form className="lap-form" onSubmit={submit} aria-label={`Record a lap for ${booking.user.name}`}>
       <div className="field">
         <label htmlFor={ids.track}>Track</label>
-        <select id={ids.track} value={trackId} onChange={(event) => setTrackId(event.target.value)}>
+        <select id={ids.track} required value={trackId} onChange={(event) => setTrackId(event.target.value)}>
           {tracks.map((track) => (
             <option key={track.id} value={track.id}>
               {track.name}
@@ -91,7 +96,7 @@ function LapForm({
       </div>
       <div className="field">
         <label htmlFor={ids.car}>Car</label>
-        <select id={ids.car} value={carId} onChange={(event) => setCarId(event.target.value)}>
+        <select id={ids.car} required value={carId} onChange={(event) => setCarId(event.target.value)}>
           {cars.map((car) => (
             <option key={car.id} value={car.id}>
               {car.name}
@@ -107,6 +112,7 @@ function LapForm({
           inputMode="decimal"
           autoComplete="off"
           placeholder="1:23.456"
+          required
           value={time}
           aria-invalid={invalid}
           aria-describedby={ids.hint}

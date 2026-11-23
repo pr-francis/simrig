@@ -27,7 +27,13 @@ export function BookPage() {
 
   const rig = useLoad((signal) => api.rig(id, date, signal), [id, date])
   const rigs = useLoad((signal) => api.rigs({ date }, signal), [date])
-  useTitle(rig.data ? `Book ${rig.data.rig.name}` : 'Book a rig')
+  // useLoad keeps the previous response while a different date or rig loads.
+  const day = rig.data?.date === date && rig.data.rig.id === id ? rig.data : null
+  const current = day?.rig
+  const slots = current?.slots ?? []
+  const startIndex = slots.findIndex((slot) => slot.start === start)
+  const chosen = slots[startIndex]
+  useTitle(current ? `Book ${current.name}` : 'Book a rig')
 
   function setQuery(changes: Record<string, string>) {
     const next = new URLSearchParams(params)
@@ -40,13 +46,34 @@ export function BookPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!day || rig.loading || rig.error) return
+
+    const minutes = Number(duration)
+    // Some browsers tolerate small rounding errors when checking a number input's step.
+    const slotCount = minutes / day.slot_minutes
+    if (!DURATIONS.includes(minutes) || !Number.isInteger(slotCount)) {
+      setInvalidField('duration_minutes')
+      setMessage({ kind: 'error', title: `Choose a duration in whole ${day.slot_minutes}-minute slots.` })
+      return
+    }
+    const session = slots.slice(startIndex, startIndex + slotCount)
+    let problem: string | undefined
+    if (!chosen || chosen.state !== 'free') {
+      problem = 'Choose a free start time.'
+    } else if (session.length < slotCount) {
+      problem = `This session would end after closing at ${day.closing}. Choose an earlier start or a shorter duration.`
+    } else if (session.some((slot) => slot.state !== 'free')) {
+      problem = 'Part of this session is already booked. Choose a different start time or a shorter duration.'
+    }
+    if (problem) {
+      setInvalidField('start')
+      setMessage({ kind: 'error', title: problem })
+      return
+    }
+
     setSubmitting(true)
     setMessage(null)
     setInvalidField(null)
-    // The browser does not block bad values here (noValidate): the server decides,
-    // and its 400 or 409 message is shown below.
-    const typed = Number(duration)
-    const minutes = duration.trim() !== '' && Number.isFinite(typed) ? typed : null
     try {
       const booking = await api.createBooking(id, `${date}T${start}`, minutes)
       setMessage({
@@ -94,11 +121,6 @@ export function BookPage() {
     )
   }
 
-  const current = rig.data?.rig
-  const slots = current?.slots ?? []
-  const chosen = slots.find((slot) => slot.start === start)
-  const chosenUnavailable = chosen !== undefined && chosen.state !== 'free'
-
   return (
     <div className="page">
       <div className="page-head">
@@ -144,13 +166,13 @@ export function BookPage() {
           <SlotLegend />
           <h3 className="panel__subtitle">Before you book</h3>
           <ul className="rules" id="booking-rules">
-            <li>Sessions start on the hour or half hour, last 30, 60, 90 or 120 minutes, and end by closing at 22:00.</li>
+            <li>Sessions start on the hour or half hour, last 30, 60, 90 or 120 minutes, and end by closing{day ? ` at ${day.closing}` : ''}.</li>
             <li>A session cannot overlap another booking on the same rig.</li>
             <li>You can hold two upcoming bookings at a time.</li>
           </ul>
         </section>
 
-        <form className="form panel" onSubmit={submit} noValidate aria-describedby="booking-rules">
+        <form className="form panel" onSubmit={submit} aria-describedby="booking-rules">
           <div className="field">
             <label htmlFor={ids.rig}>Rig</label>
             <select
@@ -175,6 +197,7 @@ export function BookPage() {
               type="date"
               value={date}
               min={today}
+              required
               onChange={(event) => event.target.value && setQuery({ date: event.target.value, start: '' })}
             />
           </div>
@@ -184,6 +207,7 @@ export function BookPage() {
             <select
               id={ids.start}
               value={start}
+              required
               aria-invalid={invalidField === 'start'}
               onChange={(event) => setQuery({ start: event.target.value })}
             >
@@ -195,7 +219,7 @@ export function BookPage() {
                 </option>
               ))}
             </select>
-            {chosenUnavailable ? (
+            {chosen && chosen.state !== 'free' ? (
               <p className="hint hint--warn">
                 {start} is no longer free on this rig. Choose another start time.
               </p>
@@ -211,6 +235,7 @@ export function BookPage() {
               min={30}
               max={120}
               step={30}
+              required
               list={`${ids.duration}-list`}
               value={duration}
               aria-invalid={invalidField === 'duration_minutes'}
@@ -228,7 +253,7 @@ export function BookPage() {
           </div>
 
           <div className="actions">
-            <button type="submit" className="btn btn--primary" disabled={submitting || !start}>
+            <button type="submit" className="btn btn--primary" disabled={submitting || !day || rig.loading || !!rig.error}>
               {submitting ? 'Booking' : 'Book this session'}
             </button>
             {!start ? <span className="hint">Choose a start time first.</span> : null}
