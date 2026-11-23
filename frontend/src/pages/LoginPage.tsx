@@ -19,6 +19,17 @@ function errorMessage(error: unknown): NoticeMessage {
   }
 }
 
+function signupProblem(name: string, email: string, password: string) {
+  const nameLength = [...name].length
+  if (nameLength < 2 || nameLength > 40) return { field: 'name', title: 'Name must be 2 to 40 characters.' }
+  if (email.length > 254) return { field: 'email', title: 'Email must be 254 characters or fewer.' }
+  const passwordLength = [...password].length
+  if (passwordLength < 8 || passwordLength > 128) {
+    return { field: 'password', title: 'Password must be 8 to 128 characters.' }
+  }
+  return null
+}
+
 export function LoginPage() {
   useTitle('Log in')
   const [params] = useSearchParams()
@@ -61,11 +72,19 @@ export function LoginPage() {
 
   async function submitSignup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const name = signup.name.trim()
+    const problem = signupProblem(name, signup.email, signup.password)
+    if (problem) {
+      setSignupField(problem.field)
+      setSignupMessage({ kind: 'error', title: problem.title })
+      return
+    }
+
     setBusy(true)
     setSignupMessage(null)
     setSignupField(null)
     try {
-      enter((await api.register(signup.name, signup.email, signup.password)).user)
+      enter((await api.register(name, signup.email, signup.password)).user)
     } catch (error) {
       setSignupField(error instanceof ApiError ? (error.field ?? null) : null)
       setSignupMessage(errorMessage(error))
@@ -113,13 +132,14 @@ export function LoginPage() {
           <Notice message={loginMessage} />
         </form>
 
-        <form className="form" onSubmit={submitSignup} aria-labelledby="signup-title" noValidate>
+        <form className="form" onSubmit={submitSignup} aria-labelledby="signup-title">
           <h2 id="signup-title">New player</h2>
           <div className="field">
             <label htmlFor={ids.name}>Name</label>
             <input
               id={ids.name}
               autoComplete="name"
+              required
               value={signup.name}
               aria-invalid={signupField === 'name'}
               onChange={(event) => setSignup({ ...signup, name: event.target.value })}
@@ -131,6 +151,9 @@ export function LoginPage() {
               id={ids.newEmail}
               type="email"
               autoComplete="email"
+              required
+              pattern={String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`}
+              title="Use an email address with a full domain, for example player@example.com."
               value={signup.email}
               aria-invalid={signupField === 'email'}
               onChange={(event) => setSignup({ ...signup, email: event.target.value })}
@@ -142,13 +165,14 @@ export function LoginPage() {
               id={ids.newPassword}
               type="password"
               autoComplete="new-password"
+              required
               value={signup.password}
               aria-invalid={signupField === 'password'}
               aria-describedby={ids.passwordHint}
               onChange={(event) => setSignup({ ...signup, password: event.target.value })}
             />
             <p className="hint" id={ids.passwordHint}>
-              At least 8 characters.
+              8 to 128 characters.
             </p>
           </div>
           <div className="actions">
