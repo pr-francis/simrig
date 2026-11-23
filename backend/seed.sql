@@ -36,12 +36,12 @@ INSERT INTO tracks (id, name, country, length_km, centreline_path) VALUES
 -- named as the browser fetches it: /models/<file>, never a path on disk. A car whose file is
 -- missing or fails to load shows its class's built-in design instead
 -- (frontend/src/scenes/cars). A NULL palette keeps the model's own paint and shows no
--- swatches. Steps and the #rotate, #length, #hide and #paint options: docs/CAR_MODELS.md.
+-- swatches. The finish option applies only to the selected paint slots: docs/CAR_MODELS.md.
 INSERT INTO cars (id, name, class, model_path, palette) VALUES
-  (1, 'Porsche Carrera GT',   'GT',   '/models/2004_porsche_carrera_gt.glb#metal=0.55',        '["#9fa3a8", "#d50000", "#0e1013"]'),
-  (2, 'Pagani Zonda F',       'Road', '/models/2005_pagani_zonda_f.glb',                       NULL),
-  (3, 'BMW M3 GTR',           'GT',   '/models/2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb',     NULL),
-  (4, 'Lamborghini Countach', 'Road', '/models/2021_lamborghini_countach_lpi_800-4.glb',       NULL);
+  (1, 'Porsche Carrera GT',   'GT',   '/models/2004_porsche_carrera_gt.glb', '["#9fa3a8", "#d50000", "#0e1013"]'),
+  (2, 'Pagani Zonda F',       'Road', '/models/2005_pagani_zonda_f.glb', NULL),
+  (3, 'BMW M3 GTR',           'GT',   '/models/2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb', NULL),
+  (4, 'Lamborghini Countach', 'Road', '/models/2021_lamborghini_countach_lpi_800-4.glb', NULL);
 
 -- Real Formula 1 pole laps from the 2025 season, typed in by hand.
 -- Sources are listed on the /credits page and in docs/ASSETS.md.

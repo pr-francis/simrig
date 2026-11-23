@@ -141,8 +141,8 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
   The 404 page keeps the gravel-trap picture to itself.
 - The cursor looks at the car. Moving it eases a look position that swings the camera a
   little round the car and turns the car towards it (`scenes/garage/Pointer.tsx`), so the
-  reflections slide over the paint; a warm light follows the cursor round the car, the body
-  leans as the camera pulls away, and a click spins the car about three quarters of a lap. Touch is left out, because a drag already turns the car;
+  fixed studio lights reflect across the paint. The body leans as the camera pulls away,
+  and a click spins the car about three quarters of a lap. Touch is left out, because a drag already turns the car;
   under reduced motion the cursor does nothing and the camera cuts between cars.
 - Timing colours always come with text. Purple means yours or fastest, green free or a
   personal best, and grey taken. Every slot cell has a text name, taken and closed cells

@@ -6,12 +6,13 @@
  */
 import { useEffect, useMemo } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei'
+import { ContactShadows, MeshReflectorMaterial } from '@react-three/drei'
 import { DataTexture, EquirectangularReflectionMapping, NeutralToneMapping, Vector3 } from 'three'
 import { DESIGNS } from '../scenes/cars/designs'
 import { buildCar } from '../scenes/cars/design'
 import { paintColours } from '../scenes/cars/palette'
 import type { DesignId } from '../scenes/cars/design'
+import { StudioLighting } from '../scenes/garage/StudioLighting'
 
 const params = new URLSearchParams(window.location.search)
 const designId = (params.get('car') ?? 'gt') as DesignId
@@ -64,12 +65,7 @@ function View({ name }: { name: string }) {
         }}
       >
         <color attach="background" args={['#050608']} />
-        <Environment files="/env/studio.hdr" environmentIntensity={0.9} resolution={256}>
-          <Lightformer form="rect" intensity={3} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[12, 1.4, 1]} />
-          <Lightformer form="rect" intensity={1.6} position={[-7, 2.2, 0]} rotation-y={Math.PI / 2} scale={[10, 0.6, 1]} />
-          <Lightformer form="rect" intensity={1.6} position={[7, 2.2, 0]} rotation-y={-Math.PI / 2} scale={[10, 0.6, 1]} />
-          <Lightformer form="ring" intensity={2} position={[0, 3, -9]} scale={4} />
-        </Environment>
+        <StudioLighting />
         <Car />
         <fog attach="fog" args={['#050608', 14, 29]} />
         <mesh rotation-x={-Math.PI / 2}>

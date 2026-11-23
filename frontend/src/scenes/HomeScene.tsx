@@ -1,8 +1,8 @@
 /**
  * Home: the garage. Every car from the cars table is parked in a row across the view;
- * scrolling the page slides the camera along the row on a spring (one car per section), and
- * the studio light follows the camera, so the car you are looking at is lit and its
- * neighbours fall into shadow. The cursor swings the camera and turns the car a little;
+ * scrolling the page slides the camera along the row on a spring (one car per section).
+ * The selected car catches the studio reflections and its neighbours fall into shadow.
+ * The cursor swings the camera and turns the car a little;
  * dragging sideways turns it fully, and it keeps the drag's momentum when you let go.
  *
  * The parts, one per file in scenes/garage:
@@ -11,7 +11,7 @@
  *   Bay            a car's turntable, shadow, paint and roll-in
  *   CameraRig      the camera's travel along the row, driven by the scroll
  *   Turntable      the drag that turns the chosen car
- *   Pointer        the cursor's pull on the camera and the car
+ *   Pointer        the cursor's pull on the camera and the car under fixed lighting
  *   controller.ts  the springs and tweens all of these drive (no React)
  */
 import { useEffect, useMemo } from 'react'
@@ -33,7 +33,7 @@ function Garage({ cars }: { cars: Car[] }) {
       ))}
       <CameraRig cars={cars} garage={garage} />
       <Turntable garage={garage} />
-      <Pointer garage={garage} count={cars.length} />
+      <Pointer garage={garage} />
     </>
   )
 }

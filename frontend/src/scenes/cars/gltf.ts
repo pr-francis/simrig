@@ -11,6 +11,7 @@
  *   /models/my-car.glb#length=4.2         metres from nose to tail (default 4.6)
  *   /models/my-car.glb#paint=Body         the material(s) the swatches repaint
  *   /models/my-car.glb#metal=0.65         how metallic the repainted paint looks, 0 to 1
+ *   /models/my-car.glb#finish=metallic   opt the selected paint into a layered finish
  *   /models/my-car.glb#hide=Ground,Plane  leave out parts that are not the car
  * Join several with &: /models/my-car.glb#rotate=180&length=4.2
  *
@@ -32,8 +33,19 @@ import {
 } from 'three'
 import type { BuiltCar } from './design'
 import type { CarMaterials } from './materials'
+import { finishWindowGlass, isWindowGlass } from './glassFinish.ts'
+import { finishModelPaint, type PaintFinish } from './paintFinish.ts'
 
 export const CAR_LENGTH = 4.6 // metres, the procedural cars' length
+
+// Paint slots are properties of these assets, not of the database that happened to
+// seed them. Older installations and fresh ones should render the same model alike.
+const BUNDLED_PAINT: Record<string, { paint: string; finish: PaintFinish }> = {
+  '/models/2004_porsche_carrera_gt.glb': { paint: 'c1_paint', finish: 'metallic' },
+  '/models/2005_pagani_zonda_f.glb': { paint: 'pagaanivehicle_exterior_mm_ext1', finish: 'metallic' },
+  '/models/2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb': { paint: 'mmat_carpaint_blue1', finish: 'gloss' },
+  '/models/2021_lamborghini_countach_lpi_800-4.glb': { paint: 'material.012', finish: 'gloss' },
+}
 
 export interface ModelOptions {
   /** degrees about the vertical, applied after the long side is turned onto the car's axis */
@@ -46,6 +58,8 @@ export interface ModelOptions {
   hide: string[]
   /** metalness of the paint material(s), 0 to 1; null keeps the model's own */
   metal: number | null
+  /** null keeps the model's own finish */
+  finish: PaintFinish | null
 }
 
 /** Split a model_path into the file to fetch and the options after its #. */
@@ -56,17 +70,20 @@ export function parseModelPath(path: string): { url: string; options: ModelOptio
   const rotate = Number(params.get('rotate') ?? 0)
   const length = Number(params.get('length') ?? CAR_LENGTH)
   const metal = params.get('metal') === null ? Number.NaN : Number(params.get('metal'))
+  const bundled = BUNDLED_PAINT[url]
+  const finish = params.get('finish')?.trim().toLowerCase() ?? bundled?.finish
   return {
     url,
     options: {
       rotate: Number.isFinite(rotate) ? rotate : 0,
       length: Number.isFinite(length) && length > 1 && length < 12 ? length : CAR_LENGTH,
-      paint: (params.get('paint') ?? '').trim().toLowerCase() || 'paint',
+      paint: params.get('paint')?.trim().toLowerCase() || bundled?.paint || 'paint',
       hide: (params.get('hide') ?? '')
         .split(',')
         .map((name) => name.trim().toLowerCase())
         .filter(Boolean),
       metal: Number.isFinite(metal) && metal >= 0 && metal <= 1 ? metal : null,
+      finish: finish === 'gloss' || finish === 'metallic' ? finish : null,
     },
   }
 }
@@ -159,14 +176,23 @@ export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint:
 
   // Own copies of the materials, so repainting this car never touches the cached model.
   const lit: MeshStandardMaterial[] = []
+  const paints: MeshStandardMaterial[] = []
+  let windows = 0
   const owned: Material[] = []
+  const { finish } = options
   model.traverse((object) => {
     const mesh = object as Mesh
     if (!mesh.isMesh) return
     const copy = (material: Material) => {
-      const clone = material.clone()
+      const paint = isStandard(material) && material.name.toLowerCase().includes(options.paint) ? material : null
+      const window = isStandard(material) && isWindowGlass(material)
+      const clone = window ? finishWindowGlass(material) : paint && finish ? finishModelPaint(paint, finish) : material.clone()
       owned.push(clone)
-      if (isStandard(clone)) lit.push(clone)
+      if (isStandard(clone)) {
+        lit.push(clone)
+        if (paint) paints.push(clone)
+        if (window) windows += 1
+      }
       return clone
     }
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(copy) : copy(mesh.material)
@@ -206,26 +232,25 @@ export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint:
     )
   }
 
-  // Paint: every matching material shares one colour, so a swatch repaints the whole body.
-  const paints = lit.filter((material) => material.name.toLowerCase().includes(options.paint))
-  const shared = paints[0]?.color ?? new Color()
-  for (const material of paints) material.color = shared
-  if (paints.length && initialPaint) shared.set(initialPaint)
-  // Paint takes its colour from the swatch alone. Some files bake a tint into the paint's
-  // vertex colours (a yellow-green roof on a silver car), which would multiply into it.
+  // Only swatchable paint shares a colour. A car without a palette keeps each authored tint.
+  const shared = new Color(initialPaint ?? 'white')
   for (const material of paints) {
-    material.vertexColors = false
-    material.needsUpdate = true
+    if (initialPaint) {
+      material.color = shared
+      // A tint baked into the vertices would multiply into the chosen swatch.
+      material.vertexColors = false
+    }
+    if (options.metal !== null) material.metalness = options.metal
   }
-  // A body authored in flat black has no metal in it; once repainted it needs some to read as paint.
-  if (options.metal !== null) for (const material of paints) material.metalness = options.metal
   const names = [...new Set(lit.map((material) => material.name || '(unnamed)'))]
   lines.push(
     paints.length
-      ? `swatches repaint ${paints.length} material(s): ${[...new Set(paints.map((m) => `"${m.name}"`))].join(', ')}`
+      ? `${initialPaint ? 'swatches repaint' : 'found'} ${paints.length} material(s): ` +
+        [...new Set(paints.map((m) => `"${m.name}"`))].join(', ') + (finish ? ` (${finish} finish)` : '')
       : `no material named like "${options.paint}", so this car keeps its own paint and shows no swatches ` +
           `(its materials: ${names.slice(0, 12).join(', ')}${names.length > 12 ? ', ...' : ''}; pick one with #paint=<name>)`,
   )
+  if (windows) lines.push(`forward IBL glass on ${windows} window material(s)`)
 
   const root = new Group()
   root.name = 'car:model'

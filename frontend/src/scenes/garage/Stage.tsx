@@ -6,13 +6,12 @@
 import { useEffect, useMemo } from 'react'
 import { CanvasTexture, DataTexture, EquirectangularReflectionMapping } from 'three'
 import { useThree } from '@react-three/fiber'
-import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei'
+import { MeshReflectorMaterial } from '@react-three/drei'
 import { cssVar } from '../../lib/cssVar'
 import { AZIMUTH } from './controller'
+import { StudioLighting } from './StudioLighting'
 
 const FLOOR_LIGHT = 70 // 0-255: brightness of the floor's own flat environment
-
-const STUDIO_HDR = '/env/studio.hdr'
 
 export function Stage() {
   const narrow = useThree((state) => state.size.width < 640)
@@ -55,12 +54,7 @@ export function Stage() {
       {/* CameraRig places the fog just behind the car at the current zoom. */}
       <fog attach="fog" args={[colours.pit, 20, 35]} />
 
-      <Environment files={STUDIO_HDR} environmentIntensity={0.9} resolution={256}>
-        <Lightformer form="rect" intensity={3} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[12, 1.4, 1]} />
-        <Lightformer form="rect" intensity={1.6} position={[-7, 2.2, 0]} rotation-y={Math.PI / 2} scale={[10, 0.6, 1]} />
-        <Lightformer form="rect" intensity={1.6} position={[7, 2.2, 0]} rotation-y={-Math.PI / 2} scale={[10, 0.6, 1]} />
-        <Lightformer form="ring" intensity={2} position={[0, 3, -9]} scale={4} />
-      </Environment>
+      <StudioLighting />
 
       <group rotation-y={AZIMUTH}>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.002, 0]} renderOrder={-1}>

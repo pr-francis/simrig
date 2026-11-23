@@ -71,7 +71,7 @@ export function StoryHud() {
           </p>
           <p className="story-hud__name">{car.name}</p>
           <Swatches car={car} />
-          <p className="story-hud__hint">Move the cursor to light the car, click to spin it, drag to turn it.</p>
+          <p className="story-hud__hint">Move the cursor to change the view, click to spin the car, or drag to turn it.</p>
         </div>
       ) : null}
     </aside>

@@ -33,7 +33,7 @@ measured on the demo laptop.
 | three.js, React Three Fiber and drei load in their own chunk, only on a route with a scene | Pages without 3D load about 97 KB of gzipped JavaScript instead of about 390 KB |
 | The canvas is created once and kept; hidden routes set `frameloop="never"` | No WebGL work off the home page, and no context churn when coming back |
 | `frameloop="demand"` when the turntable is paused, the hero is scrolled away or motion is reduced | The GPU idles unless something changes |
-| Transmission glass replaced with plain transparent glass | Saves one extra scene render per frame |
+| Transmission glass replaced with forward IBL/Fresnel glass | Saves the extra scene render used by screen-space transmission |
 | Reflection render target 512 px (256 px on phones) | The blurred reflection looks the same at a quarter of the cost |
 | Contact shadows and the environment cube render once (`frames={1}`) | No per-frame shadow or environment passes |
 | Device pixel ratio capped at 2, 1.5 on phones | Bounds the pixel count on high-density screens |

@@ -38,8 +38,8 @@ All four of the seed's cars use model files, shown one per section of the home p
 Sketchfab downloads whose licence and author are recorded in the file's own metadata. Each was
 compressed with glTF Transform (command in `docs/CAR_MODELS.md`: meshopt geometry, WebP
 textures at 2048 px at most), and nothing else was changed in the file. The Porsche's paint
-was authored flat black, so the seed gives it a silver, carmine and basalt palette and
-`#metal=0.55`, which the app applies when it draws the car.
+was authored flat black, so the seed gives it a silver, carmine and basalt palette. The app
+applies the bundled paint and glass presets at render time, as described in `docs/CAR_MODELS.md`.
 
 | File | Car in the seed | Source and author | Licence | How it was made |
 | --- | --- | --- | --- | --- |
