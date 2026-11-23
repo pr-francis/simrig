@@ -21,6 +21,7 @@ from .common import (
     parse_start,
     require_staff,
     require_user,
+    slot_length,
     to_minute,
     to_stamp,
 )
@@ -117,10 +118,15 @@ def create_booking():
     if not is_id(rig_id):
         raise ApiError(400, "Choose a rig.", "rig_id")
     start = parse_start(data.get("start"))
+    slot = int(slot_length().total_seconds() // 60)
+    if (start.hour * 60 + start.minute) % slot:
+        raise ApiError(400, "Sessions start on the hour or the half hour.", "start")
     if not is_int(minutes):
         raise ApiError(400, "Duration must be a whole number of minutes.", "duration_minutes")
     if not MIN_MINUTES <= minutes <= MAX_MINUTES:
         raise ApiError(400, "Duration must be between 30 and 120 minutes.", "duration_minutes")
+    if minutes % slot:
+        raise ApiError(400, "Duration must be 30, 60, 90 or 120 minutes.", "duration_minutes")
     end = start + timedelta(minutes=minutes)
 
     with write_transaction() as db:

@@ -36,6 +36,10 @@ Nothing else is installed. The evidence script uses the Python standard library 
 - **Opening hours are a server rule.** The proposal lists the J2 checks; on top of them the
   server rejects sessions outside 10:00 to 22:00 with a 400. Without it, a booking made with
   curl at 03:00 would exist but never appear on any slot strip.
+- **Sessions sit on the 30-minute slot grid.** The server also rejects a start that is not on
+  the hour or half hour, and a duration that is not 30, 60, 90 or 120 minutes, with a 400. The
+  form only offers those values; without the rule, a 45-minute booking sent with curl would
+  leave half a slot that nobody could book.
 - **Staff do not book.** `POST /api/bookings` is for players; staff get a 403. Staff run
   sessions on the staff page.
 - **Cancelling is a soft delete.** `DELETE /api/bookings/<id>` sets the status to

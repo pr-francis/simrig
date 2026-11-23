@@ -217,7 +217,7 @@ export function HomePage() {
             <ol className="steps">
               <li>
                 <h3>Book a slot</h3>
-                <p>Pick a rig and a free start time, then choose 30 to 120 minutes. You can hold two upcoming sessions.</p>
+                <p>Pick a rig and a free start time, then choose 30, 60, 90 or 120 minutes. You can hold two upcoming sessions.</p>
               </li>
               <li>
                 <h3>Check in at the lab</h3>

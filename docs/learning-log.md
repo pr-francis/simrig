@@ -21,7 +21,7 @@ Follow a single click from the browser to the database and back. Open the files 
 4. Flask routes it to `create_booking` in `backend/api/bookings.py`. `require_user()` in
    `backend/api/common.py` reads the user id from the signed cookie and loads the user from the
    database, so the role cannot be faked from the browser.
-5. The handler validates the body (types, 30 to 120 minutes), then opens `write_transaction()`
+5. The handler validates the body (types, the half-hour grid, 30 to 120 minutes), then opens `write_transaction()`
    from `backend/db.py`. Inside the lock it checks the rig, the start time, opening hours, the
    overlap query and the two-booking limit. Any failure raises `ApiError`, which the error
    handler in `backend/app.py` turns into `{"error": ...}` with a 400 or 409, and the rollback

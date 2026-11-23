@@ -119,7 +119,9 @@ Checked in this order, all on the server:
 | Logged in | 401 |
 | Player account (staff run sessions, they do not book) | 403 |
 | Body is a JSON object with an integer `rig_id`, a `start` like `YYYY-MM-DDTHH:MM` and an integer `duration_minutes` | 400 |
+| Start on the hour or half hour (the 30-minute slot grid) | 400, `field: start` |
 | Duration between 30 and 120 minutes | 400, `field: duration_minutes` |
+| Duration in whole 30-minute slots (30, 60, 90 or 120) | 400, `field: duration_minutes` |
 | Rig exists | 400, `field: rig_id` |
 | Rig is active, not in maintenance | 409 |
 | Start time is in the future | 400 |

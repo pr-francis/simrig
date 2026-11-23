@@ -135,7 +135,7 @@ export function BookPage() {
           <SlotLegend />
           <h3 className="panel__subtitle">Before you book</h3>
           <ul className="rules" id="booking-rules">
-            <li>Sessions last 30 to 120 minutes and fit inside opening hours, 10:00 to 22:00.</li>
+            <li>Sessions start on the hour or half hour, last 30, 60, 90 or 120 minutes, and end by closing at 22:00.</li>
             <li>A session cannot overlap another booking on the same rig.</li>
             <li>You can hold two upcoming bookings at a time.</li>
           </ul>
@@ -214,7 +214,7 @@ export function BookPage() {
               ))}
             </datalist>
             <p className="hint" id={ids.durationHint}>
-              Between 30 and 120 minutes.
+              30, 60, 90 or 120 minutes.
             </p>
           </div>
 

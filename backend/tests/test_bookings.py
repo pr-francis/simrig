@@ -43,8 +43,8 @@ def test_valid_booking_returns_201_and_stores_a_booked_row(app, client):
     assert (row["start_time"], row["end_time"]) == (f"{TOMORROW}T18:00", f"{TOMORROW}T19:00")
 
 
-@pytest.mark.parametrize("minutes", [30, 120])
-def test_duration_limits_are_inclusive(client, minutes):
+@pytest.mark.parametrize("minutes", [30, 60, 90, 120])
+def test_every_whole_slot_duration_is_accepted(client, minutes):
     login(client, PLAYER_ID)
 
     assert book(client, RIG_VR, f"{TOMORROW}T12:00", minutes).status_code == 201
@@ -82,6 +82,31 @@ def test_duration_outside_30_to_120_minutes_returns_400_and_saves_nothing(app, c
 
     assert res.status_code == 400
     assert res.get_json()["field"] == "duration_minutes"
+    assert count_bookings(app) == before
+
+
+@pytest.mark.parametrize("minutes", [31, 45, 59, 100, 119])
+def test_duration_off_the_30_minute_grid_returns_400_and_saves_nothing(app, client, minutes):
+    """Slots are 30 minutes, so a 45-minute session would leave half a slot nobody can book."""
+    login(client, PLAYER_ID)
+    before = count_bookings(app)
+
+    res = book(client, RIG_VR, f"{TOMORROW}T18:00", minutes)
+
+    assert res.status_code == 400
+    assert res.get_json()["field"] == "duration_minutes"
+    assert count_bookings(app) == before
+
+
+@pytest.mark.parametrize("time", ["18:15", "18:01", "18:45", "18:59"])
+def test_start_off_the_hour_or_half_hour_returns_400_and_saves_nothing(app, client, time):
+    login(client, PLAYER_ID)
+    before = count_bookings(app)
+
+    res = book(client, RIG_VR, f"{TOMORROW}T{time}", 60)
+
+    assert res.status_code == 400
+    assert res.get_json()["field"] == "start"
     assert count_bookings(app) == before
 
 
@@ -200,9 +225,10 @@ def test_overlapping_booking_on_the_same_rig_returns_409_and_saves_nothing(app, 
     ("start", "minutes"),
     [
         (f"{TOMORROW}T17:30", 60),   # ends inside the existing session
+        (f"{TOMORROW}T18:30", 60),   # starts inside it
         (f"{TOMORROW}T18:00", 60),   # identical
-        (f"{TOMORROW}T18:15", 30),   # inside
-        (f"{TOMORROW}T17:00", 120),  # covers it
+        (f"{TOMORROW}T18:00", 30),   # inside, starting together
+        (f"{TOMORROW}T17:30", 120),  # covers it
     ],
 )
 def test_every_kind_of_overlap_is_rejected(client, start, minutes):
