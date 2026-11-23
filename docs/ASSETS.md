@@ -5,7 +5,7 @@ how it was produced. All of them are served from our own origin; nothing loads f
 
 | File | Source | Licence | How it was made |
 | --- | --- | --- | --- |
-| The four cars (`frontend/src/scenes/cars/`) | Designed and built in code for SimRig: bodies lofted from cross-sections, wheels, wings and paint as three.js geometry and shaders | Ours | TypeScript; no model files |
+| The built-in cars (`frontend/src/scenes/cars/`), which stand in for any car whose model file fails | Designed and built in code for SimRig: bodies lofted from cross-sections, wheels, wings and paint as three.js geometry and shaders | Ours | TypeScript; no model files |
 | `frontend/public/posters/{formula,gt,prototype,concept}.avif` and `-portrait.avif` (2 to 12 KB each) | Stills of our own garage, one per car | Ours | Headless Chrome at 1440 x 900 and 390 x 844 under reduced motion, page chrome hidden, converted to AVIF at quality 52 |
 | `frontend/public/env/studio.hdr` (1K, 1.7 MB) | [Studio Small 03](https://polyhaven.com/a/studio_small_03) by Sergej Majboroda, Poly Haven. Copied from the `pmndrs/drei-assets` GitHub repository, which mirrors Poly Haven's 1K file | [CC0](https://polyhaven.com/license) | Downloaded once at build time and committed; drei's presets are not used |
 | `frontend/public/draco/` (decoder, 250 KB) | Google's Draco decoder as three.js ships it (`three/examples/jsm/libs/draco/gltf`) | [Apache 2.0](https://github.com/google/draco/blob/main/LICENSE) | Copied unchanged, so Draco-compressed model files decode without a CDN |
@@ -34,17 +34,31 @@ A model file shown in place of a built-in car goes in `frontend/public/models/`,
 `docs/CAR_MODELS.md` describes. Each one gets a row here (file, author and source, licence,
 what was changed, such as compression) and a line in the 3D cars section of `/credits`.
 
-Three of the seed's cars use model files; the Formula Hybrid has none and keeps its built-in
-car. All three are Sketchfab downloads whose licence and author are recorded in the file's own
-metadata. Each was compressed with glTF Transform (command in `docs/CAR_MODELS.md`: meshopt
-geometry, WebP textures at 2048 px at most), and nothing else was changed.
+All four of the seed's cars use model files, shown one per section of the home page. All are
+Sketchfab downloads whose licence and author are recorded in the file's own metadata. Each was
+compressed with glTF Transform (command in `docs/CAR_MODELS.md`: meshopt geometry, WebP
+textures at 2048 px at most), and nothing else was changed in the file. The Porsche's paint
+was authored flat black, so the seed gives it a silver, carmine and basalt palette and
+`#metal=0.55`, which the app applies when it draws the car.
 
 | File | Car in the seed | Source and author | Licence | How it was made |
 | --- | --- | --- | --- | --- |
-| `2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb` | GT3 | [2005 BMW M3 E46 GTR - NFS Most Wanted](https://sketchfab.com/3d-models/2005-bmw-m3-e46-gtr-nfs-most-wanted-2999936a393340c0a389c6bd31961a63) by Ddiaz Design | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) | Compressed, 6.0 MB to 1.1 MB |
-| `2021_lamborghini_countach_lpi_800-4.glb` | LMP2 | [2021 Lamborghini Countach LPI 800-4](https://sketchfab.com/3d-models/2021-lamborghini-countach-lpi-800-4-d76b94884432422b966d1a7f8815afb5) by Lexyc16 | [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/) | Compressed, 14.3 MB to 1.9 MB |
-| `2004_porsche_carrera_gt.glb` | Concept GT | [2004 Porsche Carrera GT](https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058) by Ddiaz Design | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | Compressed, 18.1 MB to 2.5 MB |
+| `2004_porsche_carrera_gt.glb` | Porsche Carrera GT | [2004 Porsche Carrera GT](https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058) by Ddiaz Design | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | Compressed, 18.1 MB to 2.5 MB |
+| `2005_pagani_zonda_f.glb` | Pagani Zonda F | [2005 Pagani Zonda F](https://sketchfab.com/3d-models/2005-pagani-zonda-f-708ee246211244a88aa3c36f0f21f4df) by Ddiaz Design | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) | Compressed, 3.5 MB to 0.9 MB |
+| `2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb` | BMW M3 GTR | [2005 BMW M3 E46 GTR - NFS Most Wanted](https://sketchfab.com/3d-models/2005-bmw-m3-e46-gtr-nfs-most-wanted-2999936a393340c0a389c6bd31961a63) by Ddiaz Design | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) | Compressed, 6.0 MB to 1.1 MB |
+| `2021_lamborghini_countach_lpi_800-4.glb` | Lamborghini Countach | [2021 Lamborghini Countach LPI 800-4](https://sketchfab.com/3d-models/2021-lamborghini-countach-lpi-800-4-d76b94884432422b966d1a7f8815afb5) by Lexyc16 | [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/) | Compressed, 14.3 MB to 1.9 MB |
 
-The BMW and Lamborghini licences are non-commercial, which suits a coursework project but
-rules out commercial use. The BMW's share-alike term means the compressed file in this
-repository stays under CC BY-NC-SA 4.0 as well.
+The BMW, Zonda and Lamborghini licences are non-commercial, which suits a coursework project
+but rules out commercial use. The BMW's and the Zonda's share-alike term means the compressed
+files in this repository stay under CC BY-NC-SA 4.0 as well.
+
+## Pictures
+
+Concept images supplied by the team for SimRig, from the project's `artifacts/` folder, resized
+and converted to WebP (nothing else was changed). They are served from `frontend/public/images/`.
+
+| File | Used for | How it was made |
+| --- | --- | --- |
+| `rig-single.webp`, `rig-triple.webp`, `rig-vr.webp` (640 px wide) | The picture beside each rig on the home page's day board, by its setup | Cropped to the rig from the single-screen, triple-screen and VR concept images |
+| `closing-gravel.webp` (1920 px), `closing-gravel-portrait.webp` | The home page's closing screen | The night gravel-trap image, resized; the portrait file is its right-hand crop |
+| `poster-porsche.webp`, `poster-bmw.webp` | A still of the first car while its model loads, and in place of the 3D view without WebGL | The front view cropped from the showcase boards of each model |

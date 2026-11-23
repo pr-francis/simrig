@@ -3,19 +3,20 @@
  * section carries the page's dealt moment (iris-opens), mounted from public/assets/moments.
  */
 import { useRef } from 'react'
+import type { Car } from '../../api'
 import { useMoment } from '../../lib/useMoment'
 import { StatusTag } from '../bits'
 
 /** The three steps of a session, each beside the piece of SimRig it ends in. */
-export function BookingSteps() {
+export function BookingSteps({ car }: { car: Car | null }) {
   const section = useRef<HTMLElement>(null)
   useMoment(section)
   return (
-    <section className="screen screen--surface" id="booking" aria-labelledby="booking-title" ref={section} data-moment="iris-opens">
+    <section className="screen" id="booking" data-story aria-labelledby="booking-title" ref={section} data-moment="iris-opens">
       <div className="wrap">
         <h2 id="booking-title">How booking works</h2>
         <p className="section-intro">Three steps from a free slot to a time on the board.</p>
-        <ol className="steps">
+        <ol className="steps" data-ui>
           <li>
             <span className="steps__number time" aria-hidden="true">1</span>
             <h3>Book a rig</h3>
@@ -53,7 +54,7 @@ export function BookingSteps() {
             <p>Staff record each lap with its track and car, and your best one goes on the leaderboard.</p>
             <div className="steps__panel" aria-hidden="true">
               <p className="steps__panel-head">
-                Monza <span className="dim">GT3</span>
+                Monza <span className="dim">{car?.name ?? 'Your car'}</span>
               </p>
               <p className="steps__lap">
                 <span className="time time--pb">1:47.902</span> <span className="chip chip--pb">Personal best</span>

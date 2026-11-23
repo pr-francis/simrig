@@ -1,9 +1,9 @@
 """Leaderboard: each player's best lap for a track and car, with the gap to a real pole lap."""
 
 from backend.tests.helpers import (
-    CONCEPT,
-    FORMULA,
-    GT3,
+    COUNTACH,
+    BMW,
+    ZONDA,
     MONZA,
     PLAYER_ID,
     RIG_VR,
@@ -14,7 +14,7 @@ from backend.tests.helpers import (
 )
 
 
-def board(client, track=MONZA, car=FORMULA):
+def board(client, track=MONZA, car=BMW):
     res = client.get(f"/api/leaderboard?track={track}&car={car}")
     assert res.status_code == 200
     return res.get_json()
@@ -23,7 +23,7 @@ def board(client, track=MONZA, car=FORMULA):
 def test_best_lap_per_player_in_order(client):
     rows = board(client)["rows"]
 
-    # Hand-checked against seed.sql: Monza, Formula Hybrid
+    # Hand-checked against seed.sql: Monza, BMW M3 GTR
     assert [(r["name"], r["best_lap_ms"]) for r in rows] == [
         ("Omar Hassan", 80418),
         ("Salma Khaled", 80977),
@@ -52,15 +52,15 @@ def test_gaps_to_leader_previous_car_and_pro(client):
 
 
 def test_track_and_car_are_described(client):
-    body = board(client, MONZA, GT3)
+    body = board(client, MONZA, ZONDA)
 
     assert body["track"]["name"] == "Monza"
-    assert body["car"]["name"] == "GT3"
+    assert body["car"]["name"] == "Pagani Zonda F"
     assert [r["best_lap_ms"] for r in body["rows"]] == [107902, 108344, 109910, 111207]
 
 
 def test_board_without_laps_is_empty(client):
-    body = board(client, MONZA, CONCEPT)
+    body = board(client, MONZA, COUNTACH)
 
     assert body["rows"] == []
     assert body["reference"]["lap_ms"] == 78792
@@ -73,7 +73,7 @@ def test_new_lap_updates_the_leaderboard(client):
     client.patch(f"/api/bookings/{booking_id}", json={"status": "checked_in"})
     client.post(
         f"/api/bookings/{booking_id}/laps",
-        json={"track_id": MONZA, "car_id": FORMULA, "lap_ms": 79950},
+        json={"track_id": MONZA, "car_id": BMW, "lap_ms": 79950},
     )
 
     rows = board(client)["rows"]
@@ -90,7 +90,7 @@ def test_is_me_marks_the_logged_in_players_row(client):
     client.patch(f"/api/bookings/{booking_id}", json={"status": "checked_in"})
     client.post(
         f"/api/bookings/{booking_id}/laps",
-        json={"track_id": MONZA, "car_id": FORMULA, "lap_ms": 90000},
+        json={"track_id": MONZA, "car_id": BMW, "lap_ms": 90000},
     )
     login(client, PLAYER_ID)
 

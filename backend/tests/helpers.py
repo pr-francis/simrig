@@ -18,7 +18,7 @@ RIG_VR = 5            # Ascari, VR
 RIG_VR_2 = 6          # Casino, VR
 
 MONZA, SPA, SUZUKA = 1, 2, 3
-FORMULA, GT3, LMP2, CONCEPT = 1, 2, 3, 4
+PORSCHE, ZONDA, BMW, COUNTACH = 1, 2, 3, 4
 
 TODAY = "2026-11-23"
 TOMORROW = "2026-11-24"

@@ -1,6 +1,6 @@
-/** The chosen car's leaderboards: each track's top five, side by side like timing screens. */
+/** One car's leaderboards: each track's top five, side by side like timing screens. */
 import { Link } from 'react-router'
-import { api, type Track } from '../../api'
+import { api, type Car, type Track } from '../../api'
 import { driverCode, formatGap, formatLap } from '../../lib/format'
 import { useLoad } from '../../lib/hooks'
 import { useStore } from '../../store'
@@ -71,13 +71,13 @@ function TrackTower({ track, carId }: { track: Track; carId: number }) {
   )
 }
 
-export function Leaderboards() {
+/** The section carries its own car: the one the camera is on while this section is on screen. */
+export function Leaderboards({ car }: { car: Car | null }) {
   const tracks = useLoad((signal) => api.tracks(signal), [])
   const garage = useStore((state) => state.garage)
-  const carId = useStore((state) => state.carId)
-  const car = garage?.find((c) => c.id === carId) ?? null
+  const carId = car?.id ?? null
   return (
-    <section className="screen" id="board" aria-labelledby="board-title">
+    <section className="screen" id="board" data-story aria-labelledby="board-title">
       <div className="wrap">
         <h2 id="board-title">{car ? `${car.name} leaderboards` : 'Leaderboards'}</h2>
         <p className="section-intro">

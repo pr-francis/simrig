@@ -87,7 +87,7 @@ export default function App() {
           <SceneCanvas sceneKey={sceneKey} />
         </Suspense>
       ) : null}
-      <main id="main" ref={mainRef} data-3d={sceneKey ?? undefined}>
+      <main id="main" ref={mainRef} data-3d={sceneKey ?? undefined} data-webgl={String(webgl)}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/rigs" element={<RigsPage />} />

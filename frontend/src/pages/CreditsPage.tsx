@@ -17,9 +17,23 @@ export function CreditsPage() {
             <dd>
               The garage's built-in cars are designed and built in code for SimRig: bodies lofted from cross-sections, with
               wheels, wings and paint drawn by three.js. One stands in for any car whose model file is missing or does not
-              load.
+              load. The four cars the home page scrolls through are models, credited below.
             </dd>
             <dt>Models</dt>
+            <dd>
+              <a href="https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058">
+                2004 Porsche Carrera GT
+              </a>{' '}
+              by Ddiaz Design, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, compressed with glTF
+              Transform.
+            </dd>
+            <dd>
+              <a href="https://sketchfab.com/3d-models/2005-pagani-zonda-f-708ee246211244a88aa3c36f0f21f4df">
+                2005 Pagani Zonda F
+              </a>{' '}
+              by Ddiaz Design, <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, compressed
+              with glTF Transform.
+            </dd>
             <dd>
               <a href="https://sketchfab.com/3d-models/2005-bmw-m3-e46-gtr-nfs-most-wanted-2999936a393340c0a389c6bd31961a63">
                 2005 BMW M3 E46 GTR - NFS Most Wanted
@@ -34,12 +48,10 @@ export function CreditsPage() {
               by Lexyc16, <a href="http://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, compressed with glTF
               Transform.
             </dd>
+            <dt>Pictures</dt>
             <dd>
-              <a href="https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058">
-                2004 Porsche Carrera GT
-              </a>{' '}
-              by Ddiaz Design, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, compressed with glTF
-              Transform.
+              The rig pictures on the home page, the closing screen and the stills of the Porsche and the BMW are concept
+              images supplied by the team for SimRig, resized and converted to WebP.
             </dd>
           </dl>
         </section>

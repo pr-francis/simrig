@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLAYER = ("player@simrig.test", "simrig-player")
 STAFF = ("staff@simrig.test", "simrig-staff")
 VR_RIG = 5  # Ascari
-MONZA, FORMULA = 1, 1
+MONZA, BMW = 1, 3  # BMW M3 GTR, the car with most of the seeded laps
 
 
 class Client:
@@ -164,7 +164,7 @@ def before_restart(run: Run, day: str, state_file: Path) -> None:
                "200 with an empty rigs list", status == 200 and body["rigs"] == [],
                {"method": "GET", "url": path}, status, headers, body)
 
-    path = f"/api/leaderboard?track={MONZA}&car={FORMULA}"
+    path = f"/api/leaderboard?track={MONZA}&car={BMW}"
     status, headers, body = anon.call("GET", path)
     rows = body.get("rows", []) if isinstance(body, dict) else []
     ok = status == 200 and rows == sorted(rows, key=lambda r: r["best_lap_ms"]) and all("gap_to_pro_ms" in r for r in rows)
@@ -286,11 +286,11 @@ def after_restart(run: Run, state_file: Path) -> None:
 
     laps_before = run.count("lap_times")
     status, headers, body = staff.call("POST", f"/api/bookings/{booking_id}/laps",
-                                       {"track_id": MONZA, "car_id": FORMULA, "lap_ms": 79950})
+                                       {"track_id": MONZA, "car_id": BMW, "lap_ms": 79950})
     run.record("J3 lap before check-in", "Laps only on checked-in or completed bookings",
                "409 and no new lap row", status == 409 and run.count("lap_times") == laps_before,
                {"method": "POST", "url": f"/api/bookings/{booking_id}/laps",
-                "body": {"track_id": MONZA, "car_id": FORMULA, "lap_ms": 79950}}, status, headers, body,
+                "body": {"track_id": MONZA, "car_id": BMW, "lap_ms": 79950}}, status, headers, body,
                {"laps_before": laps_before, "laps_after": run.count("lap_times")})
 
     status, headers, body = staff.call("PATCH", f"/api/bookings/{booking_id}", {"status": "checked_in"})
@@ -300,7 +300,7 @@ def after_restart(run: Run, state_file: Path) -> None:
                {"method": "PATCH", "url": f"/api/bookings/{booking_id}", "body": {"status": "checked_in"}},
                status, headers, body, {"after": after})
 
-    lap = {"track_id": MONZA, "car_id": FORMULA, "lap_ms": 79950}
+    lap = {"track_id": MONZA, "car_id": BMW, "lap_ms": 79950}
     status, headers, body = staff.call("POST", f"/api/bookings/{booking_id}/laps", lap)
     rows = run.query("SELECT booking_id, track_id, car_id, lap_ms, recorded_by FROM lap_times WHERE booking_id = ?", booking_id)
     run.record("J3 staff add lap", "POST /api/bookings/<id>/laps adds a lap",
@@ -320,11 +320,11 @@ def after_restart(run: Run, state_file: Path) -> None:
                "status completed with the lap attached", bool(mine) and mine["status"] == "completed" and mine["laps"],
                {"method": "GET", "url": "/api/bookings"}, status, headers, body)
 
-    status, headers, body = player.call("GET", f"/api/leaderboard?track={MONZA}&car={FORMULA}")
+    status, headers, body = player.call("GET", f"/api/leaderboard?track={MONZA}&car={BMW}")
     me = [r for r in body["rows"] if r["is_me"]]
     run.record("New lap on the leaderboard", "The new lap shows on the leaderboard",
                "the player's row with best_lap_ms 79950", bool(me) and me[0]["best_lap_ms"] == 79950,
-               {"method": "GET", "url": f"/api/leaderboard?track={MONZA}&car={FORMULA}"}, status, headers, body)
+               {"method": "GET", "url": f"/api/leaderboard?track={MONZA}&car={BMW}"}, status, headers, body)
 
     security(run, anon, player)
 

@@ -25,12 +25,12 @@ says where to look first when something goes wrong.
 | `api.ts` | Every call to `/api`, typed |
 | `store.ts` | State shared between pages and the canvas (Zustand) |
 | `pages/` | One component per route |
-| `components/` | Pieces several pages use: header and footer, slot strip, notices, status tags, the garage picker and plate |
-| `components/home/` | The home page, one file per section: `Hero`, `RigsToday`, `Leaderboards`, `BookingSteps` |
-| `lib/` | Formatting, hooks, the moment loader and `log.ts` |
+| `components/` | Pieces several pages use: header and footer, slot strip, notices, status tags, the paint swatches (`Garage.tsx`) |
+| `components/home/` | The home page, one file per section: `Hero`, `RigsToday`, `Leaderboards`, `BookingSteps`, and `StoryHud` (section dots and the car's caption) |
+| `lib/` | Formatting, hooks, the moment loader, `log.ts`, and `story.ts` (scroll position to car index and section fade) |
 | `scenes/SceneCanvas.tsx`, `scenes/registry.ts` | The canvas and which route draws which scene |
 | `scenes/HomeScene.tsx` | The garage, put together from `scenes/garage/` |
-| `scenes/garage/` | `Stage` (lights, floor, fog), `GarageCar` (procedural or model), `ProceduralCar`, `ModelCar`, `Bay` (turntable, shadow, paint, roll-in), `CameraRig`, `Turntable`, and `controller.ts` and `motion.ts`, the springs and tweens with no React in them |
+| `scenes/garage/` | `Stage` (lights, floor, fog), `GarageCar` (procedural or model), `ProceduralCar`, `ModelCar`, `Bay` (turntable, shadow, paint, roll-in), `CameraRig` (travels along the row with the scroll), `Turntable` (drag), `Pointer` (cursor), and `controller.ts` and `motion.ts`, the springs and tweens with no React in them |
 | `scenes/cars/` | The procedural cars: `loft.ts` builds bodies from cross-sections, `parts.ts` wheels and wings, `materials.ts` paint and light, one file per design (`formula`, `gt`, `prototype`, `concept`), and `gltf.ts`, which fits a model file into a bay |
 | `lab/` | Development only: the car lab page (`/lab.html?car=gt&views=front,side`) and the garage's test data with its toggle (`/?cars=worst`) |
 | `styles/index.css` | The stylesheet's order: tokens, base, shell, components, pages, home, phone overrides |
@@ -38,7 +38,7 @@ says where to look first when something goes wrong.
 | `styles/*/` | One file per part, named like the component it styles (`components/buttons.css`, `home/garage.css`) |
 
 `frontend/public/` holds files served as they are: `models/` for car model files,
-`posters/` for the hero stills, `env/` for the studio light, `draco/` for the Draco decoder
+`posters/` for the hero stills, `images/` for the rig, car and closing pictures, `env/` for the studio light, `draco/` for the Draco decoder
 and `assets/moments/` for the booking section's moment, which stays unedited.
 
 ## Debugging

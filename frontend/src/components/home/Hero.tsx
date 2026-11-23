@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import { Link } from 'react-router'
 import { useStore } from '../../store'
 import { designFor } from '../../scenes/cars/designs'
-import { CarPicker, CarPlate, TurntableSwitch } from '../Garage'
+import { modelPoster } from '../../scenes/cars/posters'
 
 /** Tells the scene whether the hero is on screen, so the turntable stops when scrolled away. */
 function useHeroVisibility(ref: RefObject<HTMLElement | null>) {
@@ -27,13 +27,20 @@ function useHeroVisibility(ref: RefObject<HTMLElement | null>) {
 }
 
 /**
- * The poster for the chosen car: a still of its class's built-in car. A car shown from a
- * model file has none: the hero stays dark until its file has loaded and it rolls in, so
- * its bay never flashes a different car first. None either until the cars are known.
+ * The poster for the first car, a still that stands in until the 3D view has drawn it. A
+ * built-in car's poster is a still of its design; a model car's is a still of the model
+ * (scenes/cars/posters.ts). A model car with no still has none: the hero stays dark until
+ * its file has loaded, so its bay never flashes a different car first. None either until
+ * the cars are known.
  */
-function posterFor(car: { class: string; model_path: string | null } | null): string | null {
-  if (!car || car.model_path) return null
-  return designFor(car.class)
+function posterFor(car: { class: string; model_path: string | null } | null): { src: string; portrait?: string } | null {
+  if (!car) return null
+  if (car.model_path) {
+    const src = modelPoster(car.model_path)
+    return src ? { src } : null
+  }
+  const design = designFor(car.class)
+  return { src: `/posters/${design}.avif`, portrait: `/posters/${design}-portrait.avif` }
 }
 
 export function Hero() {
@@ -42,32 +49,33 @@ export function Hero() {
   const webgl = useStore((state) => state.webgl)
   const sceneReady = useStore((state) => state.sceneReady)
   const garage = useStore((state) => state.garage)
-  const carId = useStore((state) => state.carId)
+  const modelsReady = useStore((state) => state.modelsReady)
   const [failedPoster, setFailedPoster] = useState<string | null>(null)
   // Once the poster has faded out over the drawn garage it leaves the page; it comes back
   // if the scene goes away.
   const [posterGone, setPosterGone] = useState(false)
 
-  const car = garage?.find((c) => c.id === carId) ?? null
+  // The hero shows the first car whatever the page scrolls to, as the poster is its still.
+  const car = garage?.[0] ?? null
   const poster = posterFor(car)
-  // The poster covers the hero until the 3D garage has drawn, then gives way to it.
-  // Without WebGL it stays, and shows whichever car is chosen.
-  const posterHidden = webgl && sceneReady
+  // The poster covers the hero until the 3D garage has drawn the car, then gives way to it.
+  // Without WebGL it stays.
+  const posterHidden = webgl && sceneReady && (!car?.model_path || Boolean(modelsReady[car.id]))
   if (!posterHidden && posterGone) setPosterGone(false)
 
   return (
-    <section className="hero" data-enter ref={heroRef} aria-labelledby="hero-title">
-      {poster && poster !== failedPoster && !(posterHidden && posterGone) ? (
+    <section className="hero" id="top" data-story data-enter ref={heroRef} aria-labelledby="hero-title">
+      {poster && poster.src !== failedPoster && !(posterHidden && posterGone) ? (
         <picture
-          key={poster}
+          key={poster.src}
           className="hero__poster"
           data-hidden={posterHidden}
           onTransitionEnd={() => {
             if (posterHidden) setPosterGone(true)
           }}
         >
-          <source media="(max-width: 56rem)" srcSet={`/posters/${poster}-portrait.avif`} type="image/avif" />
-          <img src={`/posters/${poster}.avif`} alt="" onError={() => setFailedPoster(poster)} />
+          {poster.portrait ? <source media="(max-width: 56rem)" srcSet={poster.portrait} type="image/avif" /> : null}
+          <img src={poster.src} alt="" onError={() => setFailedPoster(poster.src)} />
         </picture>
       ) : null}
       <div className="hero__inner wrap">
@@ -93,15 +101,10 @@ export function Hero() {
             </Link>
           </div>
         </div>
-        {garage && car ? (
-          <div className="garage" data-interactive data-rise="2">
-            <CarPicker cars={garage} carId={carId} />
-            <div className="garage__side">
-              <CarPlate car={car} cars={garage} />
-              {webgl ? <TurntableSwitch /> : null}
-            </div>
-          </div>
-        ) : null}
+        <a className="hero__cue" href="#today" data-rise="2">
+          <span>Scroll</span>
+          <span className="hero__cue-line" aria-hidden="true" />
+        </a>
       </div>
     </section>
   )

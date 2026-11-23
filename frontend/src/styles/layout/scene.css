@@ -19,11 +19,36 @@
   touch-action: pan-y;
 }
 
-/* On a page with a 3D scene, clicks and drags in empty areas reach the canvas below. */
-main[data-3d] {
+/* On a page with a 3D scene, clicks and drags in empty areas reach the canvas below: the
+   car can be dragged wherever the words are not. On a wide screen the words are the
+   children of each section's .wrap, and the 38% beside them is empty; on a phone the
+   panel of words is the whole .wrap and the spacer above it is empty. */
+main[data-3d],
+main[data-3d] .screen {
   pointer-events: none;
 }
 
-main[data-3d] .screen {
+main[data-3d] .screen > .wrap {
   pointer-events: auto;
+}
+
+@media (min-width: 64rem) {
+  main[data-3d] .screen > .wrap {
+    pointer-events: none;
+  }
+
+  main[data-3d] .screen > .wrap > * {
+    pointer-events: auto;
+  }
+}
+
+/* Without WebGL there is no car, so no room is kept for one. */
+main[data-webgl='false'] .screen::before {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  main[data-webgl='false'] .screen > .wrap {
+    padding-right: 0;
+  }
 }

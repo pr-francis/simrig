@@ -1,18 +1,24 @@
-/* The home page's one-screen sections: rigs free today, leaderboards, how booking works, the close. */
+/* The home page's scroll story after the hero: rigs free today, leaderboards, how booking works, the close. */
 
-/* --- Screens: below the hero every home section is exactly one screen ---------------- */
+/* --- Screens: the home sections after the hero ------------------------------------- */
+
+/* Each section is a screen of the scroll story. On a wide screen it is exactly one viewport
+   tall and transparent, with its words in the left 62% and the section's car drawn behind
+   the right 38% by the shared canvas. On a phone the car has the top of the screen to
+   itself: each section starts with a spacer that shows it, and its words sit on an opaque
+   panel that slides up over the car, so the next car is revealed by the next spacer. */
 
 .screen {
   position: relative;
   z-index: var(--layer-content);
   display: block;
-  min-height: 100svh;
-  padding: var(--space-section-top) var(--gutter) var(--space-section-bottom);
-  background: var(--color-pit);
+  padding: 0;
 }
 
-.screen--surface {
-  background: var(--color-monitor);
+.screen::before {
+  content: '';
+  display: block;
+  height: 38svh;
 }
 
 .wrap {
@@ -21,11 +27,11 @@
   margin: 0 auto;
 }
 
-/* A section's content sits above any layer beside it (the moment's stage is drawn above it
-   on purpose, with its own z-index, while it opens). */
 .screen > .wrap {
   position: relative;
   z-index: 1;
+  padding: var(--space-6) var(--gutter) var(--space-7);
+  background: var(--color-pit);
 }
 
 .screen h2 {
@@ -47,9 +53,36 @@
   margin-top: var(--space-5);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .screen {
+    display: grid;
+    align-content: center;
     height: 100svh;
+    padding: var(--space-section-top) var(--gutter) var(--space-section-bottom);
+  }
+
+  .screen::before {
+    display: none;
+  }
+
+  /* The words keep to the left 62% of the page's grid; the right 38% is the car's. */
+  .screen > .wrap {
+    padding: 0 38% 0 0;
+    background: none;
+    /* The section fades and drifts a little as it comes in and leaves, so the sections
+       replace each other. lib/story.ts sets --away (0 to 1) and --shift (-1 to 1). */
+    opacity: calc(1 - var(--away, 0));
+    transform: translate3d(0, calc(var(--shift, 0) * 3.5rem), 0);
+    will-change: opacity, transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen > .wrap,
+  .hero > .hero__inner {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
   }
 }
 
@@ -58,22 +91,45 @@
    puts the second column on the page grid's middle line. */
 .day-board {
   display: grid;
-  gap: var(--space-6) var(--space-5);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 64rem) {
-  .day-board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* A rig is its setup's picture beside its name over its strip of slots. */
+.day-board__rig {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-areas: 'thumb name' 'thumb strip';
+  gap: var(--space-1) var(--space-4);
+  align-content: start;
+  align-items: center;
+}
+
+.day-board__rig > .setup-thumb {
+  grid-area: thumb;
+}
+
+.day-board__rig > .day-board__name {
+  grid-area: name;
+}
+
+.day-board__rig > :last-child {
+  grid-area: strip;
+}
+
+/* On a phone the picture sits beside the name only, so the strip keeps the full width. */
+@media (max-width: 40rem) {
+  .day-board__rig {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    grid-template-areas: 'thumb name' 'strip strip';
+    row-gap: var(--space-2);
   }
 }
 
-.day-board__rig {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
+.day-board__rig[data-maintenance] .setup-thumb {
+  filter: grayscale(1) brightness(0.6);
 }
 
 .day-board__name {
@@ -83,7 +139,7 @@
   gap: 0 var(--space-3);
   font-stretch: var(--stretch-condensed);
   font-weight: var(--weight-heavy);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   line-height: var(--leading-snug);
 }
 
@@ -153,8 +209,8 @@
 
 .tower--compact th,
 .tower--compact td {
-  padding-left: var(--space-3);
-  padding-right: var(--space-3);
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
 }
 
 @media (max-width: 64rem) {
@@ -260,15 +316,73 @@
   }
 }
 
+/* Beside the car the steps stack: number, words, then the piece of SimRig the step ends in. */
+@media (min-width: 64rem) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .steps > li {
+    grid-template-columns: 2rem minmax(0, 1fr) 15rem;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'n t a' 'n p a';
+    gap: var(--space-1) var(--space-4);
+    padding-top: var(--space-4);
+  }
+
+  .steps__number {
+    grid-area: n;
+  }
+
+  .steps h3 {
+    grid-area: t;
+    font-size: var(--text-2xl);
+  }
+
+  .steps li > p {
+    grid-area: p;
+  }
+
+  .steps__panel {
+    grid-area: a;
+    align-self: start;
+    min-height: 0;
+    margin-top: 0;
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
 /* The home page ends on one closing screen: the main action, then the footer's facts and
-   links at its foot, inside the same .wrap. */
+   links at its foot, inside the same .wrap. It is opaque, so it rises over the last car like
+   a curtain, on a night picture of a car at the gravel trap. */
 .site-footer.closing {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   min-height: 100svh;
   padding-top: var(--space-section-top);
   padding-bottom: 4.5rem;
   border-top: 0;
+}
+
+.site-footer.closing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--color-pit) 0%, rgb(5 6 8 / 0.35) 38%, rgb(5 6 8 / 0.8) 100%),
+    var(--color-pit) url('/images/closing-gravel-portrait.webp') 70% center / cover no-repeat;
+}
+
+@media (min-width: 40rem) {
+  .site-footer.closing::before {
+    background:
+      linear-gradient(to bottom, var(--color-pit) 0%, rgb(5 6 8 / 0.3) 36%, rgb(5 6 8 / 0.78) 100%),
+      var(--color-pit) url('/images/closing-gravel.webp') center / cover no-repeat;
+  }
 }
 
 .site-footer.closing > .wrap {
@@ -289,11 +403,13 @@
   font-stretch: var(--stretch-hero);
   font-weight: var(--weight-black);
   line-height: var(--leading-tight);
+  text-shadow: 0 2px 32px var(--color-pit);
 }
 
 .closing p {
-  color: var(--color-ink-dim);
+  color: var(--color-ink);
   font-size: var(--text-lg);
+  text-shadow: 0 1px 16px var(--color-pit);
 }
 
 .site-footer.closing .site-footer__inner {

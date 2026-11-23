@@ -15,7 +15,7 @@ Course project for CSE362c / CSE5531 Web Design Concepts, Fall 2026, team TEAM-P
 | --- | --- | --- |
 | Python | 3.10 or newer | Tested with 3.10, 3.13, 3.14 and the 3.15 beta |
 | Node.js and npm | Node 22.22 or newer | Tested with Node 22.23 and npm 10.9. React Router 8 asks for 22.22+ |
-| A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page shows a still image of the chosen car instead of the 3D garage |
+| A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page shows a still of the first car instead of the 3D garage, and the other sections lose their car |
 
 Everything the app loads at runtime is in this repository or bundled by Vite, so once the
 two install steps below have run, the demo works with Wi-Fi off.
@@ -145,12 +145,14 @@ simrig/
     tests/                  pytest suite, one file per journey
   frontend/
     src/pages/              one component per route
-    src/components/         header, slot strip, notices, garage picker; home/ has one file per home section
-    src/scenes/             the persistent canvas; garage/ holds the home garage, cars/ the procedural cars
+    src/components/         header, slot strip, notices, paint swatches; home/ has one file per home section
+    src/scenes/             the persistent canvas; garage/ holds the home garage, cars/ the built-in cars and model fitting
+    src/lib/story.ts        scroll position to car index and section fade (the home page's scroll story)
     src/store.ts            shared state (Zustand)
     src/api.ts              typed fetch wrapper for /api
     src/styles/             tokens.css, then one partial per part, in order in index.css
-    public/models/          your car model files (see docs/CAR_MODELS.md)
+    public/models/          the cars' model files (see docs/CAR_MODELS.md)
+    public/images/          rig, car and closing-screen pictures
     public/env/ posters/ draco/ assets/moments/
   scripts/                  evidence_run.py, probe_ids.py
   docs/                     proposal.pdf, API.md, ARCHITECTURE.md, CAR_MODELS.md, DECISIONS.md, ASSETS.md, learning-log.md, evidence/
@@ -158,7 +160,7 @@ simrig/
 
 ## Car models
 
-The seed points each of the four cars at a model file in `frontend/public/models/`, named
+The home page is a scroll story with one car per section: the Porsche Carrera GT, Pagani Zonda F, BMW M3 GTR and Lamborghini Countach, in the order of the `cars` table. The seed points each car at a model file in `frontend/public/models/`, named
 as the browser fetches it (`/models/<file>`). A car whose file is missing, or fails to load,
 shows its built-in version instead, designed in code for SimRig. To change a car's model,
 copy the `.glb` into `frontend/public/models/`, set its `model_path` in `backend/seed.sql`
@@ -167,6 +169,6 @@ sizing and repainting a model, and how to read the `[SimRig garage]` console lin
 
 ## Credits
 
-The cars are designed and built in code for SimRig, the studio lighting is Poly Haven's
+The four cars are Sketchfab models (CC BY and CC BY-NC licences), the pictures are concept images by the team, the studio lighting is Poly Haven's
 Studio Small 03 (CC0), and the typefaces are Saira and Martian Mono (SIL OFL). Full credits
 are on the `/credits` page and in [docs/ASSETS.md](docs/ASSETS.md).

@@ -3,8 +3,8 @@
 import pytest
 
 from backend.tests.helpers import (
-    CONCEPT,
-    FORMULA,
+    COUNTACH,
+    BMW,
     MONZA,
     OTHER_PLAYER_ID,
     PLAYER_ID,
@@ -39,7 +39,7 @@ def patch(client, booking_id, status):
     return client.patch(f"/api/bookings/{booking_id}", json={"status": status})
 
 
-def add_lap(client, booking_id, lap_ms=84250, track_id=MONZA, car_id=FORMULA):
+def add_lap(client, booking_id, lap_ms=84250, track_id=MONZA, car_id=BMW):
     return client.post(
         f"/api/bookings/{booking_id}/laps",
         json={"track_id": track_id, "car_id": car_id, "lap_ms": lap_ms},
@@ -199,7 +199,7 @@ def test_staff_add_a_lap_to_a_checked_in_booking(app, client, booking_id):
 
     assert res.status_code == 201
     lap = res.get_json()
-    assert (lap["lap_ms"], lap["track"]["id"], lap["car"]["id"]) == (84250, MONZA, FORMULA)
+    assert (lap["lap_ms"], lap["track"]["id"], lap["car"]["id"]) == (84250, MONZA, BMW)
     row = query(app, "SELECT * FROM lap_times WHERE id = ?", lap["id"])[0]
     assert (row["booking_id"], row["lap_ms"], row["recorded_by"]) == (booking_id, 84250, STAFF_ID)
 
@@ -241,14 +241,14 @@ def test_player_cannot_add_laps(app, client, booking_id):
 @pytest.mark.parametrize(
     "body",
     [
-        {"track_id": 99, "car_id": FORMULA, "lap_ms": 84250},
+        {"track_id": 99, "car_id": BMW, "lap_ms": 84250},
         {"track_id": MONZA, "car_id": 99, "lap_ms": 84250},
-        {"track_id": MONZA, "car_id": FORMULA, "lap_ms": 9999},
-        {"track_id": MONZA, "car_id": FORMULA, "lap_ms": 900001},
-        {"track_id": MONZA, "car_id": FORMULA, "lap_ms": "1:24.250"},
-        {"track_id": MONZA, "car_id": FORMULA, "lap_ms": 84250.5},
-        {"track_id": MONZA, "car_id": FORMULA},
-        {"car_id": CONCEPT, "lap_ms": 84250},
+        {"track_id": MONZA, "car_id": BMW, "lap_ms": 9999},
+        {"track_id": MONZA, "car_id": BMW, "lap_ms": 900001},
+        {"track_id": MONZA, "car_id": BMW, "lap_ms": "1:24.250"},
+        {"track_id": MONZA, "car_id": BMW, "lap_ms": 84250.5},
+        {"track_id": MONZA, "car_id": BMW},
+        {"car_id": COUNTACH, "lap_ms": 84250},
     ],
 )
 def test_invalid_laps_return_400(app, client, booking_id, body):

@@ -32,7 +32,6 @@ interface Props extends BayProps {
 export function Bay({ car, index, count, garage, motion, palette, arrive = false }: Props) {
   const design = DESIGNS[designFor(car.class)]
   const paintIndex = useStore((s) => s.paints[car.id] ?? 0)
-  const selected = useStore((s) => s.carId === car.id)
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => () => motion.car.dispose(), [motion])
 
@@ -48,16 +47,14 @@ export function Bay({ car, index, count, garage, motion, palette, arrive = false
     invalidate()
   }, [paintIndex, palette, motion, invalidate])
 
-  // Rolling into the bay when chosen. Not on the first load, where the poster hands over
-  // to a car that is already parked, unless the car is a model that arrives after it.
-  const wasSelected = useRef(arrive ? false : selected)
+  // A model that finishes loading while its section is on screen rolls into the bay. Scrolling
+  // to a car never does: the camera already travels to it along the row.
   useEffect(() => {
-    if (selected && !wasSelected.current && !useStore.getState().reducedMotion) {
+    if (arrive && useStore.getState().carId === car.id && !useStore.getState().reducedMotion) {
       motion.rollIn()
       invalidate()
     }
-    wasSelected.current = selected
-  }, [selected, motion, invalidate])
+  }, [arrive, car.id, motion, invalidate])
 
   const turntable = useRef<Group>(null)
   const position = useMemo(() => bay(index, count), [index, count])
@@ -65,8 +62,12 @@ export function Bay({ car, index, count, garage, motion, palette, arrive = false
     const group = turntable.current
     if (!group) return
     const away = Math.abs(index - garage.pan.value)
-    group.visible = away < 1.6 // cars well off screen are not drawn
-    group.rotation.y = garage.yaw(car.id)
+    // Only the car the camera is on, and the one it is travelling to or from, are drawn: a
+    // parked car at rest beside the camera would sit behind the page's words.
+    group.visible = away < 0.97
+    // The car turns a little towards the cursor, most while the camera is on it.
+    const attention = 1 - Math.min(1, away)
+    group.rotation.y = garage.yaw(car.id) + garage.lookX.value * 0.5 * attention
     if (motion.update(away, scene.environment)) invalidate()
   })
 

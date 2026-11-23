@@ -59,7 +59,7 @@ export function Footer() {
   const location = useLocation()
   const closing = location.pathname === '/'
   return (
-    <footer className={closing ? 'site-footer closing' : 'site-footer'}>
+    <footer className={closing ? 'site-footer closing' : 'site-footer'} data-story={closing ? 'end' : undefined}>
       <div className="wrap">
         {closing ? (
           <div className="closing__call">

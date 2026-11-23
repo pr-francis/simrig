@@ -33,14 +33,14 @@ function fitted(root: Group) {
 test('a bare path takes the defaults', () => {
   const { url, options } = parseModelPath('/models/car.glb')
   assert.equal(url, '/models/car.glb')
-  assert.deepEqual(options, { rotate: 0, length: CAR_LENGTH, paint: 'paint', hide: [] })
+  assert.deepEqual(options, { rotate: 0, length: CAR_LENGTH, paint: 'paint', hide: [], metal: null })
 })
 
 test('options after the # are read, and bad values fall back', () => {
   const { url, options } = parseModelPath('/models/car.glb#rotate=180&length=4.2&paint=Body Paint&hide=Ground, Plane')
   assert.equal(url, '/models/car.glb')
-  assert.deepEqual(options, { rotate: 180, length: 4.2, paint: 'body paint', hide: ['ground', 'plane'] })
-  assert.deepEqual(parseModelPath('/m.glb#rotate=left&length=90').options, { rotate: 0, length: CAR_LENGTH, paint: 'paint', hide: [] })
+  assert.deepEqual(options, { rotate: 180, length: 4.2, paint: 'body paint', hide: ['ground', 'plane'], metal: null })
+  assert.deepEqual(parseModelPath('/m.glb#rotate=left&length=90').options, { rotate: 0, length: CAR_LENGTH, paint: 'paint', hide: [], metal: null })
 })
 
 test('the car is scaled to length, centred on the turntable and set on the floor', () => {
@@ -108,4 +108,13 @@ test('every instance of an instanced part counts toward the size', () => {
 
 test('a model with nothing left to draw is refused, so its bay falls back', () => {
   assert.throws(() => adaptGltf(standIn(), parseModelPath('/m.glb#hide=body,doors,glass').options), /nothing to draw/)
+})
+
+test('#metal sets how metallic the repainted paint is, and ignores values outside 0 to 1', () => {
+  assert.equal(parseModelPath('/m.glb#metal=0.65').options.metal, 0.65)
+  assert.equal(parseModelPath('/m.glb#metal=3').options.metal, null)
+  assert.equal(parseModelPath('/m.glb#metal=shiny').options.metal, null)
+  const adapted = adaptGltf(standIn(), parseModelPath('/m.glb#metal=0.7').options, '#9fa3a8')
+  const body = adapted.car.root.getObjectByName('Body') as Mesh
+  assert.equal((body.material as MeshStandardMaterial).metalness, 0.7)
 })

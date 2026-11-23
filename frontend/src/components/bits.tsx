@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
-import type { BookingStatus, Role } from '../api'
+import type { BookingStatus, Role, Rig } from '../api'
 import { useStore } from '../store'
 import { addDays, STATUS_LABELS } from '../lib/format'
 
@@ -80,4 +80,19 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
     )
   }
   return <>{children}</>
+}
+
+/** A small picture of a rig's setup: one screen, three screens or a VR headset. */
+export function SetupThumb({ setup }: { setup: Rig['setup_type'] }) {
+  return (
+    <img
+      className="setup-thumb"
+      src={`/images/rig-${setup}.webp`}
+      alt=""
+      width="640"
+      height="430"
+      loading="lazy"
+      decoding="async"
+    />
+  )
 }

@@ -159,9 +159,9 @@ def test_tracks_are_listed(client):
 def test_cars_are_listed_with_class_model_and_palette(client):
     cars = client.get("/api/cars").get_json()["cars"]
 
-    assert [c["name"] for c in cars] == ["Formula Hybrid", "GT3", "LMP2", "Concept GT"]
+    assert [c["name"] for c in cars] == ["Porsche Carrera GT", "Pagani Zonda F", "BMW M3 GTR", "Lamborghini Countach"]
     # The class picks the built-in design a car falls back to when its model file fails.
-    assert [c["class"] for c in cars] == ["Formula", "GT", "Prototype", "Road"]
+    assert [c["class"] for c in cars] == ["GT", "Road", "GT", "Road"]
     # A model file is named as the browser fetches it, never as a path on disk.
     for car in cars:
         path = car["model_path"]

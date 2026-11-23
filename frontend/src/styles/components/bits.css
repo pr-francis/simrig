@@ -61,3 +61,15 @@
 .hint--warn {
   color: var(--color-flag);
 }
+
+/* A rig's setup in one small picture (single screen, triple screen or VR). */
+.setup-thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--color-monitor);
+}

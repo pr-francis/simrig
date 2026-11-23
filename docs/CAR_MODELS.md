@@ -2,7 +2,8 @@
 
 Every car in the garage is built in code from its class's design until the `cars` table
 gives it a model file. Then that file is drawn in the car's bay instead, fitted to the
-turntable automatically. The built-in car stays as the fallback, so a file that fails to
+turntable automatically. The home page shows one car per section, in the order of the
+table, so the first four rows are the four cars the page scrolls through. The built-in car stays as the fallback, so a file that fails to
 load costs only its own bay.
 
 ## The four steps
@@ -37,8 +38,8 @@ load costs only its own bay.
 
 | Column | For a model car |
 | --- | --- |
-| `name` | The name on the car picker, the plate and the leaderboards. |
-| `class` | `Formula`, `GT`, `Prototype` or `Road`; any other word counts as `Road`. It sets the plate's class line, how far the camera stands, and which built-in car shows if the file fails. |
+| `name` | The name in the car's caption beside the page, the leaderboards and the booking pictures. |
+| `class` | `Formula`, `GT`, `Prototype` or `Road`; any other word counts as `Road`. It sets how far the camera stands, and which built-in car shows if the file fails. |
 | `model_path` | The file's address under `frontend/public`, so it starts with `/models/`. Options go after a `#` (next section). |
 | `palette` | `NULL` keeps the model's own paint and hides the swatches. A JSON list of up to three colours, such as `'["#d50000", "#c9c6bd", "#3a3c40"]'`, repaints the model's paint and shows the swatches; the first colour is the one it starts in. Leave a car with a printed livery at `NULL`, because repainting tints the livery too. |
 
@@ -50,6 +51,7 @@ load costs only its own bay.
 | `length` | The car looks too big or too small next to the others. Its real length in metres (default 4.6). | `#length=4.1` |
 | `hide` | The file brings a ground plane, a backdrop or a second object, so the car floats or looks tiny. Names, or parts of names, from the console line, separated by commas. | `#hide=Ground,Plane` |
 | `paint` | The swatches repaint the wrong parts, or none. The name, or part of the name, of the paint material (default `paint`). | `#paint=Body_Main` |
+| `metal` | The repainted body looks flat or plastic. How metallic the paint is, from 0 to 1. Paint also ignores any colour baked into the file's vertices, so a swatch is the body's only colour. | `#metal=0.55` |
 
 Join options with `&`: `/models/my-gt-car.glb#rotate=180&length=4.5&hide=Shadow`.
 

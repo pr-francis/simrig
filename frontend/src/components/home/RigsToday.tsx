@@ -7,6 +7,7 @@ import { Link } from 'react-router'
 import { api, type RigsResponse } from '../../api'
 import { formatLongDay, SETUP_LABELS } from '../../lib/format'
 import { useLoad, useMediaQuery } from '../../lib/hooks'
+import { SetupThumb } from '../bits'
 import { SlotLegend, SlotStrip } from '../SlotStrip'
 
 function DayBoard({ data }: { data: RigsResponse }) {
@@ -17,7 +18,8 @@ function DayBoard({ data }: { data: RigsResponse }) {
         const setup =
           rig.setup_type !== 'vr' && rig.has_vr ? `${SETUP_LABELS[rig.setup_type]} with VR` : SETUP_LABELS[rig.setup_type]
         return (
-          <li key={rig.id} className="day-board__rig">
+          <li key={rig.id} className="day-board__rig" data-maintenance={rig.status === 'maintenance' ? '' : undefined}>
+            <SetupThumb setup={rig.setup_type} />
             <p className="day-board__name">
               {rig.status === 'maintenance' ? (
                 rig.name
@@ -39,7 +41,7 @@ function DayBoard({ data }: { data: RigsResponse }) {
 export function RigsToday() {
   const today = useLoad((signal) => api.rigs({}, signal), [])
   return (
-    <section className="screen" id="today" aria-labelledby="today-title">
+    <section className="screen" id="today" data-story aria-labelledby="today-title">
       <div className="wrap">
         <h2 id="today-title">Rigs free today</h2>
         <p className="section-intro">

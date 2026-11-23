@@ -43,15 +43,22 @@ interface AppState {
   /** the cars in the home-page garage, in the order of the cars table */
   garage: Car[] | null
   setGarage: (cars: Car[]) => void
-  /** the car the garage shows, by id */
+  /** the car the scroll story is showing, by id: the one of the section nearest the viewport */
   carId: number | null
-  selectCar: (id: number) => void
+  /** which story section that is, counted from the top of the page */
+  storyIndex: number
+  /** the story has moved to another section (set by the scroll listener in lib/story.ts) */
+  setStory: (index: number) => void
   /** chosen swatch per car id, an index into the car's palette */
   paints: Record<number, number>
   setPaint: (carId: number, index: number) => void
   /** false for a model-file car with no paint material: its swatches are hidden */
   paintable: Record<number, boolean>
   setPaintable: (carId: number, value: boolean) => void
+
+  /** a model car has been fitted and drawn, so its poster can fade out */
+  modelsReady: Record<number, boolean>
+  setModelReady: (carId: number) => void
 
   /** the scene has drawn its first frame with the car in it */
   sceneReady: boolean
@@ -90,20 +97,23 @@ export const useStore = create<AppState>()((set) => ({
       }))
       return {
         garage,
-        // Start on the GT car: the most familiar shape in the row.
-        carId:
-          state.carId !== null && garage.some((car) => car.id === state.carId)
-            ? state.carId
-            : ((garage.find((car) => car.class === 'GT') ?? garage[0])?.id ?? null),
+        // The story shows the car of the section the page is at (the first, until it scrolls).
+        carId: garage[Math.min(state.storyIndex, garage.length - 1)]?.id ?? null,
       }
     }),
   carId: null,
-  selectCar: (carId) => set({ carId }),
+  storyIndex: 0,
+  setStory: (index) =>
+    set((state) => ({ storyIndex: index, carId: state.garage?.[Math.min(index, state.garage.length - 1)]?.id ?? state.carId })),
   paints: {},
   setPaint: (carId, index) => set((state) => ({ paints: { ...state.paints, [carId]: index } })),
   paintable: {},
   setPaintable: (carId, value) =>
     set((state) => (state.paintable[carId] === value ? state : { paintable: { ...state.paintable, [carId]: value } })),
+
+  modelsReady: {},
+  setModelReady: (carId) =>
+    set((state) => (state.modelsReady[carId] ? state : { modelsReady: { ...state.modelsReady, [carId]: true } })),
 
   sceneReady: false,
   setSceneReady: (sceneReady) => set({ sceneReady }),

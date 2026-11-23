@@ -19,9 +19,13 @@
   z-index: 1;
 }
 
+.hero__copy {
+  display: grid;
+  gap: var(--space-5);
+}
+
 .hero a,
-.hero button,
-.hero [data-interactive] {
+.hero button {
   pointer-events: auto;
 }
 
@@ -31,6 +35,62 @@
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
+}
+
+/* On a wide screen the hero fades and drifts as the next section takes the screen, like the
+   sections after it. */
+@media (min-width: 64rem) {
+  .hero > .hero__inner {
+    opacity: calc(1 - var(--away, 0));
+    transform: translate3d(0, calc(var(--shift, 0) * 3.5rem), 0);
+    will-change: opacity, transform;
+  }
+
+  /* The headline keeps clear of the car on the right. */
+  .hero__copy {
+    max-width: 62%;
+  }
+}
+
+/* "Scroll": a line that draws itself down, once the hero has settled. */
+.hero__cue {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .hero__cue {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-4);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    color: var(--color-ink-dim);
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transform: translateX(-50%);
+  }
+
+  .hero__cue-line {
+    width: 1px;
+    height: 2.25rem;
+    background: linear-gradient(to bottom, var(--color-ink-dim), transparent);
+    transform-origin: top;
+    animation: cue-draw 2.4s var(--ease-in-out) 1.6s infinite;
+  }
+}
+
+@keyframes cue-draw {
+  0% { transform: scaleY(0); }
+  55% { transform: scaleY(1); }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__cue-line {
+    animation: none;
+  }
 }
 
 .hero__title {

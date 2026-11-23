@@ -95,9 +95,26 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
 - The header lies over the page (`position: fixed`, opaque). The home hero is one whole
   screen from the top with the header over its first lines, and every other page starts
   below it. `scroll-padding-top` keeps a focused control or a linked section clear of it.
-- Under the hero text, the car picker and the chosen car's paints share one row. The chosen
-  tile names the car, so the plate under the car no longer repeats the name or a line
-  about it; a strip docked in the hero is held to 96px on a desktop.
+- The home page is a scroll story with one car per section (hero, rigs free today, a car's
+  leaderboards, how booking works). The page scrolls natively; `lib/story.ts` turns the
+  scroll position into a fractional car index that the canvas reads each frame, so the
+  camera slides along the row of parked cars on its spring instead of jumping, and into
+  `--away` and `--shift` properties that fade and nudge each section as it comes and goes.
+  A car picker would have fought the scroll for control of the same state, so there is none;
+  a dot per section (also a way to jump) and a caption with the car's paints sit beside the
+  story instead. A fixed canvas under scrolling sections needed no library, so no
+  dependency was added.
+- On a wide screen the sections are transparent, one viewport tall, with their words in the
+  left 62% and the car in the right 38%. On a phone each section starts with a spacer that
+  shows the car and its words sit on an opaque panel that slides up over it, so the next
+  car is revealed by the next spacer. Cars change while the next section's top edge crosses
+  the screen (the middle on a wide screen, the lower part on a phone, where the car is
+  hidden by then), and a parked car beside the camera is not drawn at all, so it never
+  sits behind the words.
+- The cursor looks at the car. Moving it eases a look position that swings the camera a
+  little round the car and turns the car towards it (`scenes/garage/Pointer.tsx`), so the
+  reflections slide over the paint. Touch is left out, because a drag already turns the car;
+  under reduced motion the cursor does nothing and the camera cuts between cars.
 - Timing colours always come with text. Purple means yours or fastest, green free or a
   personal best, and grey taken. Every slot cell has a text name, taken and closed cells
   are hatched, your cells carry a dot, and a legend spells it out. Contrast was checked
@@ -126,7 +143,7 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
 - A car can still be shown from a model file. `cars.model_path` names a `.glb` or `.gltf`
   under `frontend/public/models`, and `scenes/cars/gltf.ts` fits it to the bay: turned so
   its long side runs along the turntable, scaled to a car's length, centred and set on the
-  floor. Options after a `#` in the path (`rotate`, `length`, `hide`, `paint`) put a model
+  floor. Options after a `#` in the path (`rotate`, `length`, `hide`, `paint`, `metal`) put a model
   right without code. Sizes are measured from the vertices, because the bounding boxes of
   quantized files can come out as big as the whole car. A file that fails costs only its
   own bay, which shows the class's built-in car (`garage/ModelCar.tsx`). Steps for the team
@@ -136,13 +153,19 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
   meshopt decoder.
 - A model with no palette keeps its own paint and shows no swatches, so a car with a
   printed livery is not tinted. With a palette, every material named like `paint` shares
-  one colour, so a swatch repaints the whole body at once.
-- A model car has no poster. Until its file has loaded the hero stays dark, and then the car
-  rolls into its bay, so the hero never shows a different car first.
+  one colour, so a swatch repaints the whole body at once. Paint ignores any vertex colours
+  baked into the file, which tinted a silver Carrera GT's roof yellow-green, and `#metal=`
+  sets how metallic it looks (the file's body was authored flat black with no metal).
+- A model car shows a still until its file has loaded when it has one
+  (`scenes/cars/posters.ts`: the Porsche and the BMW, cropped from the team's showcase
+  boards), and stays dark otherwise, so the hero never shows a different car first. The
+  still also stands in for good without WebGL. A model that finishes loading while its
+  section is on screen rolls into its bay; scrolling to a car never does, because the
+  camera already travels to it.
 - Tone mapping is Neutral rather than ACES, which washed the paint colours out. Each car's
   light is set on its own materials as the camera passes, because the scene's environment
   intensity overrides a material's own and would light every car the same.
-- The camera pans along the row on a critically damped spring, and the drag on the
+- The camera travels along the row on a critically damped spring that follows the scroll, and the drag on the
   turntable follows the pointer one to one, then keeps the flick's speed and slows to a
   stop. Both are interruptible, which keyframes are not.
 - The floor has its own dim, even environment map. drei's `MeshReflectorMaterial` mixes the

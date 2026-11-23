@@ -7,7 +7,7 @@ const BASE_DISTANCE = 13.6
 /** Camera distance that keeps a car in frame at this aspect ratio. */
 export function cameraDistance(width: number, height: number): number {
   const aspect = width / height
-  return aspect >= 1.2 ? BASE_DISTANCE : BASE_DISTANCE * Math.min(2.2, 1.3 / aspect)
+  return aspect >= 1.2 ? BASE_DISTANCE : BASE_DISTANCE * Math.min(1.7, 1.3 / aspect)
 }
 
 /** Longer cars sit a little further from the camera; the camera looks at mid-height. */

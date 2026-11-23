@@ -21,17 +21,34 @@ const PAINT_REDUCED_MS = 200
 
 /** The row runs along the camera's right, so panning along it slides cars sideways on screen. */
 const ROW = new Vector3(Math.cos(AZIMUTH), 0, -Math.sin(AZIMUTH))
-const VIEW = new Vector3().setFromSphericalCoords(1, POLAR_ANGLE, AZIMUTH)
+const VIEW = new Vector3()
+/** How far the cursor swings the camera round the car (radians) and tips it up and down. */
+export const LOOK_AZIMUTH = 0.12
+export const LOOK_POLAR = 0.04
 
 /** Where car `index` of `count` parks (a fractional index lies between two bays). */
 export function bay(index: number, count: number, out = new Vector3()) {
   return out.copy(ROW).multiplyScalar((index - (count - 1) / 2) * SPACING)
 }
 
-/** Point the camera at a height above a place on the row, from the fixed three-quarter angle. */
-export function aimCamera(camera: Camera, index: number, count: number, lookY: number, distance: number, scratch: Vector3) {
+/**
+ * Point the camera at a height above a place on the row, from the three-quarter angle.
+ * `swingX` and `swingY` are the cursor's offset from the middle of the screen, from -1 to 1: it
+ * swings the camera a little round the car, so the paint's reflections slide as it moves.
+ */
+export function aimCamera(
+  camera: Camera,
+  index: number,
+  count: number,
+  lookY: number,
+  distance: number,
+  scratch: Vector3,
+  swingX = 0,
+  swingY = 0,
+) {
   bay(index, count, scratch)
   scratch.y = lookY
+  VIEW.setFromSphericalCoords(1, POLAR_ANGLE + swingY * LOOK_POLAR, AZIMUTH + swingX * LOOK_AZIMUTH)
   camera.position.copy(scratch).addScaledVector(VIEW, distance)
   camera.lookAt(scratch)
 }
@@ -40,6 +57,9 @@ export function aimCamera(camera: Camera, index: number, count: number, lookY: n
 export class GarageMotion {
   /** the camera's place along the row, as a fractional car index */
   readonly pan = new Spring(0, 7)
+  /** where the cursor is, from -1 to 1 across and down the screen, eased */
+  readonly lookX = new Spring(0, 5)
+  readonly lookY = new Spring(0, 5)
   private yaws = new Map<number, number>()
   private momentum = 0
   private placed = false
@@ -55,6 +75,13 @@ export class GarageMotion {
   /** Advance the pan; true while it is still moving. */
   stepPan(dt: number): boolean {
     return this.pan.step(dt)
+  }
+
+  /** Advance the cursor's eased position; true while it is still moving. */
+  stepLook(dt: number): boolean {
+    const x = this.lookX.step(dt)
+    const y = this.lookY.step(dt)
+    return x || y
   }
 
   yaw(id: number): number {

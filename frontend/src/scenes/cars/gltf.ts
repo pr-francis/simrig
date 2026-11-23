@@ -10,6 +10,7 @@
  *   /models/my-car.glb#rotate=180         nose the other way (degrees about the vertical)
  *   /models/my-car.glb#length=4.2         metres from nose to tail (default 4.6)
  *   /models/my-car.glb#paint=Body         the material(s) the swatches repaint
+ *   /models/my-car.glb#metal=0.65         how metallic the repainted paint looks, 0 to 1
  *   /models/my-car.glb#hide=Ground,Plane  leave out parts that are not the car
  * Join several with &: /models/my-car.glb#rotate=180&length=4.2
  *
@@ -43,6 +44,8 @@ export interface ModelOptions {
   paint: string
   /** lower-case names, or parts of them, of nodes to leave out (a ground plane, a backdrop) */
   hide: string[]
+  /** metalness of the paint material(s), 0 to 1; null keeps the model's own */
+  metal: number | null
 }
 
 /** Split a model_path into the file to fetch and the options after its #. */
@@ -52,6 +55,7 @@ export function parseModelPath(path: string): { url: string; options: ModelOptio
   const params = new URLSearchParams(hash === -1 ? '' : path.slice(hash + 1))
   const rotate = Number(params.get('rotate') ?? 0)
   const length = Number(params.get('length') ?? CAR_LENGTH)
+  const metal = params.get('metal') === null ? Number.NaN : Number(params.get('metal'))
   return {
     url,
     options: {
@@ -62,6 +66,7 @@ export function parseModelPath(path: string): { url: string; options: ModelOptio
         .split(',')
         .map((name) => name.trim().toLowerCase())
         .filter(Boolean),
+      metal: Number.isFinite(metal) && metal >= 0 && metal <= 1 ? metal : null,
     },
   }
 }
@@ -206,6 +211,14 @@ export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint:
   const shared = paints[0]?.color ?? new Color()
   for (const material of paints) material.color = shared
   if (paints.length && initialPaint) shared.set(initialPaint)
+  // Paint takes its colour from the swatch alone. Some files bake a tint into the paint's
+  // vertex colours (a yellow-green roof on a silver car), which would multiply into it.
+  for (const material of paints) {
+    material.vertexColors = false
+    material.needsUpdate = true
+  }
+  // A body authored in flat black has no metal in it; once repainted it needs some to read as paint.
+  if (options.metal !== null) for (const material of paints) material.metalness = options.metal
   const names = [...new Set(lit.map((material) => material.name || '(unnamed)'))]
   lines.push(
     paints.length
