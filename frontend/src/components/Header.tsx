@@ -1,6 +1,7 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { api } from '../api'
 import { useStore } from '../store'
+import { Odometer } from './Odometer'
 
 export function Header() {
   const user = useStore((state) => state.user)
@@ -63,7 +64,9 @@ export function Footer() {
       <div className="wrap">
         {closing ? (
           <div className="closing__call">
-            <h2>Open 10:00 to 22:00</h2>
+            <h2 aria-label="Open 10:00 to 22:00">
+              Open <Odometer value="10:00" /> to <Odometer value="22:00" />
+            </h2>
             <p>Sessions start on the hour or the half hour, and the last one ends at closing.</p>
             <Link className="btn btn--primary" to="/rigs">
               Find a free rig

@@ -60,6 +60,18 @@
   }
 }
 
+/* The picture drifts slowly, and the heading rises letter by letter. */
+.off-track::before {
+  transform-origin: 70% 55%;
+  animation: hero-drift 30s var(--ease-in-out) infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .off-track::before {
+    animation: none;
+  }
+}
+
 .off-track__body h1 {
   font-size: var(--text-hero);
   font-stretch: var(--stretch-hero);

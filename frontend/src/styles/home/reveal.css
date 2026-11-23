@@ -1,0 +1,311 @@
+/* The home page's entrances: words that rise, blocks that arrive in turn, and what each
+   section does when it takes the screen. lib/story.ts marks the section on screen with
+   data-active; the welcome section waits for its own data-go instead. Each entrance is a
+   transition, so it can be cut short and played back the other way. Leaving is quick, and
+   arriving is slow, because the system is answering the scroll. */
+
+/* --- Words ------------------------------------------------------------------------------ */
+
+.split__word {
+  display: inline-block;
+  vertical-align: top;
+  /* A mask that reaches past the line box, so capitals and descenders are never cut. */
+  clip-path: inset(-0.12em -0.15em -0.3em -0.15em);
+}
+
+.split__char {
+  display: inline-block;
+}
+
+.split__inner {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 112%, 0);
+  transition:
+    transform 220ms var(--ease-out),
+    opacity 160ms ease;
+}
+
+.hero[data-go] .split__inner,
+.screen[data-active] .split__inner {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 900ms var(--ease-out) calc(var(--i, 0) * 45ms + 60ms),
+    opacity 500ms var(--ease-out) calc(var(--i, 0) * 45ms + 60ms);
+}
+
+/* The 404 page has nothing to wait for: its heading rises as the page opens. */
+.off-track .split__inner {
+  opacity: 1;
+  animation: split-rise 900ms var(--ease-out) calc(var(--i, 0) * 45ms + 100ms) both;
+}
+
+@keyframes split-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 112%, 0);
+  }
+}
+
+/* Once the headline has risen the mask comes off, so letters can lift past it. */
+.hero[data-settled] .split__word {
+  clip-path: none;
+}
+
+/* --- Blocks ----------------------------------------------------------------------------- */
+
+[data-reveal] {
+  opacity: 0;
+  translate: 0 1rem;
+  transition:
+    opacity 160ms ease,
+    translate 200ms var(--ease-out);
+}
+
+.hero[data-go] [data-reveal],
+.screen[data-active] [data-reveal] {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 600ms var(--ease-out) calc(var(--d, 0) * 1ms),
+    translate 800ms var(--ease-out) calc(var(--d, 0) * 1ms);
+}
+
+/* --- Who are we? ------------------------------------------------------------------------ */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts__item {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: var(--rule);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-monitor) 72%, transparent);
+}
+
+.facts__figure {
+  font-size: var(--text-5xl);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.facts__label {
+  font-stretch: var(--stretch-condensed);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.facts__note {
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .facts__item {
+    transition:
+      border-color var(--duration) ease,
+      background-color var(--duration) ease,
+      transform var(--duration-move) var(--ease-out);
+  }
+
+  .facts__item:hover {
+    border-color: var(--color-lights);
+    background: color-mix(in srgb, var(--color-monitor-hi) 80%, transparent);
+    transform: translateY(-3px);
+  }
+
+  .facts__item:hover .facts__figure {
+    color: var(--color-lights);
+  }
+}
+
+.facts__figure {
+  transition: color var(--duration) ease;
+}
+
+.who__team {
+  max-width: 34rem;
+  color: var(--color-ink-dim);
+}
+
+/* Beside the car the four figures are a two by two block, so none reaches under it. */
+@media (min-width: 64rem) {
+  .facts {
+    max-width: 34rem;
+  }
+
+  .facts__figure {
+    font-size: var(--text-5xl);
+  }
+}
+
+/* --- Rigs free today: the slots come in as a wave, and a rig's picture leans in -------- */
+
+.day-board .strip__cells > li {
+  opacity: 0;
+  translate: 0 0.5rem;
+  transition:
+    opacity 120ms ease,
+    translate 160ms var(--ease-out);
+}
+
+.screen[data-active] .day-board .strip__cells > li {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 400ms var(--ease-out) calc(var(--d, 0) * 1ms + 240ms + var(--c, 0) * 16ms),
+    translate 600ms var(--ease-out) calc(var(--d, 0) * 1ms + 240ms + var(--c, 0) * 16ms);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .day-board .setup-thumb {
+    transition: transform var(--duration-move) var(--ease-out);
+  }
+
+  .day-board__rig:hover .setup-thumb {
+    transform: scale(1.06);
+  }
+}
+
+/* --- Leaderboards: each row steps in --------------------------------------------------- */
+
+.tower--compact tbody tr {
+  opacity: 0;
+  translate: -0.75rem 0;
+  transition:
+    opacity 120ms ease,
+    translate 160ms var(--ease-out);
+}
+
+.screen[data-active] .tower--compact tbody tr {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 500ms var(--ease-out) calc(var(--d, 0) * 1ms + 200ms + var(--r, 0) * 80ms),
+    translate 700ms var(--ease-out) calc(var(--d, 0) * 1ms + 200ms + var(--r, 0) * 80ms);
+}
+
+.tower--compact tbody tr:nth-child(1) { --r: 0; }
+.tower--compact tbody tr:nth-child(2) { --r: 1; }
+.tower--compact tbody tr:nth-child(3) { --r: 2; }
+.tower--compact tbody tr:nth-child(4) { --r: 3; }
+.tower--compact tbody tr:nth-child(5) { --r: 4; }
+
+/* --- How booking works: each step's rule draws itself ---------------------------------- */
+
+.steps > li {
+  position: relative;
+  border-top: 0;
+}
+
+.steps > li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-bezel-hi);
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 200ms var(--ease-out);
+}
+
+.screen[data-active] .steps > li::before {
+  scale: 1 1;
+  transition: scale 1000ms var(--ease-in-out) calc(var(--d, 0) * 1ms);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .steps__panel {
+    transition:
+      border-color var(--duration) ease,
+      transform var(--duration-move) var(--ease-out);
+  }
+
+  .steps > li:hover .steps__panel {
+    border-color: var(--color-bezel-hi);
+    transform: translateY(-3px);
+  }
+}
+
+/* --- The closing screen: the opening hours roll into place ------------------------------ */
+
+.odo {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.odo__col {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1;
+}
+
+.odo__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate3d(0, 0, 0);
+  transition: transform 220ms var(--ease-out);
+}
+
+.odo__stack > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.site-footer[data-active] .odo__stack {
+  transform: translate3d(0, calc(var(--to) * -1em), 0);
+  transition: transform 1500ms var(--ease-out) calc(var(--k) * 110ms + 150ms);
+}
+
+.closing [data-reveal] {
+  opacity: 0;
+}
+
+.site-footer[data-active] [data-reveal] {
+  opacity: 1;
+  translate: none;
+}
+
+/* --- Reduced motion: everything is already where it ends up ---------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .off-track .split__inner {
+    animation: none;
+  }
+
+  .split__inner,
+  [data-reveal],
+  .day-board .strip__cells > li,
+  .tower--compact tbody tr {
+    opacity: 1;
+    translate: none;
+    transform: none;
+    transition: none !important;
+  }
+
+  .steps > li::before {
+    scale: 1 1;
+    transition: none !important;
+  }
+
+  .odo__stack {
+    transform: translate3d(0, calc(var(--to) * -1em), 0);
+    transition: none !important;
+  }
+}

@@ -19,8 +19,10 @@
 @import './home/hero.css';
 @import './home/garage.css';
 @import './home/screens.css';
+@import './home/reveal.css';
 @import './layout/scene.css';
 @import './pages/credits.css';
 @import './pages/login.css';
 @import './components/bits.css';
+@import './components/cursor.css';
 @import './layout/phone.css';

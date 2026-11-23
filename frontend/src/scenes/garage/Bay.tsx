@@ -3,16 +3,18 @@
  * tweens of its CarMotion. The same for a procedural car and a model file.
  */
 import { useEffect, useMemo, useRef } from 'react'
-import type { Group } from 'three'
+import type { Group, Mesh, MeshBasicMaterial } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei'
 import type { Car } from '../../api'
+import { cssVar } from '../../lib/cssVar'
 import { useStore } from '../../store'
 import { DESIGNS, designFor } from '../cars/designs'
 import { paintColours } from '../cars/palette'
 import { bay, type CarMotion, type GarageMotion } from './controller'
 
 const SHADOW = '#050608' // --color-pit
+const RING_WIDTH = 0.04 // metres: a thin line of light on the floor
 
 export interface BayProps {
   car: Car
@@ -57,6 +59,9 @@ export function Bay({ car, index, count, garage, motion, palette, arrive = false
   }, [arrive, car.id, motion, invalidate])
 
   const turntable = useRef<Group>(null)
+  const ring = useRef<Mesh>(null)
+  const ringColour = useMemo(() => cssVar('--color-lights', '#ff2b1c'), [])
+  const ringRadius = design.size.length * 0.54
   const position = useMemo(() => bay(index, count), [index, count])
   useFrame(({ scene }) => {
     const group = turntable.current
@@ -67,6 +72,13 @@ export function Bay({ car, index, count, garage, motion, palette, arrive = false
     group.visible = away < 0.97
     // The car turns a little towards the cursor, most while the camera is on it.
     const attention = 1 - Math.min(1, away)
+    // A ring of light closes round the car as the camera arrives, and opens as it leaves.
+    const light = ring.current
+    if (light) {
+      light.visible = attention > 0.02
+      light.scale.setScalar(1.12 - 0.12 * attention)
+      ;(light.material as MeshBasicMaterial).opacity = attention * attention * attention * 0.8
+    }
     group.rotation.y = garage.yaw(car.id) + garage.lookX.value * 0.5 * attention
     // The body leans like a car on its springs: it dives as the camera pulls away to the next
     // car and rolls a little towards the cursor.
@@ -79,6 +91,10 @@ export function Bay({ car, index, count, garage, motion, palette, arrive = false
 
   return (
     <group position={position}>
+      <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.012, 0]} visible={false}>
+        <ringGeometry args={[ringRadius, ringRadius + RING_WIDTH, 96]} />
+        <meshBasicMaterial color={ringColour} transparent opacity={0} depthWrite={false} toneMapped={false} />
+      </mesh>
       <group ref={turntable}>
         <primitive object={motion.car.root} />
         <ContactShadows

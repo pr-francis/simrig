@@ -96,8 +96,8 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
   screen from the top with the header over its first lines, and every other page starts
   below it. `scroll-padding-top` keeps a focused control or a linked section clear of it.
 - The home page is a scroll story: a welcome section on its own (a night-chase picture, no
-  car, so it is the same with or without WebGL), then one car per section (rigs free today,
-  a car's leaderboards, how booking works). The canvas stays hidden until the welcome
+  car, so it is the same with or without WebGL), then one car per section, every car in
+  turn (who we are, rigs free today, a car's leaderboards, how booking works). The canvas stays hidden until the welcome
   section scrolls away, and the camera stands one bay before the first car until then. The page scrolls natively; `lib/story.ts` turns the
   scroll position into a fractional car index that the canvas reads each frame, so the
   camera slides along the row of parked cars on its spring instead of jumping, and into
@@ -113,6 +113,22 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
   the screen (the middle on a wide screen, the lower part on a phone, where the car is
   hidden by then), and a parked car beside the camera is not drawn at all, so it never
   sits behind the words.
+- Motion on the home page is a handful of named jobs, all on `transform`, `opacity` and the
+  individual `translate`, `scale` properties (compositor only), and each rewinds when the
+  page moves on. Entrances are transitions keyed on `data-active` (the section on screen,
+  set by `lib/story.ts`) or the welcome section's `data-go`: slow in, quick out, so a
+  fast scroll never waits for them. Words rise through a mask (`SplitText`), blocks arrive
+  in turn (`data-reveal` with `--d` in milliseconds), slots, lap rows and each step's rule
+  come in as waves, and four figures count up (`CountUp` writes to the element, not to
+  state). The welcome section opens with five start lights that go out together, as on a
+  grid, then the headline rises and a band of light crosses the picture; any key, click or
+  wheel skips straight to the end of the lights. The picture slides against the cursor and
+  a warm light follows it, the letters of SimRig lift towards it, and the two buttons lean
+  in (`useMagnet`). A ring of light closes round each car as the camera arrives, a line
+  under the header shows how far the story has come, the opening hours on the closing
+  screen roll into place like an odometer, and a ring follows the cursor on the home page
+  (it says "Spin" over a car). Under reduced motion all of this is already at its end
+  state: no sequence, no glow, no ring, nothing waiting to appear. No library was added.
 - The home page snaps from section to section (`scroll-snap-type`, set while the page is
   open): `mandatory` with `scroll-snap-stop: always` on a wide screen, where every section is
   exactly one viewport, so a flick moves one section and the page always rests centred on

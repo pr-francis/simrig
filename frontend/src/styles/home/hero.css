@@ -1,27 +1,17 @@
-/* The home hero: poster, headline, lede, actions and the once-on-load entrance. */
-
-/* --- Home --------------------------------------------------------------------------- */
+/* The welcome section: its picture and the lights, the headline, and what answers the cursor. */
 
 .hero {
   position: relative;
   display: grid;
   align-content: end;
   min-height: 100svh;
-  padding: calc(var(--header-height) + var(--space-7)) var(--gutter) var(--space-7);
-  /* The garage floor fades into the page at the hero's foot. The 3D scene itself draws on
-     the shared canvas behind the page, so this ground is the hero's own layer over it. */
-  background-image: linear-gradient(to bottom, transparent 72%, var(--color-pit));
+  padding: calc(var(--header-height) + var(--space-7)) var(--gutter) var(--space-8);
   pointer-events: none;
 }
 
 .hero > .wrap {
   position: relative;
   z-index: 1;
-}
-
-.hero__copy {
-  display: grid;
-  gap: var(--space-5);
 }
 
 .hero a,
@@ -37,167 +27,193 @@
   margin: 0 auto;
 }
 
-/* On a wide screen the hero fades and drifts as the next section takes the screen, like the
-   sections after it. */
-@media (min-width: 64rem) {
-  .hero > .hero__inner {
-    opacity: calc(1 - var(--away, 0));
-    transform: translate3d(0, calc(var(--shift, 0) * 3.5rem), 0);
-    will-change: opacity, transform;
-  }
+.hero__copy {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 52rem;
+}
 
-  /* The welcome section has no car: the headline can use the width. */
-  .hero__copy {
-    max-width: 52rem;
+/* --- The picture and the layers over it ------------------------------------------------ */
+
+/* The picture is the section's background. It scrolls away with the section. */
+.hero__poster {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--color-pit);
+}
+
+/* Larger than the section, so sliding it against the cursor never shows an edge. */
+.hero__parallax {
+  position: absolute;
+  inset: -3%;
+  will-change: transform;
+}
+
+.hero__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+  transform-origin: 60% 55%;
+  /* A slow push in and drift, on the compositor, paused while the section is off screen. */
+  animation: hero-drift 34s var(--ease-in-out) infinite alternate;
+}
+
+.hero:not([data-active]) .hero__photo {
+  animation-play-state: paused;
+}
+
+@keyframes hero-drift {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.8%, -1.2%, 0);
+  }
+}
+
+/* The words get a dark side, and the foot fades into the page. */
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to right, rgb(5 6 8 / 0.78) 0%, rgb(5 6 8 / 0.3) 55%, rgb(5 6 8 / 0.05) 100%),
+    linear-gradient(to top, var(--color-pit) 0%, transparent 35%);
+}
+
+/* A dark veil over the whole picture until the lights go out, then it lifts. */
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-pit);
+  opacity: 0.86;
+  transition: opacity 1500ms var(--ease-out);
+}
+
+.hero[data-go] .hero__shade {
+  opacity: 0;
+}
+
+/* One band of light crosses the picture as the lights go out, like a headlamp passing. */
+.hero__sweep {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  z-index: -1;
+  width: 42%;
+  background: linear-gradient(100deg, transparent 0%, rgb(255 236 220 / 0.2) 50%, transparent 100%);
+  opacity: 0;
+  transform: translate3d(-120%, 0, 0) skewX(-18deg);
+}
+
+.hero[data-go] .hero__sweep {
+  animation: hero-sweep 1500ms var(--ease-out) 120ms both;
+}
+
+@keyframes hero-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(340%, 0, 0) skewX(-18deg);
   }
 }
 
-/* "Scroll": a line that draws itself down, once the hero has settled. */
-.hero__cue {
-  display: none;
+/* A warm light that follows the cursor over the picture (Hero.tsx moves it). */
+.hero__glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 44rem;
+  height: 44rem;
+  margin: -22rem 0 0 -22rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 205 160 / 0.22) 0%, rgb(255 205 160 / 0.09) 36%, transparent 68%);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+  will-change: transform;
+  pointer-events: none;
 }
 
-@media (min-width: 64rem) {
-  .hero__cue {
-    position: absolute;
-    left: 50%;
-    bottom: var(--space-4);
-    display: grid;
-    justify-items: center;
-    gap: var(--space-2);
-    color: var(--color-ink-dim);
-    font-size: var(--text-xs);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    transform: translateX(-50%);
+/* --- The start lights ------------------------------------------------------------------- */
+
+.start-lights {
+  display: flex;
+  gap: var(--space-3);
+  height: 1.25rem;
+  transition: opacity 700ms var(--ease-out) 150ms;
+}
+
+.start-lights span {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-lights-off);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  animation: light-on 140ms var(--ease-out) calc(var(--n) * 170ms) both;
+}
+
+@keyframes light-on {
+  to {
+    background: var(--color-lights);
+    box-shadow: 0 0 1.4rem 0.3rem rgb(255 43 28 / 0.6);
   }
-
-  .hero__cue-line {
-    width: 1px;
-    height: 2.25rem;
-    background: linear-gradient(to bottom, var(--color-ink-dim), transparent);
-    transform-origin: top;
-    animation: cue-draw 2.4s var(--ease-in-out) 1.6s infinite;
-  }
 }
 
-@keyframes cue-draw {
-  0% { transform: scaleY(0); }
-  55% { transform: scaleY(1); }
-  100% { transform: scaleY(1); opacity: 0; }
+/* Lights out: all five go dark at once, as they do on a grid, then the row fades away. */
+.hero[data-go] .start-lights {
+  opacity: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero__cue-line {
-    animation: none;
-  }
+.hero[data-go] .start-lights span {
+  animation: none;
 }
+
+/* --- The words -------------------------------------------------------------------------- */
 
 .hero__title {
-  font-size: var(--text-hero);
-  font-stretch: var(--stretch-hero);
-  font-weight: var(--weight-black);
+  display: grid;
   line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  text-wrap: balance;
   text-shadow: 0 2px 24px var(--color-pit);
 }
 
-/* On a phone the car has the top of the hero to itself, and the words start under it. */
-@media (max-width: 40rem) {
-  .hero {
-    padding-top: calc(var(--header-height) + 20svh);
-    padding-bottom: var(--space-4);
-  }
-
-  /* The two actions side by side where they fit (they wrap on the narrowest phones). */
-  .hero .actions {
-    gap: var(--space-2);
-  }
-
-  .hero .actions .btn {
-    padding: 0 var(--space-4);
-  }
-
-  .hero__inner {
-    gap: var(--space-4);
-  }
-
-  .hero__eyebrow {
-  color: var(--color-lights);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 12px var(--color-pit);
-}
-
-.hero__lede {
-    font-size: var(--text-md);
-  }
-}
-
-/* Each line of the headline sits in its own mask, so it can rise into view on load. The
-   mask reaches well past the line box on every side, so tall capitals and descenders are
-   never cut; the line starts far enough down to be hidden all the same. */
-.hero__line {
+.hero__row {
   display: block;
-  clip-path: inset(-0.6em -0.4em -0.35em -0.4em);
+  font-stretch: var(--stretch-hero);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tight);
 }
 
-.hero__line > span {
-  display: block;
-}
-
-/* The hero's entrance, once on load: the headline rises line by line, then the words and
-   controls under it lift 12px into place, and the car settles from 98%. About 1.1 s, and
-   nothing waits for it: every control can be used while it plays. */
-@media (prefers-reduced-motion: no-preference) {
-  html.m-enter .hero[data-enter] .hero__line > span {
-    animation: hero-line 700ms var(--ease-out) both;
-    animation-delay: calc(var(--line, 0) * 80ms);
-  }
-
-  html.m-enter .hero[data-enter] [data-rise] {
-    animation: hero-rise 520ms var(--ease-out) both;
-  }
-
-  html.m-enter .hero[data-enter] [data-rise='0'] { animation-delay: 380ms; }
-  html.m-enter .hero[data-enter] [data-rise='1'] { animation-delay: 440ms; }
-  html.m-enter .hero[data-enter] [data-rise='2'] { animation-delay: 500ms; }
-
-  html.m-enter .hero[data-enter] .hero__poster img,
-  html.m-enter .scene-layer[data-active='true'] canvas {
-    animation: hero-settle 900ms var(--ease-out) both;
-  }
-}
-
-@keyframes hero-line {
-  from {
-    transform: translateY(160%);
-  }
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@keyframes hero-settle {
-  from {
-    transform: scale(0.98);
-  }
-}
-
-.hero__eyebrow {
-  color: var(--color-lights);
-  font-size: var(--text-sm);
+.hero__row--small {
+  color: var(--color-ink-dim);
+  font-size: clamp(var(--text-xl), 3.4vw, var(--text-3xl));
+  font-stretch: var(--stretch-semi);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  text-shadow: 0 1px 12px var(--color-pit);
+}
+
+.hero__row--big {
+  font-size: clamp(5.5rem, 19vw, 15rem);
+  line-height: 0.86;
+}
+
+.hero__tagline {
+  font-size: clamp(var(--text-xl), 2.4vw, var(--text-3xl));
+  font-stretch: var(--stretch-semi);
+  font-weight: var(--weight-bold);
+  text-shadow: 0 1px 16px var(--color-pit);
 }
 
 .hero__lede {
@@ -206,39 +222,105 @@
   text-shadow: 0 1px 12px var(--color-pit);
 }
 
-/* The section's own picture, behind its words. It scrolls away with the section, so the
-   first car arrives over the pictures behind the sections that follow. */
-.hero__poster {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--color-pit);
+/* The letters of SimRig are lifted towards the cursor by Hero.tsx (translate and scale),
+   once the headline has risen and its mask has come off. */
+.hero__row--big .split__char {
+  transition:
+    translate 320ms var(--ease-out),
+    scale 320ms var(--ease-out);
 }
 
-.hero__poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+/* --- "Scroll" --------------------------------------------------------------------------- */
+
+.hero__cue {
+  display: none;
 }
 
-/* A picture (the chase, for the first car) is bright where the headline sits: the words
-   get a dark side, and the foot fades into the page. */
-.hero__poster::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to right, rgb(5 6 8 / 0.78) 0%, rgb(5 6 8 / 0.3) 55%, rgb(5 6 8 / 0.05) 100%),
-    linear-gradient(to top, var(--color-pit) 0%, transparent 35%);
+@media (min-width: 64rem) {
+  .hero__cue {
+    position: absolute;
+    right: 0;
+    bottom: var(--space-4);
+    left: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    width: max-content;
+    margin-inline: auto;
+    color: var(--color-ink-dim);
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .hero__cue-line {
+    width: 1px;
+    height: 2.25rem;
+    background: linear-gradient(to bottom, var(--color-ink-dim), transparent);
+    transform-origin: top;
+    animation: cue-draw 2.4s var(--ease-in-out) 2.4s infinite;
+  }
 }
 
+@keyframes cue-draw {
+  0% {
+    transform: scaleY(0);
+  }
+  55% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* On a wide screen the section fades and drifts as the next one takes the screen. */
+@media (min-width: 64rem) {
+  .hero > .hero__inner {
+    opacity: calc(1 - var(--away, 0));
+    transform: translate3d(0, calc(var(--shift, 0) * 3.5rem), 0);
+    will-change: opacity, transform;
+  }
+}
+
+/* On a phone the picture is cropped to the car, and the veil darkens from the foot. */
 @media (max-width: 56rem) {
-  .hero__poster img {
+  .hero__photo {
     object-position: 68% center;
   }
 
-  .hero__poster::after {
-    background: linear-gradient(to top, var(--color-pit) 0%, rgb(5 6 8 / 0.45) 60%, rgb(5 6 8 / 0.2) 100%);
+  .hero__veil {
+    background: linear-gradient(to top, var(--color-pit) 0%, rgb(5 6 8 / 0.5) 60%, rgb(5 6 8 / 0.2) 100%);
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero {
+    padding-bottom: var(--space-5);
+  }
+
+  .hero .actions {
+    gap: var(--space-2);
+  }
+
+  .hero .actions .btn {
+    padding: 0 var(--space-4);
+  }
+}
+
+/* Under reduced motion the picture is still, and nothing waits for the lights. */
+@media (prefers-reduced-motion: reduce) {
+  .hero__photo {
+    animation: none;
+    transform: scale(1.06);
+  }
+
+  .hero__shade,
+  .hero__sweep,
+  .hero__glow,
+  .start-lights,
+  .hero__cue-line {
+    display: none;
   }
 }

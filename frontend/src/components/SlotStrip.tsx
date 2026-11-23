@@ -82,7 +82,7 @@ export function SlotStrip({ rig, date, mode, selected, onSelect, fresh }: SlotSt
                   {slot.start}
                 </li>
               ) : null}
-              <li>{cell}</li>
+              <li style={{ '--c': index } as CSSProperties}>{cell}</li>
             </Fragment>
           )
         })}

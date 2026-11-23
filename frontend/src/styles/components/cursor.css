@@ -1,0 +1,64 @@
+/* The cursor ring on the home page (components/home/HomeCursor.tsx). */
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  mix-blend-mode: difference;
+}
+
+.cursor[data-shown] {
+  opacity: 1;
+}
+
+.cursor__ring {
+  position: absolute;
+  top: -1rem;
+  left: -1rem;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  transition:
+    transform 260ms var(--ease-out),
+    background-color 200ms ease;
+}
+
+.cursor[data-state='link'] .cursor__ring {
+  transform: scale(1.7);
+  background-color: rgb(255 255 255 / 0.18);
+}
+
+.cursor[data-state='car'] .cursor__ring {
+  transform: scale(2.4);
+}
+
+.cursor[data-press] .cursor__ring {
+  transform: scale(0.8);
+}
+
+.cursor__label {
+  position: absolute;
+  top: -0.5rem;
+  left: -2rem;
+  width: 4rem;
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.14em;
+  line-height: 1rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor {
+    display: none;
+  }
+}

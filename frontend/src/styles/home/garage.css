@@ -168,3 +168,30 @@
     animation: none;
   }
 }
+
+/* --- Story progress: a line under the header that fills as the story moves on ---------- */
+
+.story-progress {
+  position: fixed;
+  top: var(--header-height);
+  right: 0;
+  left: 0;
+  z-index: calc(var(--layer-header) + 1);
+  height: 2px;
+  pointer-events: none;
+}
+
+.story-progress__bar {
+  height: 100%;
+  background: var(--color-lights);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 160ms linear;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-progress__bar {
+    transition: none;
+  }
+}

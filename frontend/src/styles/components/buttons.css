@@ -30,7 +30,8 @@
     background-color 120ms ease,
     border-color 120ms ease,
     color 120ms ease,
-    transform 120ms var(--ease-out);
+    transform 120ms var(--ease-out),
+    translate 220ms var(--ease-out);
 }
 
 .btn--primary {

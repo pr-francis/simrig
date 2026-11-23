@@ -11,7 +11,7 @@ import { story, subscribeStory } from '../../lib/story'
 import { useStore } from '../../store'
 
 // The welcome section is its own picture and has no layer here: layer j is section j + 1.
-const LAYERS = ['rigs', 'board', 'booking']
+const LAYERS = ['who', 'rigs', 'board', 'booking']
 
 export function Backdrop() {
   const root = useRef<HTMLDivElement>(null)

@@ -10,7 +10,8 @@
  *   - `--away` and `--shift` on each section, which the stylesheet uses to fade a section
  *     and move it a little as it comes in and leaves, so the sections replace each other.
  *
- * Mark a section with data-story; the sections in document order are the story's. The
+ * Mark a section with data-story; the sections in document order are the story's. The one
+ * nearest the viewport also carries data-active (on a phone, every section it has reached). The
  * caller says which car (an index into the garage) each one has, or null for none. A
  * section marked data-story="end" (the closing screen) is not part of the story.
  */
@@ -59,6 +60,7 @@ export function useScrollStory(cars: readonly (number | null)[], carCount: numbe
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'))
     const carSections = sections.filter((section) => section.dataset.story !== 'end')
+    const ending = sections.find((section) => section.dataset.story === 'end') ?? null
     if (!carSections.length) return
     const wide = window.matchMedia('(min-width: 64rem)')
     const root = document.documentElement
@@ -87,6 +89,19 @@ export function useScrollStory(cars: readonly (number | null)[], carCount: numbe
         section.style.setProperty('--shift', String(shift * away))
       }
       const index = Math.round(section)
+      // The section on screen is marked, so the stylesheet can play its entrance (and rewind it
+      // when the page moves on). The closing screen counts once its top passes the middle.
+      // On a phone a section is taller than the screen and the next one's top is still well
+      // up it when the story moves on, so a section that has arrived stays arrived.
+      carSections.forEach((el, i) => {
+        if (i === index) el.setAttribute('data-active', '')
+        else if (wide.matches) el.removeAttribute('data-active')
+      })
+      if (ending) {
+        const reached = ending.getBoundingClientRect().top < viewport * 0.5
+        if (reached) ending.setAttribute('data-active', '')
+        else if (wide.matches) ending.removeAttribute('data-active')
+      }
       const car = cars[index] ?? null
       const key = `${index}:${car}`
       if (key !== lastKey) {
@@ -121,6 +136,7 @@ export function useScrollStory(cars: readonly (number | null)[], carCount: numbe
       for (const section of sections) {
         section.style.removeProperty('--away')
         section.style.removeProperty('--shift')
+        section.removeAttribute('data-active')
       }
       root.style.removeProperty('--scene-in')
       delete root.dataset.car

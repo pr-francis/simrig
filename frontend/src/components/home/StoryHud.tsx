@@ -3,15 +3,37 @@
  * paints and a hint for the car on screen. Without WebGL there is no car, so the paints
  * and the hint stay away and only the dots remain.
  */
+import { useEffect, useRef } from 'react'
+import { story, subscribeStory } from '../../lib/story'
 import { useStore } from '../../store'
 import { Swatches } from '../Garage'
 
 const SECTIONS = [
   { id: 'top', label: 'Welcome' },
+  { id: 'who', label: 'Who are we' },
   { id: 'today', label: 'Rigs free today' },
   { id: 'board', label: 'Leaderboards' },
   { id: 'booking', label: 'How booking works' },
 ]
+
+/** A thin line under the header that fills as the story moves from the welcome to the last section. */
+function StoryProgress() {
+  const bar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const element = bar.current
+    if (!element) return
+    function paint() {
+      if (element) element.style.transform = `scaleX(${Math.min(1, story.section / (SECTIONS.length - 1)).toFixed(4)})`
+    }
+    paint()
+    return subscribeStory(paint)
+  }, [])
+  return (
+    <div className="story-progress" aria-hidden="true">
+      <div className="story-progress__bar" ref={bar} />
+    </div>
+  )
+}
 
 export function StoryHud() {
   const garage = useStore((state) => state.garage)
@@ -29,6 +51,7 @@ export function StoryHud() {
 
   return (
     <aside className="story-hud" aria-label="Page sections">
+      <StoryProgress />
       <nav className="story-hud__dots">
         {SECTIONS.map((section, index) => (
           <button

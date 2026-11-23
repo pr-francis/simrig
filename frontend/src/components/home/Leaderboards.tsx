@@ -1,17 +1,24 @@
 /** One car's leaderboards: each track's top five, side by side like timing screens. */
 import { Link } from 'react-router'
+import type { CSSProperties } from 'react'
 import { api, type Car, type Track } from '../../api'
 import { driverCode, formatGap, formatLap } from '../../lib/format'
 import { useLoad } from '../../lib/hooks'
 import { useStore } from '../../store'
+import { SplitText } from '../SplitText'
 
 /** One track's top five in the chosen car, with the gap to that circuit's pole lap. */
-function TrackTower({ track, carId }: { track: Track; carId: number }) {
+function TrackTower({ track, carId, order }: { track: Track; carId: number; order: number }) {
   const board = useLoad((signal) => api.leaderboard(track.id, carId, signal), [track.id, carId])
   const data = board.data
   const rows = data?.rows.slice(0, 5) ?? []
   return (
-    <section className="board" aria-labelledby={`board-${track.id}`}>
+    <section
+      className="board"
+      aria-labelledby={`board-${track.id}`}
+      data-reveal
+      style={{ '--d': 240 + order * 120 } as CSSProperties}
+    >
       <div className="board__head">
         <h3 id={`board-${track.id}`} className="board__track">
           {track.name}
@@ -79,8 +86,10 @@ export function Leaderboards({ car }: { car: Car | null }) {
   return (
     <section className="screen" id="board" data-story aria-labelledby="board-title">
       <div className="wrap">
-        <h2 id="board-title">{car ? `${car.name} leaderboards` : 'Leaderboards'}</h2>
-        <p className="section-intro">
+        <h2 id="board-title" aria-label={car ? `${car.name} leaderboards` : 'Leaderboards'}>
+          <SplitText text={car ? `${car.name} leaderboards` : 'Leaderboards'} />
+        </h2>
+        <p className="section-intro" data-reveal style={{ '--d': 140 } as CSSProperties}>
           Each player's best lap on all three circuits, and the gap to that circuit's 2025 Formula 1 pole.
         </p>
         {garage && !garage.length ? (
@@ -94,14 +103,14 @@ export function Leaderboards({ car }: { car: Car | null }) {
           </p>
         ) : tracks.data && carId !== null ? (
           <div className="boards" data-ui>
-            {tracks.data.tracks.map((track) => (
-              <TrackTower key={track.id} track={track} carId={carId} />
+            {tracks.data.tracks.map((track, order) => (
+              <TrackTower key={track.id} track={track} carId={carId} order={order} />
             ))}
           </div>
         ) : (
           <p className="loading">Loading the leaderboards.</p>
         )}
-        <div className="screen__foot">
+        <div className="screen__foot" data-reveal style={{ '--d': 800 } as CSSProperties}>
           <Link className="link" to={`/leaderboard?car=${carId ?? 1}`}>
             See the full leaderboard
           </Link>
