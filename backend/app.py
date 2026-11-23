@@ -15,10 +15,11 @@ from typing import Any, Mapping
 
 from flask import Flask, abort, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
+from werkzeug.routing import PathConverter
 from werkzeug.security import safe_join
 
 from . import db
-from .api import bp as api_bp
+from .api import IdConverter, bp as api_bp
 from .api.common import ApiError
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -110,6 +111,7 @@ def create_app(test_config: Mapping[str, Any] | None = None) -> Flask:
     app.json.sort_keys = False  # keep fields in the order the API builds them
 
     db.init_app(app)
+    app.url_map.converters["id"] = IdConverter  # before the blueprint adds its routes
     app.register_blueprint(api_bp)
     _register_errors(app)
     _register_headers(app)
@@ -153,14 +155,20 @@ def _register_headers(app: Flask) -> None:
         return response
 
 
+class PagePath(PathConverter):
+    """Any path except /api and below, so unknown API URLs are a JSON 404 for every
+    method instead of matching the GET-only page route (which would answer 405)."""
+
+    regex = r"(?!api(?:/|$))[^/].*?"
+
+
 def _register_frontend(app: Flask) -> None:
     """Serve frontend/dist: real files as they are, every other path gets index.html."""
+    app.url_map.converters["page"] = PagePath
 
     @app.get("/", defaults={"path": ""})
-    @app.get("/<path:path>")
+    @app.get("/<page:path>")
     def frontend(path: str):
-        if path == "api" or path.startswith("api/"):
-            abort(404)
         dist = app.config["FRONTEND_DIST"]
         if not os.path.isfile(os.path.join(dist, "index.html")):
             return BUILD_MISSING_HTML, 503, {"Content-Type": "text/html; charset=utf-8"}
@@ -172,6 +180,8 @@ def _register_frontend(app: Flask) -> None:
                 if path.startswith("assets/"):
                     # Vite puts a content hash in these names, so they never change.
                     response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                elif path == "index.html":
+                    response.headers["Cache-Control"] = "no-cache"
                 else:
                     response.headers["Cache-Control"] = "public, max-age=3600"
                 return response

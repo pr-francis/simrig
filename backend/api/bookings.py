@@ -12,6 +12,7 @@ from . import bp
 from .common import (
     ApiError,
     from_minute,
+    is_id,
     is_int,
     json_body,
     now,
@@ -113,7 +114,7 @@ def create_booking():
 
     data = json_body()
     rig_id, minutes = data.get("rig_id"), data.get("duration_minutes")
-    if not is_int(rig_id):
+    if not is_id(rig_id):
         raise ApiError(400, "Choose a rig.", "rig_id")
     start = parse_start(data.get("start"))
     if not is_int(minutes):
@@ -206,7 +207,7 @@ def list_bookings():
     return jsonify(date=shown_day, bookings=[_booking_json(row, laps[row["id"]]) for row in rows])
 
 
-@bp.get("/bookings/<int:booking_id>")
+@bp.get("/bookings/<id:booking_id>")
 def get_booking(booking_id: int):
     user = require_user()
     row = get_db().execute("SELECT user_id FROM bookings WHERE id = ?", (booking_id,)).fetchone()
@@ -220,7 +221,7 @@ def get_booking(booking_id: int):
 # --- Cancel (players) -----------------------------------------------------------
 
 
-@bp.delete("/bookings/<int:booking_id>")
+@bp.delete("/bookings/<id:booking_id>")
 def cancel_booking(booking_id: int):
     """A player cancels one of their own future bookings. The row is kept as 'cancelled'."""
     user = require_user()
@@ -243,7 +244,7 @@ def cancel_booking(booking_id: int):
 # --- J3: staff update ---------------------------------------------------------------
 
 
-@bp.patch("/bookings/<int:booking_id>")
+@bp.patch("/bookings/<id:booking_id>")
 def update_booking_status(booking_id: int):
     require_staff()
     target = json_body().get("status")
@@ -264,14 +265,14 @@ def update_booking_status(booking_id: int):
     return jsonify(_load_booking(booking_id))
 
 
-@bp.post("/bookings/<int:booking_id>/laps")
+@bp.post("/bookings/<id:booking_id>/laps")
 def add_lap(booking_id: int):
     staff = require_staff()
     data = json_body()
     track_id, car_id, lap_ms = data.get("track_id"), data.get("car_id"), data.get("lap_ms")
-    if not is_int(track_id):
+    if not is_id(track_id):
         raise ApiError(400, "Choose a track.", "track_id")
-    if not is_int(car_id):
+    if not is_id(car_id):
         raise ApiError(400, "Choose a car.", "car_id")
     if not is_int(lap_ms) or not MIN_LAP_MS <= lap_ms <= MAX_LAP_MS:
         raise ApiError(400, "Lap time must be between 0:10.000 and 15:00.000.", "lap_ms")

@@ -12,8 +12,11 @@ from ..db import get_db
 
 MINUTE_FORMAT = "%Y-%m-%dT%H:%M"
 STAMP_FORMAT = "%Y-%m-%dT%H:%M:%S"
-_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
-_START_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
+MAX_DB_INT = 2**63 - 1  # SQLite integers are 64-bit; bigger ids cannot exist
+# re.ASCII: \d must mean 0-9 only, not every digit in Unicode
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+_START_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", re.ASCII)
+_ID_RE = re.compile(r"[0-9]{1,19}")
 
 
 class ApiError(Exception):
@@ -99,6 +102,11 @@ def is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def is_id(value: Any) -> bool:
+    """A JSON integer that could be a row id: positive and within SQLite's range."""
+    return is_int(value) and 1 <= value <= MAX_DB_INT
+
+
 def json_body() -> dict[str, Any]:
     """The request's JSON object, or 400.
 
@@ -122,7 +130,7 @@ def query_flag(name: str) -> bool:
 
 def query_id(name: str) -> int:
     raw = request.args.get(name, "")
-    if not raw.isdigit():
+    if not _ID_RE.fullmatch(raw) or not 1 <= int(raw) <= MAX_DB_INT:
         raise ApiError(400, f"Choose a {name}.", name)
     return int(raw)
 

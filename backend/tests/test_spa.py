@@ -23,6 +23,12 @@ def test_built_assets_are_served_with_long_caching(client):
         assert "immutable" in res.headers.get("Cache-Control", "")
 
 
+def test_index_is_never_cached(client):
+    for path in ("/", "/index.html", "/rigs"):
+        with client.get(path) as res:
+            assert res.headers["Cache-Control"] == "no-cache", path
+
+
 def test_missing_asset_is_a_real_404_not_the_index(client):
     res = client.get("/assets/missing.js")
 

@@ -122,7 +122,7 @@ def list_rigs():
     )
 
 
-@bp.get("/rigs/<int:rig_id>")
+@bp.get("/rigs/<id:rig_id>")
 def get_rig(rig_id: int):
     day = parse_day(request.args.get("date"))
     rig = get_db().execute("SELECT * FROM rigs WHERE id = ?", (rig_id,)).fetchone()

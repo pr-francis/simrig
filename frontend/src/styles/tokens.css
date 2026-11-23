@@ -55,9 +55,23 @@
   --text-6xl: 4.5rem;
   --text-hero: clamp(3.25rem, 9.5vw, 7.5rem);
 
+  --leading-none: 1;
   --leading-tight: 0.92;
   --leading-snug: 1.2;
   --leading-body: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 780;   /* headings and driver codes */
+  --weight-black: 860;   /* the hero headline and the wordmark */
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0.005em;
+  --tracking-wide: 0.04em;
+  --tracking-code: 0.06em;
+  --stretch-hero: 58%;
 
   /* Space, on a 4 px grid */
   --space-1: 0.25rem;

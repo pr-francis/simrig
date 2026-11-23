@@ -96,7 +96,7 @@ function TodayTable({ data }: { data: RigsResponse }) {
                 </th>
                 <td className="num time">{open.length}</td>
                 <td className="num time">{free}</td>
-                <td className="time">{next ?? 'Full today'}</td>
+                <td className="time">{next ?? 'None left today'}</td>
               </tr>
             )
           })}
