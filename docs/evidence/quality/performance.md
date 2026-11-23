@@ -30,7 +30,7 @@ measured on the demo laptop.
 
 | Choice | Effect |
 | --- | --- |
-| three.js, React Three Fiber and drei load in their own chunk, only on a route with a scene | Pages without 3D load about 96 KB of gzipped JavaScript instead of about 390 KB |
+| three.js, React Three Fiber and drei load in their own chunk, only on a route with a scene | Pages without 3D load about 97 KB of gzipped JavaScript instead of about 390 KB |
 | The canvas is created once and kept; hidden routes set `frameloop="never"` | No WebGL work off the home page, and no context churn when coming back |
 | `frameloop="demand"` when the turntable is paused, the hero is scrolled away or motion is reduced | The GPU idles unless something changes |
 | Transmission glass replaced with plain transparent glass | Saves one extra scene render per frame |
@@ -43,10 +43,12 @@ measured on the demo laptop.
 
 ## Sizes
 
+As reported by `vite build` in `build-output.txt`, gzip sizes included.
+
 | Asset | Size |
 | --- | --- |
-| Main JavaScript (React, router, pages) | 310 KB, 96 KB gzipped |
-| 3D JavaScript (three.js, React Three Fiber, drei, scene) | 1.09 MB, 292 KB gzipped |
+| Main JavaScript (React, router, pages) | 310 KB, 97 KB gzipped |
+| 3D JavaScript (three.js, React Three Fiber, drei, scene) | 1.09 MB, 296 KB gzipped |
 | CSS | 25 KB, 6 KB gzipped |
 | Fonts actually used (Latin subsets) | 137 KB |
 | `car.glb` | 1.8 MB |

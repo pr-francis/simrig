@@ -14,7 +14,7 @@
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "same-origin",
       "X-Frame-Options": "DENY",
-      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
       "Cache-Control": "no-store"
     },
     "body": {
@@ -41,7 +41,7 @@
           "name": "Demo Player",
           "best_lap_ms": 79950,
           "laps": 1,
-          "set_at": "2026-11-23T05:27:03",
+          "set_at": "2026-11-23T06:27:10",
           "gap_to_leader_ms": 0,
           "interval_ms": null,
           "gap_to_pro_ms": 1158,

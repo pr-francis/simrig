@@ -1,3 +1,9 @@
+# axe-core 4.14.1, rules tagged wcag2a, wcag2aa, wcag21a, wcag21aa and best-practice
+# Each page at 390 and 1440 px, in headless Chrome, 2026-11-23 06:25. Pages run with reduced motion
+# unless marked; the two 'motion allowed' runs cover the turntable controls and the start lights.
+
+390px / (motion allowed: turntable controls): no violations
+390px / (start lights showing): no violations
 390px /: no violations
 390px /rigs: no violations
 390px /rigs?setup=single&vr=1: no violations
@@ -7,6 +13,8 @@
 390px /book/5?date=2026-11-24: no violations
 390px /bookings: no violations
 390px /staff?date=2026-11-24: no violations
+1440px / (motion allowed: turntable controls): no violations
+1440px / (start lights showing): no violations
 1440px /: no violations
 1440px /rigs: no violations
 1440px /rigs?setup=single&vr=1: no violations

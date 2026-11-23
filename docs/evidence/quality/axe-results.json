@@ -1,6 +1,16 @@
 [
   {
     "width": 390,
+    "path": "/ (motion allowed: turntable controls)",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/ (start lights showing)",
+    "violations": []
+  },
+  {
+    "width": 390,
     "path": "/",
     "violations": []
   },
@@ -42,6 +52,16 @@
   {
     "width": 390,
     "path": "/staff?date=2026-11-24",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/ (motion allowed: turntable controls)",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/ (start lights showing)",
     "violations": []
   },
   {

@@ -1,13 +1,13 @@
 
-> frontend@0.0.0 build
+> simrig-frontend@0.1.0 build
 > tsc -b && vite build
 
 vite v8.3.8 building client environment for production...
 transforming...
-✓ 673 modules transformed.
+✓ 675 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                                                     0.72 kB │ gzip:   0.40 kB
+dist/index.html                                                     0.72 kB │ gzip:   0.41 kB
 dist/assets/martian-mono-cyrillic-ext-wdth-normal-BFx_pHPN.woff2    4.81 kB
 dist/assets/martian-mono-cyrillic-wdth-normal-Dgr-UBxV.woff2       17.20 kB
 dist/assets/martian-mono-latin-ext-wdth-normal-DeTdBbNh.woff2      24.66 kB
@@ -15,11 +15,11 @@ dist/assets/saira-vietnamese-wdth-normal-Dabr_kLY.woff2            26.80 kB
 dist/assets/martian-mono-latin-wdth-normal-1TqSgyfh.woff2          38.49 kB
 dist/assets/saira-latin-ext-wdth-normal-3Ba4ICIc.woff2             67.18 kB
 dist/assets/saira-latin-wdth-normal-X2eA-qfZ.woff2                 98.91 kB
-dist/assets/index--c_ki4um.css                                     24.04 kB │ gzip:   5.73 kB
-dist/assets/SceneCanvas-OmUvu0yY.js                                 6.38 kB │ gzip:   2.62 kB
-dist/assets/HomeScene-DBisLHGV.js                                  43.35 kB │ gzip:  12.61 kB
-dist/assets/preload-Bx21-xUo.js                                   120.63 kB │ gzip:  38.36 kB
-dist/assets/index-vJkdnN-r.js                                     309.92 kB │ gzip:  96.37 kB
-dist/assets/events-e51d7528.esm-BTPjbN7j.js                       916.78 kB │ gzip: 242.40 kB
+dist/assets/index-DYGI1507.css                                     25.04 kB │ gzip:   5.85 kB
+dist/assets/SceneCanvas-CmqtttDA.js                                 6.40 kB │ gzip:   2.63 kB
+dist/assets/HomeScene-Ciwr02Bw.js                                  47.09 kB │ gzip:  13.52 kB
+dist/assets/preload-DnIu3qSG.js                                   116.92 kB │ gzip:  37.40 kB
+dist/assets/index-Dj-E-96m.js                                     310.50 kB │ gzip:  96.56 kB
+dist/assets/events-e51d7528.esm-DyitH7TH.js                       916.78 kB │ gzip: 242.40 kB
 
-✓ built in 831ms
+✓ built in 1.27s
