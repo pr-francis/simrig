@@ -111,7 +111,7 @@ export default function HomeScene() {
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.002, 0]}>
         <planeGeometry args={[60, 60]} />
         <MeshReflectorMaterial
-          resolution={narrow ? 512 : 1024}
+          resolution={narrow ? 256 : 512}
           blur={[320, 90]}
           mixBlur={1}
           mixStrength={40}

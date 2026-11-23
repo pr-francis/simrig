@@ -26,9 +26,8 @@ export function DateStepper({ value, onChange, label = 'Date', min }: DateSteppe
         className="btn btn--small"
         onClick={() => onChange(previous)}
         disabled={min !== undefined && previous < min}
-        aria-label="Previous day"
       >
-        Prev
+        Previous day
       </button>
       <div className="field">
         <label htmlFor={id}>{label}</label>
@@ -43,8 +42,8 @@ export function DateStepper({ value, onChange, label = 'Date', min }: DateSteppe
           }}
         />
       </div>
-      <button type="button" className="btn btn--small" onClick={() => onChange(addDays(value, 1))} aria-label="Next day">
-        Next
+      <button type="button" className="btn btn--small" onClick={() => onChange(addDays(value, 1))}>
+        Next day
       </button>
     </div>
   )

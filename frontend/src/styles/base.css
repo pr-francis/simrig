@@ -764,6 +764,22 @@ legend {
   min-width: 11rem;
 }
 
+@media (max-width: 40rem) {
+  .date-stepper {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .date-stepper .field {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .date-stepper .btn {
+    flex: 1;
+  }
+}
+
 .rig-list {
   display: grid;
   gap: var(--space-3);
