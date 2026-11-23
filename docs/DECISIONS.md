@@ -168,8 +168,8 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
   baked into the file, which tinted a silver Carrera GT's roof yellow-green, and `#metal=`
   sets how metallic it looks (the file's body was authored flat black with no metal).
 - A model car shows a still until its file has loaded when it has one
-  (`scenes/cars/posters.ts`: the Porsche and the BMW, cropped from the team's showcase
-  boards), and stays dark otherwise, so the hero never shows a different car first. The
+  (`scenes/cars/posters.ts`: the first car's is the team's night chase picture, which is also
+  the hero's blurred backdrop, so the fade from one to the other is seamless), and stays dark otherwise, so the hero never shows a different car first. The
   still also stands in for good without WebGL. A model that finishes loading while its
   section is on screen rolls into its bay; scrolling to a car never does, because the
   camera already travels to it.

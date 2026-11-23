@@ -4,8 +4,7 @@
  * and its bay stays dark until the model has loaded.
  */
 const MODEL_POSTERS: Record<string, string> = {
-  '2004_porsche_carrera_gt.glb': '/images/poster-porsche.webp',
-  '2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb': '/images/poster-bmw.webp',
+  '2004_porsche_carrera_gt.glb': '/images/hero-chase.webp',
 }
 
 export function modelPoster(modelPath: string | null): string | null {

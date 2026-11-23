@@ -50,7 +50,7 @@ export function CreditsPage() {
             </dd>
             <dt>Pictures</dt>
             <dd>
-              The rig pictures on the home page, the closing screen and the stills of the Porsche and the BMW are concept
+              The rig pictures on the home page, the hero and closing screens and the 404 page are concept
               images supplied by the team for SimRig, resized and converted to WebP.
             </dd>
           </dl>

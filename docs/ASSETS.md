@@ -60,7 +60,7 @@ and converted to WebP (nothing else was changed). They are served from `frontend
 | File | Used for | How it was made |
 | --- | --- | --- |
 | `rig-single.webp`, `rig-triple.webp`, `rig-vr.webp` (640 px wide) | The picture beside each rig on the home page's day board, by its setup | Cropped to the rig from the single-screen, triple-screen and VR concept images |
-| `backdrop-hero.webp`, `backdrop-rigs.webp`, `backdrop-board.webp`, `backdrop-booking.webp` (1600 px) | The home page's background, one per section, crossfading behind the 3D cars | The triple-screen arena, single-screen rig, VR rig and cockpit images, resized, lightly blurred and darkened so they stay atmosphere |
+| `backdrop-rigs.webp`, `backdrop-board.webp`, `backdrop-booking.webp` (1600 px) | The home page's background, one per section, crossfading behind the 3D cars | The single-screen rig, VR rig and cockpit images (and the chase image for the hero), resized, lightly blurred and darkened so they stay atmosphere |
 | `closing-arena.webp` (1920 px), `closing-arena-portrait.webp` (900 px) | The home page's closing screen | The arena image, resized; the portrait file is the cockpit image |
 | `not-found-gravel.webp` (1920 px), `not-found-gravel-portrait.webp` | The 404 page ("Off track") | The night gravel-trap image, resized; the portrait file is its right-hand crop |
-| `poster-porsche.webp`, `poster-bmw.webp` | A still of the first car while its model loads, and in place of the 3D view without WebGL | The front view cropped from the showcase boards of each model |
+| `hero-chase.webp` (1920 px) | The hero's picture: it covers the hero while the first car's model loads, and stays in place of the 3D view without WebGL. `backdrop-hero.webp` is the same picture, lightly blurred, so the poster fades into its own background | The night chase image, resized |
