@@ -1,0 +1,12 @@
+POST /api/bookings {"rig_id": 9223372036854775808, "start": "2026-11-24T18:00", "duration_minutes": 60}
+  -> 400 {"error": "Choose a rig.", "field": "rig_id"}
+GET /api/bookings/99999999999999999999
+  -> 404 {"error": "Not found."}
+GET /api/leaderboard?track=99999999999999999999&car=1
+  -> 400 {"error": "Choose a track.", "field": "track"}
+GET /api/leaderboard?track=١&car=1
+  -> 400 {"error": "Choose a track.", "field": "track"}
+POST /api/bookings {"rig_id": 5, "start": "٢٠٢٦-11-24T18:00", "duration_minutes": 60}
+  -> 400 {"error": "Start time must look like YYYY-MM-DDTHH:MM.", "field": "start"}
+POST /api/no-such-route
+  -> 404 {"error": "Not found."}

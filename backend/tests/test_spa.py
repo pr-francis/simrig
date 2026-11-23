@@ -1,5 +1,6 @@
 """Flask serves the production build and the API from one origin."""
 
+import pytest
 
 def test_root_serves_the_built_index(client):
     # File responses are closed with `with` so the test client releases the file.
@@ -41,6 +42,15 @@ def test_unknown_api_route_returns_json_404(client):
     assert res.status_code == 404
     assert res.is_json
     assert res.get_json()["error"]
+
+
+@pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])
+def test_unknown_api_route_is_a_404_for_every_method(client, method):
+    """The page route must not claim /api paths, or Werkzeug answers 405 for a missing route."""
+    res = getattr(client, method)("/api/nothing-here", json={})
+
+    assert res.status_code == 404
+    assert res.is_json
 
 
 def test_wrong_method_on_an_api_route_returns_json_405(client):

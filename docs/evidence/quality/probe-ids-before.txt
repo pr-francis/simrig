@@ -1,0 +1,12 @@
+POST /api/bookings {"rig_id": 9223372036854775808, "start": "2026-11-24T18:00", "duration_minutes": 60}
+  -> 500 {"error": "Something went wrong on the server."}
+GET /api/bookings/99999999999999999999
+  -> 500 {"error": "Something went wrong on the server."}
+GET /api/leaderboard?track=99999999999999999999&car=1
+  -> 500 {"error": "Something went wrong on the server."}
+GET /api/leaderboard?track=١&car=1
+  -> 200 {"track": {"id": 1, "name": "Monza", "country": "Italy", "length_km": 5.793}, "car": {"id": 1, "name...
+POST /api/bookings {"rig_id": 5, "start": "٢٠٢٦-11-24T18:00", "duration_minutes": 60}
+  -> 201 {"id": 22, "status": "booked", "start": "2026-11-24T18:00", "end": "2026-11-24T19:00", "duration_min...
+POST /api/no-such-route
+  -> 405 {"error": "Method not allowed."}

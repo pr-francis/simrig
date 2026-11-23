@@ -10,10 +10,12 @@ and replace them with your own before submitting.
 | --- | --- | --- |
 | `REPORT.md` and `http/` | 26 checks from the demo checklist, covering J1 filters and the leaderboard, J2 201/400/409 with database row counts, persistence across a real server restart, J3 403 and 409 with stored status before and after, lap entry, and the security controls | `python scripts/evidence_run.py before-restart`, restart Flask, `python scripts/evidence_run.py after-restart` |
 | `ui/` | Every journey step at 1440 px, the filtered rigs page, empty state and leaderboard at 390 px, the home turntable, the no-WebGL poster, the start lights, credits, and the staff page refusing a player | Chrome DevTools device toolbar at 390 and 1440 px |
-| `quality/pytest-output.txt` | All 172 tests passing, one line per test | `pytest -v` |
+| `quality/pytest-output.txt` | All 176 tests passing, one line per test | `pytest -v` |
 | `quality/axe-summary.txt`, `quality/axe-results.json` | axe-core WCAG 2.1 A/AA and best-practice rules on every page at 390 and 1440 px, with no violations | axe DevTools extension, or Lighthouse's accessibility audit |
 | `quality/build-output.txt` | The production build and its chunk sizes (three.js loads in its own chunk) | `npm --prefix frontend run build` |
 | `quality/performance.md` | Frame-time measurements and what they mean | DevTools Performance panel |
+| `quality/defect-oversized-ids.md`, `quality/probe-ids-before.txt`, `quality/probe-ids-after.txt` | A defect found in review (odd ids gave 500s or slipped through), its root cause, the fix, and the same six requests answered by the commit before the fix and by the fixed code | `python scripts/probe_ids.py <checkout>`, steps in the file |
+| `quality/diagnosis-paused-turntable.md` | A diagnosis where the first evidence could not name the cause, the further evidence collected, and the conclusion | Steps in the file; confirm on the demo laptop with a Performance trace |
 | `security/headers.txt` | Live response headers, showing a CSP without `unsafe-inline`, `nosniff`, `X-Frame-Options: DENY`, `no-store` on the API, and an HttpOnly, SameSite=Lax session cookie | `curl -sS -D - -o /dev/null http://127.0.0.1:5000/` |
 | `security/controls.md` | Threats, the control for each, and the evidence that verifies it | Links to tests and transcripts |
 
