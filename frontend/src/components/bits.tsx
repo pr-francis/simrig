@@ -82,7 +82,7 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
   return <>{children}</>
 }
 
-/** A small picture of a rig's setup: one screen, three screens or a VR headset. */
+/** Decorative racing artwork for each setup; the rig's actual setup is shown in text. */
 export function SetupThumb({ setup }: { setup: Rig['setup_type'] }) {
   return (
     <img

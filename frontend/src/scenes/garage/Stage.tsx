@@ -9,15 +9,13 @@ import { useThree } from '@react-three/fiber'
 import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei'
 import { cssVar } from '../../lib/cssVar'
 import { AZIMUTH } from './controller'
-import { cameraDistance } from './framing'
 
 const FLOOR_LIGHT = 70 // 0-255: brightness of the floor's own flat environment
+
 const STUDIO_HDR = '/env/studio.hdr'
 
 export function Stage() {
-  const size = useThree((state) => state.size)
-  const narrow = size.width < 640
-  const fogNear = cameraDistance(size.width, size.height) * 1.1 + 4
+  const narrow = useThree((state) => state.size.width < 640)
   const colours = useMemo(
     () => ({ pit: cssVar('--color-pit', '#050608'), floor: cssVar('--color-monitor-hi', '#141a22') }),
     [],
@@ -43,7 +41,7 @@ export function Stage() {
     if (context) {
       const gradient = context.createRadialGradient(128, 128, 0, 128, 128, 128)
       gradient.addColorStop(0, '#fff')
-      gradient.addColorStop(0.45, '#fff')
+      gradient.addColorStop(0.22, '#fff')
       gradient.addColorStop(1, '#000')
       context.fillStyle = gradient
       context.fillRect(0, 0, 256, 256)
@@ -54,7 +52,8 @@ export function Stage() {
 
   return (
     <>
-      <fog attach="fog" args={[colours.pit, fogNear, fogNear + 15]} />
+      {/* CameraRig places the fog just behind the car at the current zoom. */}
+      <fog attach="fog" args={[colours.pit, 20, 35]} />
 
       <Environment files={STUDIO_HDR} environmentIntensity={0.9} resolution={256}>
         <Lightformer form="rect" intensity={3} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[12, 1.4, 1]} />
@@ -68,6 +67,8 @@ export function Stage() {
         <planeGeometry args={[78, 30]} />
         <MeshReflectorMaterial
           transparent
+          opacity={0.48}
+          depthWrite={false}
           alphaMap={fade}
           fog={false}
           resolution={narrow ? 256 : 512}

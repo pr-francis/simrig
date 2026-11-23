@@ -26,6 +26,26 @@ html:not([data-car]) .scene-layer[data-active='true'] {
   touch-action: pan-y;
 }
 
+.garage-frame {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  /* The camera measures this area, leaving room for the story copy, dots and car controls. */
+  .garage-frame {
+    display: block;
+    position: fixed;
+    inset: 13% var(--tap) 21% calc(var(--story-copy-end) + var(--space-4));
+    pointer-events: none;
+  }
+
+  /* Cars can cross the seam while the camera pans. Fade the scene out before the text. */
+  .scene-layer[data-active='true'] {
+    mask-image: linear-gradient(to right, transparent var(--story-copy-end),
+      #000 calc(var(--story-copy-end) + var(--space-4)), #000 calc(100% - var(--tap)), transparent);
+  }
+}
+
 /* On a page with a 3D scene, clicks and drags in empty areas reach the canvas below: the
    car can be dragged wherever the words are not. On a wide screen the words are the
    children of each section's .wrap, and the 38% beside them is empty; on a phone the
@@ -83,19 +103,22 @@ main[data-webgl='false'] .screen::before {
   will-change: opacity, transform;
 }
 
-/* The words keep to the left, so the left edge and the foot are the darkest. */
+/* Keep the words readable on the left without hiding the photo below the car. */
 .backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to right, rgb(5 6 8 / 0.7) 0%, rgb(5 6 8 / 0.3) 55%, rgb(5 6 8 / 0.05) 100%),
-    linear-gradient(to top, var(--color-pit) 0%, transparent 28%);
+    var(--photo-grid),
+    linear-gradient(to right, rgb(5 6 8 / 0.68) 0%, rgb(5 6 8 / 0.44) 50%, rgb(5 6 8 / 0.08) 78%),
+    linear-gradient(to top, rgb(5 6 8 / 0.4), transparent 48%);
 }
 
 @media (max-width: 63.99rem) {
   .backdrop::after {
-    background: linear-gradient(to top, var(--color-pit) 0%, rgb(5 6 8 / 0.3) 60%, rgb(5 6 8 / 0.5) 100%);
+    background:
+      var(--photo-grid),
+      linear-gradient(to top, rgb(5 6 8 / 0.34), transparent 60%, rgb(5 6 8 / 0.22));
   }
 }
 

@@ -54,13 +54,19 @@ files in this repository stay under CC BY-NC-SA 4.0 as well.
 
 ## Pictures
 
-Concept images supplied by the team for SimRig, from the project's `artifacts/` folder, resized
-and converted to WebP (nothing else was changed). They are served from `frontend/public/images/`.
+Racing screenshots supplied for SimRig in `candidate_pics/`, resized or cropped and served as
+WebP from `frontend/public/images/`. The `2024.06.*.png` names below omit the shared
+`Need_for_Speed_Unbound_Screenshot_` prefix. No separate licence was supplied with the screenshots.
 
-| File | Used for | How it was made |
+| File | Used for | Source and edits |
 | --- | --- | --- |
-| `rig-single.webp`, `rig-triple.webp`, `rig-vr.webp` (640 px wide) | The picture beside each rig on the home page's day board, by its setup | Cropped to the rig from the single-screen, triple-screen and VR concept images |
-| `backdrop-who.webp`, `backdrop-rigs.webp`, `backdrop-board.webp`, `backdrop-booking.webp` (1600 px) | The home page's background, one per section after the welcome, crossfading behind the 3D cars | The arena, single-screen rig, VR rig and cockpit images, resized, lightly blurred and darkened so they stay atmosphere |
-| `closing-arena.webp` (1920 px), `closing-arena-portrait.webp` (900 px) | The home page's closing screen | The arena image, resized; the portrait file is the cockpit image |
-| `not-found-gravel.webp` (1920 px), `not-found-gravel-portrait.webp` | The 404 page ("Off track") | The night gravel-trap image, resized; the portrait file is its right-hand crop |
-| `hero-chase.webp` (1920 px) | The welcome section's picture | The night chase image, resized |
+| `hero-race.webp`, `hero-race-portrait.webp` | Welcome screen | `epic.png`; the portrait crop follows the purple car |
+| `backdrop-who.webp` | Who are we? | `2024.06.02_-_01.18.24.21.png`, the riverside lineup |
+| `backdrop-rigs.webp` | Rigs free today | `2024.06.01_-_23.12.06.06.png`, two cars parked in the city |
+| `backdrop-board.webp` | Leaderboards | `epic.png`, two cars racing side by side |
+| `backdrop-booking.webp` | How booking works and the shared backdrop for inner pages | `2024.06.02_-_00.41.44.73.png`, cars lined up under an overpass |
+| `closing-lineup.webp`, `closing-lineup-portrait.webp` | Closing screen | `2024.06.01_-_23.21.07.64.png`; the portrait crop follows the right-hand car |
+| `not-found-night.webp`, `not-found-night-portrait.webp` | 404 page | `Screenshot_from_2024-05-26_23-19-40.png`; the portrait crop follows the lit headlamps |
+| `rig-single.webp`, `rig-triple.webp`, `rig-vr.webp` | Decorative rig thumbnails on the home page's day board | Individual cars cropped from `2024.06.01_-_23.12.06.06.png`, `2024.06.01_-_23.21.07.64.png`, and `epic.png`, respectively |
+
+The four section backdrops are lightly blurred and darkened to keep the text and 3D cars legible.

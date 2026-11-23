@@ -50,8 +50,8 @@ export function CreditsPage() {
             </dd>
             <dt>Pictures</dt>
             <dd>
-              The rig pictures on the home page, the hero and closing screens and the 404 page are concept
-              images supplied by the team for SimRig, resized and converted to WebP.
+              The racing screenshots used across the site were supplied for SimRig. The set includes images from
+              Need for Speed Unbound. The original game artwork belongs to its respective rights holders.
             </dd>
           </dl>
         </section>

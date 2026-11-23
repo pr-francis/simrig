@@ -195,6 +195,18 @@ main[data-3d] {
   padding-top: 0;
 }
 
+/* Standard pages share a quiet backdrop. Home and the 404 have their own artwork. */
+main:not([data-3d], :has(> .off-track))::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--photo-grid),
+    linear-gradient(to bottom, rgb(5 6 8 / 0.88), rgb(5 6 8 / 0.72) 52%, rgb(5 6 8 / 0.84)),
+    var(--color-pit) url('/images/backdrop-booking.webp') center / cover no-repeat;
+}
 
 .page {
   width: 100%;
