@@ -41,10 +41,10 @@ export function StoryHud() {
           />
         ))}
       </nav>
-      {webgl && car ? (
+      {webgl && car && storyIndex > 0 ? (
         <div className="story-hud__car" key={car.id}>
           <p className="story-hud__count">
-            <span className="time">{String(storyIndex + 1).padStart(2, '0')}</span> / {String(SECTIONS.length).padStart(2, '0')}
+            <span className="time">{String(storyIndex).padStart(2, '0')}</span> / {String(SECTIONS.length - 1).padStart(2, '0')}
           </p>
           <p className="story-hud__name">{car.name}</p>
           <Swatches car={car} />

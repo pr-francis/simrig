@@ -21,7 +21,6 @@ export function ModelCar(props: BayProps & { path: string }) {
   const { url, options } = useMemo(() => parseModelPath(props.path), [props.path])
   const gltf = useGLTF(url, DRACO_PATH, true)
   const setPaintable = useStore((s) => s.setPaintable)
-  const setModelReady = useStore((s) => s.setModelReady)
   const adapted = useMemo(() => {
     const chosen = useStore.getState().paints[car.id] ?? 0
     // A model takes only its own palette: with none, it keeps the paint it was made in.
@@ -33,8 +32,7 @@ export function ModelCar(props: BayProps & { path: string }) {
   useEffect(() => {
     log.info('garage', `${car.name} from ${url}\n  ${adapted.report}`)
     setPaintable(car.id, adapted.paintable)
-    setModelReady(car.id)
-  }, [adapted, car.id, car.name, url, setPaintable, setModelReady])
+  }, [adapted, car.id, car.name, url, setPaintable])
 
   return <Bay {...props} motion={motion} palette={adapted.paintable ? car.palette : []} arrive />
 }

@@ -13,6 +13,13 @@
 .scene-layer[data-active='true'] {
   visibility: visible;
   pointer-events: auto;
+  /* The welcome section has no car: the canvas fades in as it scrolls away (lib/story.ts). */
+  opacity: var(--scene-in, 1);
+}
+
+/* While no car is on screen the canvas has nothing to drag. */
+html:not([data-car]) .scene-layer[data-active='true'] {
+  pointer-events: none;
 }
 
 .scene-layer canvas {

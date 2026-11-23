@@ -95,8 +95,10 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
 - The header lies over the page (`position: fixed`, opaque). The home hero is one whole
   screen from the top with the header over its first lines, and every other page starts
   below it. `scroll-padding-top` keeps a focused control or a linked section clear of it.
-- The home page is a scroll story with one car per section (hero, rigs free today, a car's
-  leaderboards, how booking works). The page scrolls natively; `lib/story.ts` turns the
+- The home page is a scroll story: a welcome section on its own (a night-chase picture, no
+  car, so it is the same with or without WebGL), then one car per section (rigs free today,
+  a car's leaderboards, how booking works). The canvas stays hidden until the welcome
+  section scrolls away, and the camera stands one bay before the first car until then. The page scrolls natively; `lib/story.ts` turns the
   scroll position into a fractional car index that the canvas reads each frame, so the
   camera slides along the row of parked cars on its spring instead of jumping, and into
   `--away` and `--shift` properties that fade and nudge each section as it comes and goes.
@@ -167,10 +169,7 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
   one colour, so a swatch repaints the whole body at once. Paint ignores any vertex colours
   baked into the file, which tinted a silver Carrera GT's roof yellow-green, and `#metal=`
   sets how metallic it looks (the file's body was authored flat black with no metal).
-- A model car shows a still until its file has loaded when it has one
-  (`scenes/cars/posters.ts`: the first car's is the team's night chase picture, which is also
-  the hero's blurred backdrop, so the fade from one to the other is seamless), and stays dark otherwise, so the hero never shows a different car first. The
-  still also stands in for good without WebGL. A model that finishes loading while its
+- A model car's bay stays empty until its file has loaded, and stays dark otherwise, so a section never shows a different car first. A model that finishes loading while its
   section is on screen rolls into its bay; scrolling to a car never does, because the
   camera already travels to it.
 - Tone mapping is Neutral rather than ACES, which washed the paint colours out. Each car's

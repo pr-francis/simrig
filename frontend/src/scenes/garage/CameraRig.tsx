@@ -38,8 +38,9 @@ export function CameraRig({ cars, garage }: { cars: Car[]; garage: GarageMotion 
     if (!frames.length) return
     const reduced = useStore.getState().reducedMotion
     const last = cars.length - 1
-    // Under reduced motion the camera cuts to the nearest car instead of travelling.
-    garage.aim(Math.min(last, Math.max(0, reduced ? Math.round(story.progress) : story.progress)), reduced)
+    // Under reduced motion the camera cuts to the nearest car instead of travelling. On the
+    // welcome section (-1) it stands one bay before the first car, where no car is drawn.
+    garage.aim(Math.min(last, Math.max(-1, reduced ? Math.round(story.progress) : story.progress)), reduced)
     const dt = frameTime(delta)
     const moving = garage.stepPan(dt)
     const looking = garage.stepLook(dt)

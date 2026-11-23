@@ -1,20 +1,24 @@
 /**
- * The home page's scroll story: one section per car. The page scrolls normally; this module
- * turns the scroll position into two things.
+ * The home page's scroll story: a welcome section with no car, then one car per section.
+ * The page scrolls normally; this module turns the scroll position into three things.
  *
  *   - `story.progress`, a fractional car index (1.5 is halfway from the second car to the
- *     third), which the canvas reads every frame to slide the camera along the row of cars;
+ *     third; -1 is the welcome section, where no car is on screen), which the canvas reads
+ *     every frame to slide the camera along the row of cars;
+ *   - `story.section`, the same for sections, which fades the backdrop pictures and the
+ *     canvas itself in as the welcome section leaves;
  *   - `--away` and `--shift` on each section, which the stylesheet uses to fade a section
  *     and move it a little as it comes in and leaves, so the sections replace each other.
  *
- * Mark a section with data-story. The sections in document order take the cars in order; a
- * section marked data-story="end" (the closing screen) has no car of its own.
+ * Mark a section with data-story; the sections in document order are the story's. The
+ * caller says which car (an index into the garage) each one has, or null for none. A
+ * section marked data-story="end" (the closing screen) is not part of the story.
  */
 import { useEffect } from 'react'
 import { useStore } from '../store'
 
 /** Read by the canvas each frame; written only by useScrollStory. */
-export const story = { progress: 0 }
+export const story = { progress: -1, section: 0 }
 
 const listeners = new Set<() => void>()
 
@@ -49,7 +53,7 @@ function presence(rect: DOMRect, viewport: number) {
   return { away: 1 - visible, shift: entering < leaving ? 1 : -1 }
 }
 
-export function useScrollStory(carCount: number) {
+export function useScrollStory(cars: readonly (number | null)[], carCount: number) {
   const setStory = useStore((state) => state.setStory)
 
   useEffect(() => {
@@ -57,29 +61,45 @@ export function useScrollStory(carCount: number) {
     const carSections = sections.filter((section) => section.dataset.story !== 'end')
     if (!carSections.length) return
     const wide = window.matchMedia('(min-width: 64rem)')
+    const root = document.documentElement
+    // The garage position of each section: its car's index, or -1 (the welcome section) for none.
+    const stops = carSections.map((_, i) => {
+      const car = cars[i] ?? null
+      return car === null ? -1 : Math.min(car, carCount - 1)
+    })
     let frame = 0
-    let lastIndex = -1
+    let lastKey = ''
 
     function update() {
       frame = 0
       const viewport = window.innerHeight
-      let progress = 0
+      let progress = stops[0]
+      let section = 0
       for (let i = 1; i < carSections.length; i++) {
-        progress += crossing(carSections[i].getBoundingClientRect().top, viewport, wide.matches)
+        const crossed = crossing(carSections[i].getBoundingClientRect().top, viewport, wide.matches)
+        section += crossed
+        progress += crossed * (stops[i] - stops[i - 1])
       }
-      progress = clamp(progress, 0, Math.max(0, carCount - 1))
+      progress = clamp(progress, -1, Math.max(-1, carCount - 1))
       for (const section of sections) {
         const { away, shift } = presence(section.getBoundingClientRect(), viewport)
         section.style.setProperty('--away', away.toFixed(3))
         section.style.setProperty('--shift', String(shift * away))
       }
-      const index = Math.round(progress)
-      if (index !== lastIndex) {
-        lastIndex = index
-        setStory(index)
+      const index = Math.round(section)
+      const car = cars[index] ?? null
+      const key = `${index}:${car}`
+      if (key !== lastKey) {
+        lastKey = key
+        setStory(index, car === null ? null : Math.min(car, carCount - 1))
+        if (car === null || carCount === 0) delete root.dataset.car
+        else root.dataset.car = ''
       }
-      if (progress !== story.progress) {
+      // The canvas fades in as the welcome section leaves.
+      root.style.setProperty('--scene-in', clamp(section).toFixed(3))
+      if (progress !== story.progress || section !== story.section) {
         story.progress = progress
+        story.section = section
         for (const listener of listeners) listener()
       }
     }
@@ -102,7 +122,10 @@ export function useScrollStory(carCount: number) {
         section.style.removeProperty('--away')
         section.style.removeProperty('--shift')
       }
-      story.progress = 0
+      root.style.removeProperty('--scene-in')
+      delete root.dataset.car
+      story.progress = -1
+      story.section = 0
     }
-  }, [carCount, setStory])
+  }, [cars, carCount, setStory])
 }

@@ -46,9 +46,9 @@
     will-change: opacity, transform;
   }
 
-  /* The headline keeps clear of the car on the right. */
+  /* The welcome section has no car: the headline can use the width. */
   .hero__copy {
-    max-width: 62%;
+    max-width: 52rem;
   }
 }
 
@@ -123,7 +123,16 @@
     gap: var(--space-4);
   }
 
-  .hero__lede {
+  .hero__eyebrow {
+  color: var(--color-lights);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px var(--color-pit);
+}
+
+.hero__lede {
     font-size: var(--text-md);
   }
 }
@@ -182,24 +191,28 @@
   }
 }
 
+.hero__eyebrow {
+  color: var(--color-lights);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px var(--color-pit);
+}
+
 .hero__lede {
   max-width: 34rem;
   font-size: var(--text-lg);
   text-shadow: 0 1px 12px var(--color-pit);
 }
 
-/* The poster covers what the canvas shows of the first screen below the header, and
-   nothing lies under the header itself. */
+/* The section's own picture, behind its words. It scrolls away with the section, so the
+   first car arrives over the pictures behind the sections that follow. */
 .hero__poster {
   position: absolute;
-  inset: var(--header-height) 0 auto;
-  height: calc(100svh - var(--header-height));
+  inset: 0;
   z-index: -1;
-  transition: opacity 600ms var(--ease-out);
-}
-
-.hero__poster[data-hidden='true'] {
-  opacity: 0;
+  background: var(--color-pit);
 }
 
 .hero__poster img {

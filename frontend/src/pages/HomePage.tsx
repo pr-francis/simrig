@@ -1,9 +1,9 @@
 /**
- * Home: a scroll story with one car per section: the hero, today's free rigs, a car's
- * leaderboards and how booking works. The 3D garage draws behind the page and its camera
- * moves to the next car as each section takes the screen (lib/story.ts). Each section is
- * its own component in components/home and loads its own data; this page loads the cars
- * the garage parks and starts the story.
+ * Home: a scroll story. A welcome section (its own picture, no car), then one car per section:
+ * today's free rigs, a car's leaderboards and how booking works. The 3D garage draws behind
+ * the page and its camera moves to the next car as each section takes the screen
+ * (lib/story.ts). Each section is its own component in components/home and loads its own
+ * data; this page loads the cars the garage parks and starts the story.
  */
 import { lazy, Suspense, useEffect } from 'react'
 import { useSearchParams } from 'react-router'
@@ -17,6 +17,12 @@ import { Leaderboards } from '../components/home/Leaderboards'
 import { RigsToday } from '../components/home/RigsToday'
 import { StoryHud } from '../components/home/StoryHud'
 
+// Which car (an index into the garage) each section has: the welcome section has none, the
+// rigs get the first car, the leaderboards the third (the car with the laps) and the booking
+// steps the fourth. The second car is parked between them, so the camera passes it on the
+// way from the rigs to the leaderboards.
+const STORY_CARS: readonly (number | null)[] = [null, 0, 2, 3]
+
 // Development only: ?cars=worst, one or empty swaps the garage's cars for test lists
 // (lab/garageFixtures.ts). Production builds drop this, and the module with it.
 const DataToggle = import.meta.env.DEV ? lazy(() => import('../lab/DataToggle')) : null
@@ -28,7 +34,7 @@ export function HomePage() {
   const [params] = useSearchParams()
   const testCars = DataToggle ? params.get('cars') : null
   const garage = useStore((state) => state.garage)
-  useScrollStory(garage?.length ?? 0)
+  useScrollStory(STORY_CARS, garage?.length ?? 0)
   // The page snaps from section to section while it is on screen (styles/home/screens.css).
   useEffect(() => {
     document.documentElement.dataset.snap = ''
@@ -45,8 +51,8 @@ export function HomePage() {
     <>
       <Hero />
       <RigsToday />
-      <Leaderboards car={garage?.[2] ?? null} />
-      <BookingSteps car={garage?.[3] ?? null} />
+      <Leaderboards car={garage?.[STORY_CARS[2] ?? 0] ?? null} />
+      <BookingSteps car={garage?.[STORY_CARS[3] ?? 0] ?? null} />
       <StoryHud />
       {DataToggle && testCars ? (
         <Suspense fallback={null}>

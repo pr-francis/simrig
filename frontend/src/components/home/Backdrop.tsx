@@ -10,7 +10,8 @@ import { useEffect, useRef } from 'react'
 import { story, subscribeStory } from '../../lib/story'
 import { useStore } from '../../store'
 
-const LAYERS = ['hero', 'rigs', 'board', 'booking']
+// The welcome section is its own picture and has no layer here: layer j is section j + 1.
+const LAYERS = ['rigs', 'board', 'booking']
 
 export function Backdrop() {
   const root = useRef<HTMLDivElement>(null)
@@ -23,7 +24,7 @@ export function Backdrop() {
     // distance to the next, so two neighbours always add up to one picture.
     function paint() {
       layers.forEach((layer, index) => {
-        layer.style.opacity = String(Math.max(0, 1 - Math.abs(story.progress - index)))
+        layer.style.opacity = String(Math.max(0, 1 - Math.abs(story.section - (index + 1))))
       })
     }
     paint()

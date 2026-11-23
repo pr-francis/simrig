@@ -1,13 +1,12 @@
 /**
- * The home hero: what SimRig is, the two main actions, and the garage. The 3D garage draws
- * behind it on the shared canvas; until it has drawn (or without WebGL) a poster image of
- * the same view stands in.
+ * The welcome section: what SimRig is and the two main actions, over a full-bleed picture of
+ * a night chase. It has no 3D car of its own: the canvas stays hidden until the page
+ * scrolls on to the first car (lib/story.ts), so this section is the same with or without
+ * WebGL.
  */
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useRef, type CSSProperties, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { useStore } from '../../store'
-import { designFor } from '../../scenes/cars/designs'
-import { modelPoster } from '../../scenes/cars/posters'
 
 /** Tells the scene whether the hero is on screen, so the turntable stops when scrolled away. */
 function useHeroVisibility(ref: RefObject<HTMLElement | null>) {
@@ -26,60 +25,20 @@ function useHeroVisibility(ref: RefObject<HTMLElement | null>) {
   }, [ref, setHeroInView])
 }
 
-/**
- * The poster for the first car, a still that stands in until the 3D view has drawn it. A
- * built-in car's poster is a still of its design; a model car's is a still of the model
- * (scenes/cars/posters.ts). A model car with no still has none: the hero stays dark until
- * its file has loaded, so its bay never flashes a different car first. None either until
- * the cars are known.
- */
-function posterFor(car: { class: string; model_path: string | null } | null): { src: string; portrait?: string } | null {
-  if (!car) return null
-  if (car.model_path) {
-    const src = modelPoster(car.model_path)
-    return src ? { src } : null
-  }
-  const design = designFor(car.class)
-  return { src: `/posters/${design}.avif`, portrait: `/posters/${design}-portrait.avif` }
-}
-
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null)
   useHeroVisibility(heroRef)
-  const webgl = useStore((state) => state.webgl)
-  const sceneReady = useStore((state) => state.sceneReady)
-  const garage = useStore((state) => state.garage)
-  const modelsReady = useStore((state) => state.modelsReady)
-  const [failedPoster, setFailedPoster] = useState<string | null>(null)
-  // Once the poster has faded out over the drawn garage it leaves the page; it comes back
-  // if the scene goes away.
-  const [posterGone, setPosterGone] = useState(false)
-
-  // The hero shows the first car whatever the page scrolls to, as the poster is its still.
-  const car = garage?.[0] ?? null
-  const poster = posterFor(car)
-  // The poster covers the hero until the 3D garage has drawn the car, then gives way to it.
-  // Without WebGL it stays.
-  const posterHidden = webgl && sceneReady && (!car?.model_path || Boolean(modelsReady[car.id]))
-  if (!posterHidden && posterGone) setPosterGone(false)
 
   return (
     <section className="hero" id="top" data-story data-enter ref={heroRef} aria-labelledby="hero-title">
-      {poster && poster.src !== failedPoster && !(posterHidden && posterGone) ? (
-        <picture
-          key={poster.src}
-          className="hero__poster"
-          data-hidden={posterHidden}
-          onTransitionEnd={() => {
-            if (posterHidden) setPosterGone(true)
-          }}
-        >
-          {poster.portrait ? <source media="(max-width: 56rem)" srcSet={poster.portrait} type="image/avif" /> : null}
-          <img src={poster.src} alt="" onError={() => setFailedPoster(poster.src)} />
-        </picture>
-      ) : null}
+      <picture className="hero__poster">
+        <img src="/images/hero-chase.webp" alt="" fetchPriority="high" decoding="async" />
+      </picture>
       <div className="hero__inner wrap">
         <div className="hero__copy hero-text">
+          <p className="hero__eyebrow" data-rise="0">
+            Welcome to SimRig
+          </p>
           <h1 id="hero-title" className="hero__title">
             <span className="hero__line" style={{ '--line': 0 } as CSSProperties}>
               <span>Sim racing rigs,</span>

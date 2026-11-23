@@ -15,7 +15,7 @@ Course project for CSE362c / CSE5531 Web Design Concepts, Fall 2026, team TEAM-P
 | --- | --- | --- |
 | Python | 3.10 or newer | Tested with 3.10, 3.13, 3.14 and the 3.15 beta |
 | Node.js and npm | Node 22.22 or newer | Tested with Node 22.23 and npm 10.9. React Router 8 asks for 22.22+ |
-| A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page shows a still of the first car instead of the 3D garage, and the other sections lose their car |
+| A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page loses its cars and keeps its pictures |
 
 Everything the app loads at runtime is in this repository or bundled by Vite, so once the
 two install steps below have run, the demo works with Wi-Fi off.
@@ -160,7 +160,7 @@ simrig/
 
 ## Car models
 
-The home page is a scroll story with one car per section: the Porsche Carrera GT, Pagani Zonda F, BMW M3 GTR and Lamborghini Countach, in the order of the `cars` table. The seed points each car at a model file in `frontend/public/models/`, named
+The home page is a scroll story: a welcome section, then one car per section (the Porsche Carrera GT, BMW M3 GTR and Lamborghini Countach, with the Pagani Zonda F parked between them for the camera to pass). The seed points each car at a model file in `frontend/public/models/`, named
 as the browser fetches it (`/models/<file>`). A car whose file is missing, or fails to load,
 shows its built-in version instead, designed in code for SimRig. To change a car's model,
 copy the `.glb` into `frontend/public/models/`, set its `model_path` in `backend/seed.sql`

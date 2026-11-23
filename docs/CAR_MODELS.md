@@ -2,8 +2,9 @@
 
 Every car in the garage is built in code from its class's design until the `cars` table
 gives it a model file. Then that file is drawn in the car's bay instead, fitted to the
-turntable automatically. The home page shows one car per section, in the order of the
-table, so the first four rows are the four cars the page scrolls through. The built-in car stays as the fallback, so a file that fails to
+turntable automatically. The home page shows a car in each section after the welcome one: the first, third and
+fourth rows, with the second parked between them for the camera to pass (`STORY_CARS` in
+`pages/HomePage.tsx`). The built-in car stays as the fallback, so a file that fails to
 load costs only its own bay.
 
 ## The four steps
