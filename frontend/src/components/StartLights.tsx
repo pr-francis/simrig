@@ -12,24 +12,28 @@ export function StartLights({ onDone }: { onDone: () => void }) {
   const [lit, setLit] = useState(0)
   const [phase, setPhase] = useState<'lights' | 'out'>('lights')
   const done = useRef(false)
-  const skipRef = useRef<HTMLButtonElement>(null)
+  const timers = useRef<number[]>([])
+
+  function clearTimers() {
+    timers.current.forEach((timer) => window.clearTimeout(timer))
+    timers.current = []
+  }
 
   function finish() {
     if (done.current) return
     done.current = true
-    setLit(0)
+    clearTimers() // a skip must not let later lights come on during the fade
     setPhase('out')
     window.setTimeout(onDone, FADE_MS)
   }
 
   useEffect(() => {
-    const timers: number[] = []
     for (let i = 1; i <= 5; i += 1) {
-      timers.push(window.setTimeout(() => setLit(i), i * LIGHT_INTERVAL_MS))
+      timers.current.push(window.setTimeout(() => setLit(i), i * LIGHT_INTERVAL_MS))
     }
     // Like the real thing, the hold before lights out varies a little.
     const hold = 500 + Math.round(Math.random() * 700)
-    timers.push(window.setTimeout(finish, 5 * LIGHT_INTERVAL_MS + hold))
+    timers.current.push(window.setTimeout(finish, 5 * LIGHT_INTERVAL_MS + hold))
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') finish()
@@ -39,7 +43,7 @@ export function StartLights({ onDone }: { onDone: () => void }) {
     const previousOverflow = root.style.overflow
     root.style.overflow = 'hidden'
     return () => {
-      timers.forEach((timer) => window.clearTimeout(timer))
+      clearTimers()
       window.removeEventListener('keydown', onKey)
       root.style.overflow = previousOverflow
     }
@@ -52,8 +56,8 @@ export function StartLights({ onDone }: { onDone: () => void }) {
       <div className="gantry" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((column) => (
           <div className="gantry__column" key={column}>
-            <span className="lamp" data-on={lit >= column} />
-            <span className="lamp" data-on={lit >= column} />
+            <span className="lamp" data-on={phase === 'lights' && lit >= column} />
+            <span className="lamp" data-on={phase === 'lights' && lit >= column} />
           </div>
         ))}
       </div>
@@ -61,7 +65,6 @@ export function StartLights({ onDone }: { onDone: () => void }) {
         {phase === 'out' ? 'Lights out.' : 'Start lights. The page opens when they go out.'}
       </p>
       <button
-        ref={skipRef}
         type="button"
         className="btn intro__skip"
         onClick={(event) => {

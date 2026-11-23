@@ -1104,10 +1104,24 @@ legend {
   position: absolute;
   inset: 0;
   z-index: -1;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.hero__poster[data-hidden='true'] {
+  opacity: 0;
+}
+
+.hero__poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 60% 40%;
+  object-position: center;
+}
+
+@media (max-width: 56rem) {
+  .hero__poster img {
+    object-position: center top;
+  }
 }
 
 .scene-controls {

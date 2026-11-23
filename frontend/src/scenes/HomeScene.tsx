@@ -17,6 +17,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useStore } from '../store'
 import { cssVar } from '../lib/cssVar'
 import { CarModel } from './models/CarModel'
+import { STUDIO_HDR } from './preload'
 
 const POLAR_ANGLE = 1.29 // radians from straight up: a low three-quarter view
 const TARGET: [number, number, number] = [0, 0.52, 0]
@@ -98,7 +99,7 @@ export default function HomeScene() {
     <>
       <fog attach="fog" args={[colours.pit, 11, 26]} />
 
-      <Environment files="/env/studio.hdr" environmentIntensity={0.9} resolution={256}>
+      <Environment files={STUDIO_HDR} environmentIntensity={0.9} resolution={256}>
         <Lightformer form="rect" intensity={3} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[12, 1.4, 1]} />
         <Lightformer form="rect" intensity={1.6} position={[-7, 2.2, 0]} rotation-y={Math.PI / 2} scale={[10, 0.6, 1]} />
         <Lightformer form="rect" intensity={1.6} position={[7, 2.2, 0]} rotation-y={-Math.PI / 2} scale={[10, 0.6, 1]} />

@@ -155,19 +155,18 @@ export function HomePage() {
   const cars = useLoad((signal) => api.cars(signal), [])
   const showcase = cars.data?.cars.find((car) => car.model_path)
 
-  // The poster covers the hero until the 3D car has drawn, and stays when WebGL is missing.
-  const showPoster = !posterFailed && (!webgl || !sceneReady)
+  // The poster covers the hero until the 3D car has drawn, then fades out. Without
+  // WebGL it simply stays.
+  const posterHidden = webgl && sceneReady
 
   return (
     <>
       <section className="hero" ref={heroRef} aria-labelledby="hero-title">
-        {showPoster ? (
-          <img
-            className="hero__poster"
-            src="/posters/car.avif"
-            alt=""
-            onError={() => setPosterFailed(true)}
-          />
+        {!posterFailed ? (
+          <picture className="hero__poster" data-hidden={posterHidden}>
+            <source media="(max-width: 56rem)" srcSet="/posters/car-portrait.avif" type="image/avif" />
+            <img src="/posters/car.avif" alt="" onError={() => setPosterFailed(true)} />
+          </picture>
         ) : null}
         <div className="hero__inner">
           <h1 id="hero-title" className="hero__title">
