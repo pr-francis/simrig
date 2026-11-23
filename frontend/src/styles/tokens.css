@@ -1,0 +1,93 @@
+/*
+  SimRig design tokens. Every colour, typeface, size and space in the app comes
+  from here (the 3D scene reads the colours too, through cssVar()).
+
+  The palette is the night-time timing screen: black glass, white figures, and
+  colours that always mean the same thing and always come with a text label.
+    purple  yours, or fastest overall
+    green   free, or a personal best
+    grey    taken
+    red     the start lights, and errors
+    yellow  keyboard focus and cautions (a yellow flag)
+*/
+
+:root {
+  color-scheme: dark;
+
+  /* Colour */
+  --color-pit: #050608;          /* page background */
+  --color-monitor: #0c0f14;      /* raised panels, table rows */
+  --color-monitor-hi: #141a22;   /* hover and selected rows */
+  --color-bezel: #252c37;        /* rules and outlines */
+  --color-bezel-hi: #5b6371;     /* input and control outlines (3:1 on panels) */
+  --color-ink: #f2f2ee;          /* primary text */
+  --color-ink-dim: #9da6b4;      /* secondary text */
+  --color-ink-faint: #6f7886;    /* tertiary text, on --color-pit only */
+  --color-fastest: #b45cff;      /* purple: yours / fastest overall */
+  --color-fastest-deep: #4a1f75; /* purple fill behind text */
+  --color-pb: #2ee07f;           /* green: free / personal best */
+  --color-pb-deep: #0d3b23;      /* green fill behind text */
+  --color-taken: #5b6371;        /* grey: taken (3:1 against the background) */
+  --color-past: #171c24;         /* slots that already started */
+  --color-lights: #ff2b1c;       /* start lights, errors */
+  --color-lights-off: #2a0a08;   /* an unlit start light */
+  --color-flag: #ffd23f;         /* focus ring, cautions */
+  --color-on-ink: #050608;       /* text on a white button */
+
+  /* Type */
+  --font-ui: 'Saira Variable', 'Arial Narrow', system-ui, sans-serif;
+  --font-time: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+  --stretch-condensed: 62%;
+  --stretch-semi: 87.5%;
+  --stretch-normal: 100%;
+  --stretch-time: 87.5%;
+
+  /* A classic scale: 12 14 16 18 21 24 36 48 60 72 */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+  --text-6xl: 4.5rem;
+  --text-hero: clamp(3.25rem, 9.5vw, 7.5rem);
+
+  --leading-tight: 0.92;
+  --leading-snug: 1.2;
+  --leading-body: 1.55;
+
+  /* Space, on a 4 px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  --content-max: 75rem;
+  --measure: 38rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --header-height: 3.5rem;
+  --tap: 2.75rem;                /* minimum touch target */
+
+  /* Shape and motion */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --rule: 1px solid var(--color-bezel);
+  --slant: 10px;                 /* the cut corner on plates and buttons */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration: 220ms;
+
+  /* Layers */
+  --layer-scene: 0;
+  --layer-content: 1;
+  --layer-header: 10;
+  --layer-intro: 100;
+}
