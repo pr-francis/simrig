@@ -1,0 +1,148 @@
+# SimRig
+
+Racing-simulator lab booking with a lap leaderboard. Players find a free rig and book a
+session; lab staff check players in, record their lap times and complete the session; the
+leaderboard shows each player's best lap and the gap to a real Formula 1 pole lap.
+
+Course project for CSE362c / CSE5531 Web Design Concepts, Fall 2026, team TEAM-PRS
+(Pierre Ramez Francis and Mohamed Ali Saafan). The spec is [docs/proposal.pdf](docs/proposal.pdf).
+
+![Home page with the 3D car turntable](docs/evidence/ui/home-1440.png)
+
+## Prerequisites
+
+| Tool | Version | Notes |
+| --- | --- | --- |
+| Python | 3.10 or newer | Tested with 3.13 |
+| Node.js and npm | Node 22.22 or newer | Tested with Node 22.23 and npm 10.9. React Router 8 asks for 22.22+ |
+| A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page shows a still image instead of the 3D car |
+
+Everything the app loads at runtime is in this repository or bundled by Vite, so once the
+two install steps below have run, the demo works with Wi-Fi off.
+
+## Set up (once)
+
+From the repository root:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+npm --prefix frontend install
+```
+
+The database is created on the first run from `backend/schema.sql` and `backend/seed.sql`,
+in `instance/simrig.sqlite`. To start again from the seed data at any time:
+
+```bash
+flask --app backend.app init-db
+```
+
+## Run the demo (production build, one server)
+
+```bash
+npm --prefix frontend run build
+flask --app backend.app run
+```
+
+Open http://127.0.0.1:5000. Flask serves the built front end from `frontend/dist` and the
+JSON API under `/api` from the same origin.
+
+## Run for development (two terminals)
+
+```bash
+flask --app backend.app run --debug          # terminal 1: API on port 5000
+npm --prefix frontend run dev                # terminal 2: open the address Vite prints
+```
+
+Vite forwards `/api` to Flask, so the session cookie works exactly as in the demo. If port
+5000 is taken (macOS uses it for AirPlay), run Flask with `--port 5001` and start Vite with
+`SIMRIG_API=http://127.0.0.1:5001 npm --prefix frontend run dev`.
+
+## Test
+
+```bash
+pytest                                       # 146 tests, about 5 seconds
+npm --prefix frontend run lint               # oxlint
+```
+
+## Demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Player | `player@simrig.test` | `simrig-player` |
+| Staff | `staff@simrig.test` | `simrig-staff` |
+
+These exist only in the seed data for marking and are listed on the login page. New
+players can also register; registration always creates a player account.
+
+## The three journeys
+
+**J1 Browse.** On `/rigs` a player filters by setup (single screen, triple screen or VR),
+VR headset support and day. The page calls `GET /api/rigs?setup=vr&date=YYYY-MM-DD`, and the
+server works out which half-hour slots are free from that day's active bookings. Each rig
+shows a slot strip; a filter with no match shows an empty state. The leaderboard at
+`/leaderboard` calls `GET /api/leaderboard?track=…&car=…`.
+
+**J2 Create.** A logged-in player picks a rig, start time and duration on `/book/:rigId` and
+submits. `POST /api/bookings` checks the login, the rig, a future start, 30 to 120 minutes,
+opening hours, overlaps with booked or checked-in sessions on the same rig (409) and the
+two-upcoming-bookings limit (409), then stores the booking as `booked` and returns 201.
+The result appears in an `aria-live` region and the slot turns purple. Players cancel their
+own future bookings on `/bookings`.
+
+**J3 Update.** On `/staff` a staff member opens a day's bookings, checks players in, records
+laps (`POST /api/bookings/<id>/laps`) and completes sessions (`PATCH /api/bookings/<id>`).
+Status changes follow a fixed order: booked to checked in or no-show, checked in to
+completed. Anything else is a 409, and a player sending the same PATCH gets a 403 with the
+stored status unchanged. New laps update the leaderboard.
+
+The full API with request and response shapes is in [docs/API.md](docs/API.md).
+
+## Evidence
+
+[docs/evidence/REPORT.md](docs/evidence/REPORT.md) lists 26 checks from the demo checklist,
+each with a JSON transcript of the request, the response and the database rows before and
+after. To produce your own on the demo laptop:
+
+```bash
+flask --app backend.app init-db
+flask --app backend.app run                  # leave running, with the production build
+python scripts/evidence_run.py before-restart
+# stop Flask (Ctrl+C), start it again, then:
+python scripts/evidence_run.py after-restart
+```
+
+Screenshots for every journey at 390 and 1440 px are in [docs/evidence/ui](docs/evidence/ui),
+and test, accessibility, build and security records are next to them. See
+[docs/evidence/README.md](docs/evidence/README.md).
+
+## Project layout
+
+```text
+simrig/
+  requirements.txt          Flask and pytest
+  backend/
+    app.py                  application factory, security headers, serves frontend/dist
+    db.py                   SQLite connection, transactions, init-db, demo bookings
+    api/                    auth.py, catalog.py (J1), bookings.py (J2, J3), leaderboard.py
+    schema.sql  seed.sql
+    tests/                  pytest suite, one file per journey
+  frontend/
+    src/pages/              one component per route
+    src/scenes/             3D scenes for the one persistent canvas (HomeScene for now)
+    src/components/         header, slot strip, notices, start lights
+    src/store.ts            shared state (Zustand)
+    src/api.ts              typed fetch wrapper for /api
+    src/styles/tokens.css   every colour, typeface, size and space
+    public/models/ env/ posters/
+  scripts/                  prep_car.py (model pipeline), evidence_run.py
+  docs/                     proposal.pdf, API.md, DECISIONS.md, ASSETS.md, learning-log.md, evidence/
+```
+
+## Credits
+
+The 3D car is "Car Concept" by Eric Chadwick, Darmstadt Graphics Group (CC-BY 4.0), the
+studio lighting is Poly Haven's Studio Small 03 (CC0), and the typefaces are Saira and
+Martian Mono (SIL OFL). Full credits are on the `/credits` page and in
+[docs/ASSETS.md](docs/ASSETS.md).

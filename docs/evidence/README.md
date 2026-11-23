@@ -1,0 +1,22 @@
+# Evidence
+
+Organised the way the project rules ask: UI, HTTP and validation, quality, and security.
+The files here were produced in the build workspace (headless Chrome with software WebGL,
+Flask serving the production build). Re-run the same steps on the demo laptop with Wi-Fi off
+and replace them with your own before submitting.
+
+| Folder or file | What it shows | How to reproduce |
+| --- | --- | --- |
+| `REPORT.md` and `http/` | 26 checks from the demo checklist: J1 filters and leaderboard, J2 201/400/409 with database row counts, persistence across a real server restart, J3 403 and 409 with stored status before and after, lap entry, and the security controls | `python scripts/evidence_run.py before-restart`, restart Flask, `python scripts/evidence_run.py after-restart` |
+| `ui/` | Every journey step at 1440 px, the filtered rigs page, empty state and leaderboard at 390 px, the home turntable, the no-WebGL poster, the start lights, credits, and the staff page refusing a player | Chrome DevTools device toolbar at 390 and 1440 px |
+| `quality/pytest-output.txt` | All 146 tests passing, one line per test | `pytest -v` |
+| `quality/axe-summary.txt`, `quality/axe-results.json` | axe-core WCAG 2.1 A/AA and best-practice rules on every page at 390 and 1440 px: no violations | axe DevTools extension, or Lighthouse's accessibility audit |
+| `quality/build-output.txt` | The production build and its chunk sizes (three.js loads in its own chunk) | `npm --prefix frontend run build` |
+| `quality/performance.md` | Frame-time measurements and what they mean | DevTools Performance panel |
+| `security/headers.txt` | Live response headers: CSP without `unsafe-inline`, `nosniff`, `X-Frame-Options: DENY`, `no-store` on the API, and an HttpOnly, SameSite=Lax session cookie | `curl -sS -D - -o /dev/null http://127.0.0.1:5000/` |
+| `security/controls.md` | Threats, the control for each, and the evidence that verifies it | Links to tests and transcripts |
+
+Checklist items that need a person at the demo laptop: the DevTools network panel showing
+`GET /api/rigs?setup=vr&date=…` next to the slot strip, and the restart done by hand. The
+script covers the same requests and the restart check, but the screenshots of DevTools itself
+have to be yours.

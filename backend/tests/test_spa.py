@@ -78,3 +78,14 @@ def test_missing_build_explains_how_to_create_it(app, client, tmp_path):
 
     assert res.status_code == 503
     assert b"npm --prefix frontend run build" in res.data
+
+
+def test_oversized_body_returns_json_413(client):
+    """MAX_CONTENT_LENGTH caps request bodies at 64 KB."""
+    from backend.tests.helpers import PLAYER_ID, login
+
+    login(client, PLAYER_ID)
+    res = client.post("/api/bookings", data=b'{"pad": "' + b"x" * 70_000 + b'"}', content_type="application/json")
+
+    assert res.status_code == 413
+    assert res.get_json()["error"]
