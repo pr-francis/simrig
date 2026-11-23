@@ -23,7 +23,7 @@ function Tower({ board }: { board: Leaderboard }) {
         <caption>
           Best lap per player at {board.track.name} in the {board.car.name}.
           {reference
-            ? ` vs Pro is the gap to ${reference.driver_code}'s ${reference.season} pole lap, ${formatLap(reference.lap_ms)}.`
+            ? ` The vs Pro column is the gap to ${reference.driver_code}'s ${reference.season} pole lap, ${formatLap(reference.lap_ms)}.`
             : ''}
         </caption>
         <thead>

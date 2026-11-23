@@ -32,12 +32,15 @@ function isPhone(): boolean {
 export default function SceneCanvas({ sceneKey }: { sceneKey: SceneKey | null }) {
   const reducedMotion = useStore((state) => state.reducedMotion)
   const heroInView = useStore((state) => state.heroInView)
+  const autoRotate = useStore((state) => state.autoRotate)
   const disableWebGL = useStore((state) => state.disableWebGL)
   const Scene = sceneKey ? scenes[sceneKey] : null
   const active = Scene !== null
 
-  // Only draw continuously while something on screen moves.
-  const frameloop = !active ? 'never' : reducedMotion || !heroInView ? 'demand' : 'always'
+  // Only draw continuously while the turntable is turning on screen. Otherwise a frame
+  // is drawn on demand: a drag, a paint change or a resize.
+  const turning = autoRotate && !reducedMotion && heroInView
+  const frameloop = !active ? 'never' : turning ? 'always' : 'demand'
 
   return (
     <div className="scene-layer" data-active={active} aria-hidden="true">

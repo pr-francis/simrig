@@ -60,7 +60,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="site-footer__inner">
         <span>SimRig, a racing-simulator lab booking service for CSE362c / CSE5531, Fall 2026.</span>
-        <span>Team TEAM-PRS: Pierre Ramez Francis and Mohamed Ali Saafan.</span>
+        <span>Built by team TEAM-PRS, Pierre Ramez Francis and Mohamed Ali Saafan.</span>
         <NavLink to="/credits">Credits and licences</NavLink>
       </div>
     </footer>

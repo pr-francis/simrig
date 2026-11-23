@@ -108,11 +108,16 @@ function TodayTable({ data }: { data: RigsResponse }) {
 
 function MiniTower({ board }: { board: Leaderboard }) {
   const rows = board.rows.slice(0, 5)
+  const reference = board.reference
+  if (!rows.length) {
+    return <p className="dim">Nobody has a recorded lap here yet.</p>
+  }
   return (
     <div className="tower-wrap">
       <table className="tower">
         <caption>
-          {board.track.name}, {board.car.name}. Gap to {board.reference?.driver_code}'s {board.reference?.season} pole lap.
+          {board.track.name}, {board.car.name}.
+          {reference ? ` The vs Pro column is the gap to ${reference.driver_code}'s ${reference.season} pole lap.` : ''}
         </caption>
         <thead>
           <tr>
@@ -128,9 +133,9 @@ function MiniTower({ board }: { board: Leaderboard }) {
               <td>
                 <span className="pos">{row.position}</span>
               </td>
-              <td>
+              <th scope="row">
                 <span className="code">{driverCode(row.name)}</span> <span className="tower__name hide-narrow">{row.name}</span>
-              </td>
+              </th>
               <td className={`num time${row.position === 1 ? ' time--fastest' : ''}`}>{formatLap(row.best_lap_ms)}</td>
               <td className="num time">{row.gap_to_pro_ms === null ? '' : formatGap(row.gap_to_pro_ms)}</td>
             </tr>

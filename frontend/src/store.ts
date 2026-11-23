@@ -30,7 +30,10 @@ function prefersReducedMotion(): boolean {
 export function detectWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
+    const context = canvas.getContext('webgl2') ?? canvas.getContext('webgl')
+    // Hand the probe context back at once; browsers cap how many can be alive.
+    context?.getExtension('WEBGL_lose_context')?.loseContext()
+    return context !== null
   } catch {
     return false
   }

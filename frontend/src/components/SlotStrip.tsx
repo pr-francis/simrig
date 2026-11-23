@@ -42,7 +42,7 @@ export function SlotStrip({ rig, date, mode, selected, onSelect }: SlotStripProp
               <Link
                 className={classes}
                 to={`/book/${rig.id}?date=${date}&start=${slot.start}`}
-                title={`${slot.start} to ${slot.end}: free`}
+                title={describe(slot)}
                 aria-label={`Book ${rig.name} at ${slot.start}`}
               />
             )
@@ -51,7 +51,7 @@ export function SlotStrip({ rig, date, mode, selected, onSelect }: SlotStripProp
               <button
                 type="button"
                 className={classes}
-                title={`${slot.start} to ${slot.end}: free`}
+                title={describe(slot)}
                 aria-label={`Start at ${slot.start}`}
                 aria-pressed={selected === slot.start}
                 onClick={() => onSelect?.(slot.start)}

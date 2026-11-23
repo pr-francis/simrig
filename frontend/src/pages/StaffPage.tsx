@@ -16,6 +16,17 @@ const NEXT_ACTIONS: Record<string, { status: StaffStatus; label: string }[]> = {
   checked_in: [{ status: 'completed', label: 'Complete session' }],
 }
 
+/** What each button did, worded after the button: "Check in" gives "checked in". */
+const DONE_MESSAGES: Record<StaffStatus, (booking: Booking) => string> = {
+  checked_in: (b) => `${b.user.name} is checked in on ${b.rig.name} for ${timeOf(b.start)} to ${timeOf(b.end)}.`,
+  completed: (b) => `${b.user.name}'s session on ${b.rig.name} is complete.`,
+  no_show: (b) => `${b.user.name} is marked as a no-show for ${b.rig.name} at ${timeOf(b.start)}.`,
+}
+
+function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`
+}
+
 function LapForm({
   booking,
   tracks,
@@ -125,15 +136,11 @@ export function StaffPage() {
   const shownDate = data?.date ?? date ?? today
   const bookings = data?.bookings ?? []
 
-  async function changeStatus(booking: Booking, status: StaffStatus, label: string) {
+  async function changeStatus(booking: Booking, status: StaffStatus) {
     setBusy(booking.id)
     try {
       const updated = await api.setStatus(booking.id, status)
-      setMessage({
-        kind: 'ok',
-        status: 200,
-        title: `${label}: ${updated.user.name}, ${updated.rig.name} at ${timeOf(updated.start)}.`,
-      })
+      setMessage({ kind: 'ok', status: 200, title: DONE_MESSAGES[status](updated) })
       reload()
     } catch (err) {
       setMessage({
@@ -163,7 +170,7 @@ export function StaffPage() {
         <p className="dim" role="status" aria-live="polite">
           {loading && !data
             ? 'Loading the day.'
-            : `${formatLongDay(shownDate)}: ${bookings.length} bookings, ${counts.booked} waiting, ${counts.checked_in} on track.`}
+            : `${plural(bookings.length, 'booking', 'bookings')} on ${formatLongDay(shownDate)}, with ${counts.booked} waiting and ${counts.checked_in} on track.`}
         </p>
       </div>
 
@@ -203,7 +210,7 @@ export function StaffPage() {
                     type="button"
                     className={`btn btn--small${action.status === 'no_show' ? ' btn--danger' : ''}`}
                     disabled={busy === booking.id}
-                    onClick={() => changeStatus(booking, action.status, action.label)}
+                    onClick={() => changeStatus(booking, action.status)}
                   >
                     {action.label}
                   </button>

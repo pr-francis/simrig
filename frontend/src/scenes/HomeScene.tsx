@@ -21,6 +21,8 @@ import { STUDIO_HDR } from './preload'
 
 const POLAR_ANGLE = 1.29 // radians from straight up: a low three-quarter view
 const TARGET: [number, number, number] = [0, 0.52, 0]
+const CAR_POSITION: [number, number, number] = [0, 0, -0.24]
+const SHADOW_POSITION: [number, number, number] = [0, 0.001, -0.24]
 const BASE_DISTANCE = 10.4
 const FLOOR_LIGHT = 70 // 0-255: brightness of the floor's own flat environment
 const INITIAL_AZIMUTH = 0.9 // radians around the car from its nose: front three-quarter
@@ -65,13 +67,48 @@ function Framing() {
   return null
 }
 
-export default function HomeScene() {
+/** The car in the chosen paint. Subscribing here, not in HomeScene, means a paint
+ * change re-renders only the car, not the environment map or the contact shadow. */
+function PaintedCar() {
+  const paint = useStore((state) => state.paint)
+  return <CarModel paint={paint} position={CAR_POSITION} />
+}
+
+/** OrbitControls locked to horizontal turns, with the auto-rotate switch. */
+function Turntable({ reducedMotion }: { reducedMotion: boolean }) {
   const autoRotate = useStore((state) => state.autoRotate)
   const setAutoRotate = useStore((state) => state.setAutoRotate)
-  const reducedMotion = useStore((state) => state.reducedMotion)
-  const paint = useStore((state) => state.paint)
-  const setSceneReady = useStore((state) => state.setSceneReady)
   const controls = useRef<OrbitControlsImpl>(null)
+
+  useEffect(() => {
+    // OrbitControls sets touch-action: none, which would trap vertical swipes on
+    // phones. Allow vertical scrolling; horizontal drags still turn the car.
+    const element = controls.current?.domElement as HTMLElement | undefined
+    if (element) element.style.touchAction = 'pan-y'
+  }, [])
+
+  return (
+    <OrbitControls
+      ref={controls}
+      makeDefault
+      target={TARGET}
+      enablePan={false}
+      enableZoom={false}
+      minPolarAngle={POLAR_ANGLE}
+      maxPolarAngle={POLAR_ANGLE}
+      enableDamping={!reducedMotion}
+      dampingFactor={0.08}
+      rotateSpeed={0.55}
+      autoRotate={autoRotate && !reducedMotion}
+      autoRotateSpeed={0.7}
+      onStart={() => setAutoRotate(false)}
+    />
+  )
+}
+
+export default function HomeScene() {
+  const reducedMotion = useStore((state) => state.reducedMotion)
+  const setSceneReady = useStore((state) => state.setSceneReady)
   const size = useThree((state) => state.size)
   const narrow = size.width < 640
   // Fog starts just behind the car, so it fades the floor into the page but never the car.
@@ -92,13 +129,6 @@ export default function HomeScene() {
   useEffect(() => () => darkEnv.dispose(), [darkEnv])
 
   useEffect(() => {
-    // OrbitControls sets touch-action: none, which would trap vertical swipes on
-    // phones. Allow vertical scrolling; horizontal drags still turn the car.
-    const element = controls.current?.domElement as HTMLElement | undefined
-    if (element) element.style.touchAction = 'pan-y'
-  }, [])
-
-  useEffect(() => {
     setSceneReady(true)
     return () => setSceneReady(false)
   }, [setSceneReady])
@@ -114,7 +144,7 @@ export default function HomeScene() {
         <Lightformer form="ring" intensity={2} position={[0, 3, -9]} scale={4} />
       </Environment>
 
-      <CarModel paint={paint} position={[0, 0, -0.24]} />
+      <PaintedCar />
 
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.002, 0]}>
         <planeGeometry args={[60, 60]} />
@@ -137,7 +167,7 @@ export default function HomeScene() {
 
       <ContactShadows
         frames={1}
-        position={[0, 0.001, -0.24]}
+        position={SHADOW_POSITION}
         scale={[6.5, 8]}
         blur={2.4}
         far={1.6}
@@ -146,21 +176,7 @@ export default function HomeScene() {
         color={colours.pit}
       />
 
-      <OrbitControls
-        ref={controls}
-        makeDefault
-        target={TARGET}
-        enablePan={false}
-        enableZoom={false}
-        minPolarAngle={POLAR_ANGLE}
-        maxPolarAngle={POLAR_ANGLE}
-        enableDamping={!reducedMotion}
-        dampingFactor={0.08}
-        rotateSpeed={0.55}
-        autoRotate={autoRotate && !reducedMotion}
-        autoRotateSpeed={0.7}
-        onStart={() => setAutoRotate(false)}
-      />
+      <Turntable reducedMotion={reducedMotion} />
       <Framing />
     </>
   )

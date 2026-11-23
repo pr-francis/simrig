@@ -85,8 +85,8 @@ export function CreditsPage() {
             <dd>By Evil Martians, SIL Open Font License 1.1, self-hosted through Fontsource.</dd>
             <dt>Libraries</dt>
             <dd>
-              React, React Router, three.js, React Three Fiber, drei, Zustand and Vite on the front end; Flask, SQLite and
-              pytest on the server. All MIT or BSD licensed.
+              React, React Router, three.js, React Three Fiber, drei, Zustand and Vite on the front end, all under the MIT
+              licence. Flask (BSD 3-Clause) and pytest (MIT) on the server, with SQLite, which is in the public domain.
             </dd>
           </dl>
         </section>

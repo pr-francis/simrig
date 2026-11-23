@@ -80,7 +80,7 @@ export function RigsPage() {
     <div className="page">
       <div className="page-head">
         <h1>Rigs</h1>
-        <p>Choose a setup and a day, then pick a green slot to book that rig.</p>
+        <p>Choose a setup and a day, then pick a free slot to book that rig.</p>
       </div>
 
       <form className="filters" aria-label="Filter rigs" onSubmit={(event) => event.preventDefault()}>
