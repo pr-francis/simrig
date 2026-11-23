@@ -4,9 +4,11 @@
  * later scenes plug into the same WebGL context instead of creating new ones.
  */
 import { Component, Suspense, type ReactNode } from 'react'
+import { NeutralToneMapping } from 'three'
 import { Canvas } from '@react-three/fiber'
 import { useStore } from '../store'
 import { scenes, type SceneKey } from './registry'
+import { log } from '../lib/log'
 
 class SceneErrorBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -16,7 +18,7 @@ class SceneErrorBoundary extends Component<{ onError: () => void; children: Reac
   }
 
   componentDidCatch(error: unknown) {
-    console.warn('SimRig: the 3D scene failed, showing the poster instead.', error)
+    log.warn('scene', 'the 3D scene failed, so the poster stays in its place.', error)
     this.props.onError()
   }
 
@@ -49,7 +51,8 @@ export default function SceneCanvas({ sceneKey }: { sceneKey: SceneKey | null })
           frameloop={frameloop}
           dpr={isPhone() ? [1, 1.5] : [1, 2]}
           camera={{ position: [6, 2, 6], fov: 30, near: 0.1, far: 80 }}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
+          // Neutral tone mapping keeps car paint's hue, where the default bleaches bright colours.
+          gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', (event) => {
               event.preventDefault()

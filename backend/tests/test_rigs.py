@@ -156,11 +156,12 @@ def test_tracks_are_listed(client):
     assert [t["name"] for t in res.get_json()["tracks"]] == ["Monza", "Spa-Francorchamps", "Suzuka"]
 
 
-def test_cars_are_listed_with_model_and_palette(client):
+def test_cars_are_listed_with_class_model_and_palette(client):
     cars = client.get("/api/cars").get_json()["cars"]
 
     assert [c["name"] for c in cars] == ["Formula Hybrid", "GT3", "LMP2", "Concept GT"]
+    # The class picks the garage's procedural design; no car ships a model file.
+    assert [c["class"] for c in cars] == ["Formula", "GT", "Prototype", "Road"]
+    assert all(c["model_path"] is None for c in cars)
     concept = cars[3]
-    assert concept["model_path"] == "/models/car.glb"
     assert concept["palette"] == ["#d50000", "#c9c6bd", "#3a3c40"]
-    assert cars[0]["model_path"] is None

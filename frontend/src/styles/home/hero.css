@@ -1,0 +1,156 @@
+/* The home hero: poster, headline, lede, actions and the once-on-load entrance. */
+
+/* --- Home --------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 100svh;
+  padding: calc(var(--header-height) + var(--space-7)) var(--gutter) var(--space-7);
+  /* The garage floor fades into the page at the hero's foot. The 3D scene itself draws on
+     the shared canvas behind the page, so this ground is the hero's own layer over it. */
+  background-image: linear-gradient(to bottom, transparent 72%, var(--color-pit));
+  pointer-events: none;
+}
+
+.hero > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.hero a,
+.hero button,
+.hero [data-interactive] {
+  pointer-events: auto;
+}
+
+.hero__inner {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.hero__title {
+  font-size: var(--text-hero);
+  font-stretch: var(--stretch-hero);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+  text-shadow: 0 2px 24px var(--color-pit);
+}
+
+/* On a phone the car has the top of the hero to itself, and the words start under it. */
+@media (max-width: 40rem) {
+  .hero {
+    padding-top: calc(var(--header-height) + 20svh);
+    padding-bottom: var(--space-4);
+  }
+
+  /* The two actions side by side where they fit (they wrap on the narrowest phones). */
+  .hero .actions {
+    gap: var(--space-2);
+  }
+
+  .hero .actions .btn {
+    padding: 0 var(--space-4);
+  }
+
+  .hero__inner {
+    gap: var(--space-4);
+  }
+
+  .hero__lede {
+    font-size: var(--text-md);
+  }
+}
+
+/* Each line of the headline sits in its own mask, so it can rise into view on load. The
+   mask reaches well past the line box on every side, so tall capitals and descenders are
+   never cut; the line starts far enough down to be hidden all the same. */
+.hero__line {
+  display: block;
+  clip-path: inset(-0.6em -0.4em -0.35em -0.4em);
+}
+
+.hero__line > span {
+  display: block;
+}
+
+/* The hero's entrance, once on load: the headline rises line by line, then the words and
+   controls under it lift 12px into place, and the car settles from 98%. About 1.1 s, and
+   nothing waits for it: every control can be used while it plays. */
+@media (prefers-reduced-motion: no-preference) {
+  html.m-enter .hero[data-enter] .hero__line > span {
+    animation: hero-line 700ms var(--ease-out) both;
+    animation-delay: calc(var(--line, 0) * 80ms);
+  }
+
+  html.m-enter .hero[data-enter] [data-rise] {
+    animation: hero-rise 520ms var(--ease-out) both;
+  }
+
+  html.m-enter .hero[data-enter] [data-rise='0'] { animation-delay: 380ms; }
+  html.m-enter .hero[data-enter] [data-rise='1'] { animation-delay: 440ms; }
+  html.m-enter .hero[data-enter] [data-rise='2'] { animation-delay: 500ms; }
+
+  html.m-enter .hero[data-enter] .hero__poster img,
+  html.m-enter .scene-layer[data-active='true'] canvas {
+    animation: hero-settle 900ms var(--ease-out) both;
+  }
+}
+
+@keyframes hero-line {
+  from {
+    transform: translateY(160%);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(0.98);
+  }
+}
+
+.hero__lede {
+  max-width: 34rem;
+  font-size: var(--text-lg);
+  text-shadow: 0 1px 12px var(--color-pit);
+}
+
+/* The poster covers what the canvas shows of the first screen below the header, and
+   nothing lies under the header itself. */
+.hero__poster {
+  position: absolute;
+  inset: var(--header-height) 0 auto;
+  height: calc(100svh - var(--header-height));
+  z-index: -1;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.hero__poster[data-hidden='true'] {
+  opacity: 0;
+}
+
+.hero__poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 56rem) {
+  .hero__poster img {
+    object-position: center top;
+  }
+}

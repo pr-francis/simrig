@@ -4,7 +4,6 @@ import { api } from './api'
 import { useStore } from './store'
 import { Footer, Header } from './components/Header'
 import { RequireRole } from './components/bits'
-import { StartLights } from './components/StartLights'
 import { sceneFor } from './scenes/registry'
 import { HomePage } from './pages/HomePage'
 import { RigsPage } from './pages/RigsPage'
@@ -43,17 +42,22 @@ function useReducedMotionPreference() {
   }, [setReducedMotion])
 }
 
-/** On navigation, start at the top and move focus to the new page for screen readers. */
+/**
+ * On navigation, start at the top and move focus to the new page's heading, so a screen
+ * reader announces where it landed and Tab carries on from there.
+ */
 function useRouteFocus(mainRef: RefObject<HTMLElement | null>) {
   const location = useLocation()
-  const first = useRef(true)
+  const shown = useRef(location.pathname)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
+    if (shown.current === location.pathname) return
+    shown.current = location.pathname
     window.scrollTo(0, 0)
-    mainRef.current?.focus({ preventScroll: true })
+    const heading = mainRef.current?.querySelector<HTMLElement>('h1')
+    const target = heading ?? mainRef.current
+    if (!target) return
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+    target.focus({ preventScroll: true })
   }, [location.pathname, mainRef])
 }
 
@@ -66,21 +70,11 @@ export default function App() {
   const location = useLocation()
   const sceneKey = sceneFor(location.pathname)
   const webgl = useStore((state) => state.webgl)
-  const reducedMotion = useStore((state) => state.reducedMotion)
-  const introSeen = useStore((state) => state.introSeen)
-  const finishIntro = useStore((state) => state.finishIntro)
 
-  const showIntro = location.pathname === '/' && !introSeen && !reducedMotion
-
-  // The canvas mounts with the first scene route and then stays for the session. While
-  // the start lights run it waits, so compiling shaders cannot stall the lights, but the
-  // car and the studio light download in the background.
-  const wantsCanvas = sceneKey !== null && !showIntro
+  // The canvas mounts with the first scene route and then stays for the session.
+  const wantsCanvas = sceneKey !== null
   const [canvasMounted, setCanvasMounted] = useState(wantsCanvas)
   if (wantsCanvas && !canvasMounted) setCanvasMounted(true) // derived during render, no effect needed
-  useEffect(() => {
-    if (showIntro && webgl) void import('./scenes/preload').then((module) => module.preloadHomeScene())
-  }, [showIntro, webgl])
 
   return (
     <>
@@ -93,8 +87,7 @@ export default function App() {
           <SceneCanvas sceneKey={sceneKey} />
         </Suspense>
       ) : null}
-      {showIntro ? <StartLights onDone={finishIntro} /> : null}
-      <main id="main" ref={mainRef} tabIndex={-1} data-scene={sceneKey ?? undefined}>
+      <main id="main" ref={mainRef} data-3d={sceneKey ?? undefined}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/rigs" element={<RigsPage />} />

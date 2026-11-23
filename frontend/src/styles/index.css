@@ -1,0 +1,26 @@
+/*
+ * The stylesheet, in cascade order. Each file holds one part of the app, so a rule is
+ * found by what it styles: tokens first, then the base, the app shell, shared components,
+ * pages, the home page, and phone overrides last. Add a file here to add it to the app.
+ */
+@import './tokens.css';
+@import './base.css';
+@import './layout/shell.css';
+@import './components/buttons.css';
+@import './components/forms.css';
+@import './components/notices.css';
+@import './components/tags.css';
+@import './components/slots.css';
+@import './pages/rigs.css';
+@import './components/empty.css';
+@import './pages/booking.css';
+@import './pages/staff.css';
+@import './components/tower.css';
+@import './home/hero.css';
+@import './home/garage.css';
+@import './home/screens.css';
+@import './layout/scene.css';
+@import './pages/credits.css';
+@import './pages/login.css';
+@import './components/bits.css';
+@import './layout/phone.css';

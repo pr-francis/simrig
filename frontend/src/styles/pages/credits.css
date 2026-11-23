@@ -1,0 +1,34 @@
+/* The credits page. */
+
+/* --- Credits and misc ---------------------------------------------------------------- */
+
+.credits {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 52rem;
+}
+
+.credits dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: var(--space-3) var(--space-5);
+}
+
+.credits dt {
+  color: var(--color-ink-dim);
+}
+
+.credits dd {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .credits dl {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .credits dd {
+    margin-bottom: var(--space-3);
+  }
+}

@@ -1,0 +1,25 @@
+/* The login page: the two forms and the demo accounts. */
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-7);
+  max-width: 56rem;
+}
+
+@media (max-width: 48rem) {
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.demo-accounts {
+  margin-top: var(--space-6);
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+.demo-accounts summary {
+  cursor: pointer;
+  color: var(--color-ink);
+}

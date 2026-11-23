@@ -22,6 +22,7 @@ export function BookPage() {
   const [message, setMessage] = useState<NoticeMessage | null>(null)
   const [invalidField, setInvalidField] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [fresh, setFresh] = useState<{ from: string; to: string; date: string } | null>(null)
   const ids = { rig: useId(), date: useId(), start: useId(), duration: useId(), durationHint: useId() }
 
   const rig = useLoad((signal) => api.rig(id, date, signal), [id, date])
@@ -58,6 +59,7 @@ export function BookPage() {
           </p>
         ),
       })
+      setFresh({ from: timeOf(booking.start), to: timeOf(booking.end), date })
       setQuery({ start: '' })
       rig.reload()
     } catch (error) {
@@ -128,7 +130,14 @@ export function BookPage() {
             {formatDay(date)}
           </h2>
           {current ? (
-            <SlotStrip rig={current} date={date} mode="select" selected={start} onSelect={(value) => setQuery({ start: value })} />
+            <SlotStrip
+              rig={current}
+              date={date}
+              mode="select"
+              selected={start}
+              onSelect={(value) => setQuery({ start: value })}
+              fresh={fresh && fresh.date === date ? fresh : null}
+            />
           ) : (
             <p className="loading">Loading the day.</p>
           )}

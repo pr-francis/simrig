@@ -32,12 +32,14 @@ INSERT INTO tracks (id, name, country, length_km, centreline_path) VALUES
   (2, 'Spa-Francorchamps', 'Belgium', 7.004, NULL),
   (3, 'Suzuka',            'Japan',   5.807, NULL);
 
--- Only the Concept GT has a 3D model so far; it is the home-page turntable car.
+-- Every car is drawn in the home-page garage from its class's procedural design
+-- (frontend/src/scenes/cars). model_path stays NULL; set it to a .glb under
+-- frontend/public/models to show that model file in the car's bay instead.
 INSERT INTO cars (id, name, class, model_path, palette) VALUES
-  (1, 'Formula Hybrid', 'Formula',   NULL,              '["#e10600", "#15151e", "#f2f2f2"]'),
-  (2, 'GT3',            'GT',        NULL,              '["#f5a623", "#101418", "#e8e8e8"]'),
-  (3, 'LMP2',           'Prototype', NULL,              '["#0090ff", "#0b0d12", "#ffffff"]'),
-  (4, 'Concept GT',     'Road',      '/models/car.glb', '["#d50000", "#c9c6bd", "#3a3c40"]');
+  (1, 'Formula Hybrid', 'Formula',   NULL, '["#e10600", "#15151e", "#f2f2f2"]'),
+  (2, 'GT3',            'GT',        NULL, '["#f5a623", "#101418", "#e8e8e8"]'),
+  (3, 'LMP2',           'Prototype', NULL, '["#0090ff", "#0b0d12", "#ffffff"]'),
+  (4, 'Concept GT',     'Road',      NULL, '["#d50000", "#c9c6bd", "#3a3c40"]');
 
 -- Real Formula 1 pole laps from the 2025 season, typed in by hand.
 -- Sources are listed on the /credits page and in docs/ASSETS.md.

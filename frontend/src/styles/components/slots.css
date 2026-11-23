@@ -1,0 +1,210 @@
+/* The slot strip: a rig's day as half-hour cells, and the legend that reads it. */
+
+/* --- Slot strip: a rig's day drawn like a lap's mini-sectors -------------------- */
+
+.strip {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The cells lean like a lap's mini-sectors; the strip is inset by the lean (3px a side), so
+   the first and last cells stay inside the column they belong to. */
+.strip__cells {
+  display: grid;
+  grid-template-columns: repeat(var(--slots, 24), minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 3px;
+  list-style: none;
+}
+
+.strip__hours {
+  display: grid;
+  grid-template-columns: repeat(var(--slots, 24), minmax(0, 1fr));
+  padding: 0 3px;
+  color: var(--color-ink-dim);
+  font-family: var(--font-time);
+  font-stretch: var(--stretch-time);
+  font-size: var(--text-xs);
+}
+
+.strip__hours span {
+  grid-column: span 4;
+}
+
+.slot {
+  --skew: -12deg;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  background: var(--color-past);
+  transform: skewX(var(--skew));
+}
+
+.slot--free {
+  background: var(--color-pb);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) ease,
+    transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slot--free:hover {
+    background: var(--color-ink);
+  }
+}
+
+.slot--free:active {
+  transform: skewX(var(--skew)) scale(0.9);
+}
+
+/* The half hours of a booking just made pop into their purple, one after another. */
+.slot[data-fresh] {
+  animation: slot-pop 360ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes slot-pop {
+  from {
+    opacity: 0;
+    transform: skewX(var(--skew)) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot--free:active {
+    transform: skewX(var(--skew));
+    background: var(--color-ink-dim);
+  }
+
+  .slot[data-fresh] {
+    animation-name: slot-fade;
+  }
+
+  @keyframes slot-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.slot--mine {
+  background: var(--color-fastest);
+}
+
+.slot--mine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.slot--taken {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-taken) 0 3px,
+    var(--color-monitor) 3px 5px
+  );
+}
+
+.slot--past {
+  background: var(--color-past);
+}
+
+.slot--closed {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-past) 0 4px,
+    var(--color-pit) 4px 8px
+  );
+}
+
+.slot--selected {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.strip__label {
+  display: none;
+}
+
+/* An overview strip keeps the whole day on one compact row at every width: its cells are
+   not buttons, so they need no tap size. */
+@media (max-width: 40rem) {
+  .strip--view .strip__hours {
+    display: grid;
+  }
+
+  .strip--view .strip__cells {
+    grid-template-columns: repeat(var(--slots, 24), minmax(0, 1fr));
+    gap: 2px;
+    padding: 0 3px;
+  }
+
+  .strip--view .strip__label {
+    display: none;
+  }
+
+  .strip--view .strip__cells .slot {
+    --skew: -12deg;
+    height: 1.25rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .strip__hours {
+    display: none;
+  }
+
+  /* On a phone every cell is an upright 44px tap target, 8px from the next one. */
+  .strip__cells {
+    grid-template-columns: 3rem repeat(6, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: 0;
+  }
+
+  .strip__label {
+    display: flex;
+    align-items: center;
+    color: var(--color-ink-dim);
+    font-size: var(--text-xs);
+  }
+
+  .strip__cells .slot {
+    --skew: 0deg;
+    height: var(--tap);
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend .slot {
+  width: 1.5rem;
+  height: 0.9rem;
+  cursor: default;
+}

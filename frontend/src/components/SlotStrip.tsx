@@ -6,14 +6,17 @@ import { SLOT_LABELS } from '../lib/format'
 interface SlotStripProps {
   rig: Rig
   date: string
-  /** 'link': free slots open the booking form. 'select': free slots call onSelect. */
-  mode: 'link' | 'select'
+  /** 'link': free slots open the booking form. 'select': free slots call onSelect.
+      'view': the day drawn compact, with nothing to press (an overview on a phone). */
+  mode: 'link' | 'select' | 'view'
   selected?: string | null
   onSelect?: (start: string) => void
+  /** the half hours of a booking just made, HH:MM from (inclusive) to (exclusive): they pop in */
+  fresh?: { from: string; to: string } | null
 }
 
 const HOUR_MARKS = ['10:00', '12:00', '14:00', '16:00', '18:00', '20:00']
-const ROW_LENGTH = 8 // on phones the day wraps into rows of four hours
+const ROW_LENGTH = 6 // on phones the day wraps into rows of three hours, six cells a row
 
 function describe(slot: Slot): string {
   return `${slot.start} to ${slot.end}, ${SLOT_LABELS[slot.state].toLowerCase()}`
@@ -24,10 +27,12 @@ function describe(slot: Slot): string {
  * Colour is never the only signal: every cell has a text name, taken and closed
  * cells are hatched, your own cells carry a dot, and the legend spells it out.
  */
-export function SlotStrip({ rig, date, mode, selected, onSelect }: SlotStripProps) {
+export function SlotStrip({ rig, date, mode, selected, onSelect, fresh }: SlotStripProps) {
   const style = { '--slots': rig.slots.length } as CSSProperties
+  const isFreshSlot = (slot: Slot) => !!fresh && slot.state === 'mine' && slot.start >= fresh.from && slot.start < fresh.to
+  const firstFresh = rig.slots.findIndex(isFreshSlot)
   return (
-    <div className="strip">
+    <div className={mode === 'view' ? 'strip strip--view' : 'strip'}>
       <div className="strip__hours" style={style} aria-hidden="true">
         {HOUR_MARKS.map((mark) => (
           <span key={mark}>{mark}</span>
@@ -58,7 +63,17 @@ export function SlotStrip({ rig, date, mode, selected, onSelect }: SlotStripProp
               />
             )
           } else {
-            cell = <span className={classes} role="img" aria-label={describe(slot)} title={describe(slot)} />
+            const isFresh = isFreshSlot(slot)
+            cell = (
+              <span
+                className={classes}
+                role="img"
+                aria-label={describe(slot)}
+                title={describe(slot)}
+                data-fresh={isFresh ? '' : undefined}
+                style={isFresh ? ({ '--i': index - firstFresh } as CSSProperties) : undefined}
+              />
+            )
           }
           return (
             <Fragment key={slot.start}>

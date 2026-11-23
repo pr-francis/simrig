@@ -1,0 +1,14 @@
+/* Phone overrides, last in the cascade so they win. */
+
+/* --- Phones: every link outside running text is a full 44px tap target ---------------- */
+
+@media (max-width: 48rem) {
+  .link,
+  .site-footer a,
+  .tower th a,
+  .plate__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+}

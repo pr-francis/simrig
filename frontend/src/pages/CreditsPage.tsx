@@ -11,29 +11,18 @@ export function CreditsPage() {
 
       <div className="credits">
         <section aria-labelledby="model-title">
-          <h2 id="model-title">3D car</h2>
+          <h2 id="model-title">3D cars</h2>
           <dl>
-            <dt>Model</dt>
+            <dt>Cars</dt>
             <dd>
-              <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by
-              Eric Chadwick, Darmstadt Graphics Group GmbH (2024), from the Khronos glTF Sample Assets.
+              Designed and built in code for SimRig: bodies lofted from cross-sections, with wheels, wings and paint drawn by
+              three.js. No model files.
             </dd>
-            <dt>Licence</dt>
-            <dd>
-              <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC-BY 4.0)</a>.
-            </dd>
-            <dt>Based on</dt>
-            <dd>
-              <a href="https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e">
-                Free Concept Car 004
-              </a>{' '}
-              by Unity Fan, public domain (CC0).
-            </dd>
-            <dt>Our changes</dt>
-            <dd>
-              Removed the Khronos and 3D Commerce logos (the licence excludes them), replaced the number plate, dropped the
-              material variants, and compressed the model with glTF Transform.
-            </dd>
+            {/*
+              A car shown from a model file (docs/CAR_MODELS.md) gets its own entry here, as in docs/ASSETS.md:
+              <dt>Model</dt>
+              <dd><a href="SOURCE URL">MODEL NAME</a> by AUTHOR, LICENCE, compressed with glTF Transform.</dd>
+            */}
           </dl>
         </section>
 
@@ -88,6 +77,10 @@ export function CreditsPage() {
               React, React Router, three.js, React Three Fiber, drei, Zustand and Vite on the front end, all under the MIT
               licence. Flask (BSD 3-Clause) and pytest (MIT) on the server, with SQLite, which is in the public domain.
             </dd>
+            <dt>Decoder</dt>
+            <dd>Google's Draco decoder, as three.js ships it, under the Apache 2.0 licence, for compressed car models.</dd>
+            <dt>Moment</dt>
+            <dd>The opening of the "How booking works" section is a moment file used unchanged.</dd>
           </dl>
         </section>
 

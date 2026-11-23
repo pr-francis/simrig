@@ -1,0 +1,88 @@
+/* The rigs page: the rig list and its filters. */
+
+/* --- Rigs -------------------------------------------------------------------------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-5) 0;
+  border-top: var(--rule);
+  border-bottom: var(--rule);
+}
+
+.date-stepper {
+  display: flex;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.date-stepper .field {
+  min-width: 11rem;
+}
+
+@media (max-width: 40rem) {
+  .date-stepper {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .date-stepper .field {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .date-stepper .btn {
+    flex: 1;
+  }
+}
+
+.rig-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rig {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-5);
+  border: var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--color-monitor);
+}
+
+.rig__name {
+  font-size: var(--text-3xl);
+  line-height: var(--leading-none);
+}
+
+.rig__meta {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.rig__setup {
+  font-weight: var(--weight-semibold);
+}
+
+.rig__spec {
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+.rig__summary {
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 52rem) {
+  .rig {
+    grid-template-columns: 1fr;
+  }
+}

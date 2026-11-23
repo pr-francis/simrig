@@ -3,25 +3,7 @@
  * Page-local data (a list being edited, a form) stays in the page's own state.
  */
 import { create } from 'zustand'
-import type { User } from './api'
-
-const INTRO_KEY = 'simrig:intro-seen'
-
-function readSession(key: string): boolean {
-  try {
-    return window.sessionStorage.getItem(key) === '1'
-  } catch {
-    return false
-  }
-}
-
-function writeSession(key: string): void {
-  try {
-    window.sessionStorage.setItem(key, '1')
-  } catch {
-    /* storage can be unavailable (private mode, embedded views); the intro just replays */
-  }
-}
+import type { Car, User } from './api'
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -51,9 +33,6 @@ interface AppState {
   webgl: boolean
   disableWebGL: () => void
 
-  introSeen: boolean
-  finishIntro: () => void
-
   /** the home hero is on screen, so the turntable should keep rendering */
   heroInView: boolean
   setHeroInView: (value: boolean) => void
@@ -61,9 +40,18 @@ interface AppState {
   autoRotate: boolean
   setAutoRotate: (value: boolean) => void
 
-  /** car paint from cars.palette, as a hex colour; null until a swatch is chosen */
-  paint: string | null
-  setPaint: (hex: string | null) => void
+  /** the cars in the home-page garage, in the order of the cars table */
+  garage: Car[] | null
+  setGarage: (cars: Car[]) => void
+  /** the car the garage shows, by id */
+  carId: number | null
+  selectCar: (id: number) => void
+  /** chosen swatch per car id, an index into the car's palette */
+  paints: Record<number, number>
+  setPaint: (carId: number, index: number) => void
+  /** false for a model-file car with no paint material: its swatches are hidden */
+  paintable: Record<number, boolean>
+  setPaintable: (carId: number, value: boolean) => void
 
   /** the scene has drawn its first frame with the car in it */
   sceneReady: boolean
@@ -76,25 +64,46 @@ export const useStore = create<AppState>()((set) => ({
 
   reducedMotion: prefersReducedMotion(),
   setReducedMotion: (reducedMotion) =>
-    set((state) => ({ reducedMotion, autoRotate: reducedMotion ? false : state.autoRotate })),
+    set((state) => ({
+      reducedMotion,
+      autoRotate: reducedMotion ? false : state.autoRotate,
+    })),
 
   webgl: typeof document !== 'undefined' ? detectWebGL() : false,
   disableWebGL: () => set({ webgl: false }),
 
-  introSeen: readSession(INTRO_KEY),
-  finishIntro: () => {
-    writeSession(INTRO_KEY)
-    set({ introSeen: true })
-  },
-
   heroInView: true,
   setHeroInView: (heroInView) => set({ heroInView }),
 
-  autoRotate: !prefersReducedMotion(),
+  // The car rests until the visitor drags it round: an idle page draws no frames.
+  autoRotate: false,
   setAutoRotate: (autoRotate) => set({ autoRotate }),
 
-  paint: null,
-  setPaint: (paint) => set({ paint }),
+  garage: null,
+  setGarage: (cars) =>
+    set((state) => {
+      // One palette for the swatches and the 3D paint alike: lower case, each colour once,
+      // three at most (a car's paint has three slots).
+      const garage = cars.map((car) => ({
+        ...car,
+        palette: [...new Set(car.palette.map((hex) => hex.toLowerCase()))].slice(0, 3),
+      }))
+      return {
+        garage,
+        // Start on the GT car: the most familiar shape in the row.
+        carId:
+          state.carId !== null && garage.some((car) => car.id === state.carId)
+            ? state.carId
+            : ((garage.find((car) => car.class === 'GT') ?? garage[0])?.id ?? null),
+      }
+    }),
+  carId: null,
+  selectCar: (carId) => set({ carId }),
+  paints: {},
+  setPaint: (carId, index) => set((state) => ({ paints: { ...state.paints, [carId]: index } })),
+  paintable: {},
+  setPaintable: (carId, value) =>
+    set((state) => (state.paintable[carId] === value ? state : { paintable: { ...state.paintable, [carId]: value } })),
 
   sceneReady: false,
   setSceneReady: (sceneReady) => set({ sceneReady }),

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
 interface LoadState<T> {
   data: T | null
@@ -39,8 +39,23 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, deps: read
 }
 
 /** Sets the document title as "<page> | SimRig". */
+/** The home page's title, as index.html also has it: the name, then what it is. */
+export const HOME_TITLE = 'SimRig: sim racing rigs by the half hour'
+
 export function useTitle(title: string) {
   useEffect(() => {
-    document.title = title ? `${title} | SimRig` : 'SimRig'
+    document.title = title ? `${title} | SimRig` : HOME_TITLE
   }, [title])
+}
+
+/** Whether a CSS media query matches now, kept up to date as the window changes. */
+export function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const list = window.matchMedia(query)
+      list.addEventListener('change', onChange)
+      return () => list.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia(query).matches,
+  )
 }

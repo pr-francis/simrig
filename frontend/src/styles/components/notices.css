@@ -1,0 +1,52 @@
+/* Notices: the aria-live messages that answer what was just done. */
+
+/* --- Notices (aria-live) ------------------------------------------------------- */
+
+.notice {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-ink-dim);
+  background: var(--color-monitor);
+  /* A new message fades up into place, so it reads as an answer to what was just done. */
+  transition:
+    opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.notice:empty {
+  display: none;
+}
+
+.notice--ok {
+  border-left-color: var(--color-pb);
+}
+
+.notice--error {
+  border-left-color: var(--color-lights);
+}
+
+.notice__title {
+  font-weight: var(--weight-bold);
+}
+
+.notice__code {
+  color: var(--color-ink-dim);
+  font-family: var(--font-time);
+  font-stretch: var(--stretch-time);
+  font-size: var(--text-sm);
+}
+
+/* Under reduced motion a new message only fades in. */
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    @starting-style {
+      transform: none;
+    }
+  }
+}

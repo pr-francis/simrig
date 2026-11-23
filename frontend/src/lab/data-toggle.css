@@ -1,0 +1,25 @@
+/* Development chrome, not part of the design under test: plain, small and out of the way. */
+.data-toggle {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #d4d4d8;
+  font: 13px/1 system-ui, sans-serif;
+  transform: translateX(-50%);
+}
+
+.data-toggle a {
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: #27272a;
+  text-decoration: none;
+}
+
+.data-toggle a[aria-current='true'] {
+  background: #ffffff;
+}

@@ -1,0 +1,276 @@
+/* The garage UI over the 3D scene: the car picker, the plate and the turntable switch. */
+
+/* --- Garage: the car picker and the plate under the car ------------------------------ */
+
+.hero__copy {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.garage {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+  align-items: end;
+  margin-top: var(--space-3);
+}
+
+/* On a wide screen the garage sits on the page's twelve columns: the picker over the first
+   six, the plate over the last five, so the plate starts on the grid's line at column 8. */
+@media (min-width: 64rem) {
+  .garage {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-5);
+  }
+
+  .garage > :first-child {
+    grid-column: 1 / 7;
+  }
+
+  .garage > :last-child {
+    grid-column: 8 / 13;
+  }
+}
+
+.garage__picker {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.garage__tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+@media (min-width: 30rem) {
+  .garage__tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* One highlight for the whole group: it slides to the chosen tile. */
+.garage__highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-monitor-hi);
+  box-shadow: inset 0 -2px 0 var(--color-lights);
+  pointer-events: none;
+}
+
+.garage__highlight[data-animate='true'] {
+  transition: transform var(--duration-move) var(--ease-out);
+}
+
+.garage__tile {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  font: inherit;
+  text-align: left;
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-bezel);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-pit) 55%, transparent);
+  color: var(--color-ink-dim);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+
+/* The chosen tile lets the highlight behind it show through. */
+.garage__tile[aria-pressed='true'] {
+  border-color: var(--color-bezel-hi);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.garage__tile:active {
+  transform: scale(var(--press-scale));
+}
+
+.garage__tile:focus-visible {
+  outline: 2px solid var(--color-flag);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .garage__tile:hover {
+    border-color: var(--color-bezel-hi);
+    color: var(--color-ink);
+  }
+}
+
+.garage__name {
+  font-stretch: var(--stretch-condensed);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+
+.garage__class {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  opacity: 0.8;
+}
+
+/* On a phone a tile is the car's name alone, one tap high, so the hero stays one screen. */
+@media (max-width: 40rem) {
+  .garage {
+    gap: var(--space-3);
+  }
+
+  .garage__tile {
+    min-height: var(--tap);
+  }
+
+  .garage__class {
+    display: none;
+  }
+}
+
+.garage__side {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.garage__turn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+/* The plate: the chosen car's paints and its leaderboard. */
+.plate {
+  position: relative;
+  display: grid;
+}
+
+.plate__body {
+  display: grid;
+  gap: var(--space-3);
+  grid-area: 1 / 1;
+}
+
+/* A new car's plate arrives from the side the camera is heading to. */
+.plate[data-switching] .plate__body[data-state='shown'] {
+  transition:
+    opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateX(calc(var(--direction, 1) * 12px));
+  }
+}
+
+/* The old plate leaves the other way, faster, and stops taking clicks at once. */
+.plate__body[data-state='leaving'] {
+  pointer-events: none;
+  animation: plate-leave 150ms var(--ease-out) both;
+}
+
+@keyframes plate-leave {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--direction, 1) * -12px));
+  }
+}
+
+.plate__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+}
+
+.plate__link {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.swatches {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.swatch {
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--color-bezel-hi);
+  border-radius: 50%;
+  background: var(--swatch);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    outline-color var(--duration-fast) ease,
+    outline-offset var(--duration-press) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.swatch[aria-pressed='true'] {
+  outline-color: var(--color-ink);
+  outline-offset: 3px;
+}
+
+.swatch:active {
+  transform: scale(0.92);
+}
+
+/* Focus shows at once: the ring never fades in. */
+.swatch:focus-visible {
+  outline-color: var(--color-flag);
+  outline-offset: 3px;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+/* On a phone the paints and the link share the tiles' two columns, so the link starts on
+   the same line as the second column of tiles. */
+@media (max-width: 40rem) {
+  .plate__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+}
+
+/* A grab cursor over the turntable, where a pointer can drag. */
+@media (hover: hover) and (pointer: fine) {
+  main[data-3d] ~ .scene-layer canvas,
+  .scene-layer[data-active='true'] canvas {
+    cursor: grab;
+  }
+
+  .scene-layer canvas[data-dragging] {
+    cursor: grabbing;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate[data-switching] .plate__body[data-state='shown'] {
+    @starting-style {
+      transform: none;
+    }
+  }
+
+  @keyframes plate-leave {
+    to {
+      opacity: 0;
+    }
+  }
+}

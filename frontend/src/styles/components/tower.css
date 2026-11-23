@@ -1,0 +1,118 @@
+/* The timing tower: a leaderboard drawn like a broadcast timing screen. */
+
+/* --- Timing tower --------------------------------------------------------------- */
+
+.tower-wrap {
+  overflow-x: auto;
+  border: var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--color-monitor);
+}
+
+.tower {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+}
+
+.tower caption {
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+  text-align: left;
+  caption-side: top;
+}
+
+.tower th {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--rule);
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tower td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--rule);
+  white-space: nowrap;
+}
+
+.tower tbody th {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.tower tbody tr:last-child td,
+.tower tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.tower .num {
+  text-align: right;
+}
+
+.tower__pos {
+  width: 3.5rem;
+}
+
+.pos {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-family: var(--font-time);
+  font-stretch: var(--stretch-time);
+  font-weight: var(--weight-bold);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+.code {
+  font-stretch: var(--stretch-condensed);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-code);
+}
+
+.tower__name {
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+.tower tr.is-me td {
+  background: color-mix(in srgb, var(--color-fastest-deep) 55%, transparent);
+}
+
+.tower tr.is-me td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-fastest);
+}
+
+.time--fastest {
+  color: var(--color-fastest);
+}
+
+.time--pb {
+  color: var(--color-pb);
+}
+
+@media (max-width: 40rem) {
+  .tower .hide-narrow {
+    display: none;
+  }
+
+  .tower .chip--fastest {
+    display: table;
+    margin: var(--space-1) 0 0 auto;
+  }
+
+  .tower th,
+  .tower td {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+}

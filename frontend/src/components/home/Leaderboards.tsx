@@ -1,0 +1,112 @@
+/** The chosen car's leaderboards: each track's top five, side by side like timing screens. */
+import { Link } from 'react-router'
+import { api, type Track } from '../../api'
+import { driverCode, formatGap, formatLap } from '../../lib/format'
+import { useLoad } from '../../lib/hooks'
+import { useStore } from '../../store'
+
+/** One track's top five in the chosen car, with the gap to that circuit's pole lap. */
+function TrackTower({ track, carId }: { track: Track; carId: number }) {
+  const board = useLoad((signal) => api.leaderboard(track.id, carId, signal), [track.id, carId])
+  const data = board.data
+  const rows = data?.rows.slice(0, 5) ?? []
+  return (
+    <section className="board" aria-labelledby={`board-${track.id}`}>
+      <div className="board__head">
+        <h3 id={`board-${track.id}`} className="board__track">
+          {track.name}
+        </h3>
+        {data?.reference ? (
+          <p className="board__pole">
+            Pole <span className="code">{data.reference.driver_code}</span>{' '}
+            <span className="time">{formatLap(data.reference.lap_ms)}</span>
+          </p>
+        ) : null}
+      </div>
+      {!data ? (
+        board.error ? (
+          <p className="board__empty">
+            This leaderboard did not load.{' '}
+            <button type="button" className="link-button" onClick={board.reload}>
+              Try again
+            </button>
+          </p>
+        ) : (
+          <p className="loading">Loading.</p>
+        )
+      ) : rows.length ? (
+        <div className="tower-wrap">
+          <table className="tower tower--compact">
+            <caption className="visually-hidden">
+              Best lap per player at {track.name} in the {data.car.name}, and the gap to the pole lap.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Pos</th>
+                <th scope="col">Driver</th>
+                <th scope="col" className="num">Best lap</th>
+                <th scope="col" className="num">vs Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.user_id} className={row.is_me ? 'is-me' : undefined}>
+                  <td>
+                    <span className="pos">{row.position}</span>
+                  </td>
+                  <th scope="row">
+                    <span className="code">{driverCode(row.name)}</span>
+                  </th>
+                  <td className={`num time${row.position === 1 ? ' time--fastest' : ''}`}>{formatLap(row.best_lap_ms)}</td>
+                  <td className="num time">{row.gap_to_pro_ms === null ? '' : formatGap(row.gap_to_pro_ms)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="board__empty">No lap here in the {data.car.name} yet. The first one sets the time to beat.</p>
+      )}
+    </section>
+  )
+}
+
+export function Leaderboards() {
+  const tracks = useLoad((signal) => api.tracks(signal), [])
+  const garage = useStore((state) => state.garage)
+  const carId = useStore((state) => state.carId)
+  const car = garage?.find((c) => c.id === carId) ?? null
+  return (
+    <section className="screen" id="board" aria-labelledby="board-title">
+      <div className="wrap">
+        <h2 id="board-title">{car ? `${car.name} leaderboards` : 'Leaderboards'}</h2>
+        <p className="section-intro">
+          Each player's best lap on all three circuits, and the gap to that circuit's 2025 Formula 1 pole.
+        </p>
+        {garage && !garage.length ? (
+          <p className="board__empty">There are no cars in the garage yet, so there are no leaderboards.</p>
+        ) : tracks.error && !tracks.data ? (
+          <p className="board__empty">
+            The leaderboards did not load.{' '}
+            <button type="button" className="link-button" onClick={tracks.reload}>
+              Try again
+            </button>
+          </p>
+        ) : tracks.data && carId !== null ? (
+          <div className="boards" data-ui>
+            {tracks.data.tracks.map((track) => (
+              <TrackTower key={track.id} track={track} carId={carId} />
+            ))}
+          </div>
+        ) : (
+          <p className="loading">Loading the leaderboards.</p>
+        )}
+        <div className="screen__foot">
+          <Link className="link" to={`/leaderboard?car=${carId ?? 1}`}>
+            See the full leaderboard
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -16,7 +16,7 @@ export function Notice({ message, id }: { message: NoticeMessage | null; id?: st
   return (
     <div role="status" aria-live="polite" aria-atomic="true" id={id}>
       {message ? (
-        <div className={`notice notice--${message.kind}`}>
+        <div key={`${message.kind}:${message.status ?? ''}:${message.title}`} className={`notice notice--${message.kind}`}>
           <p className="notice__title">{message.title}</p>
           {message.detail ? <div>{message.detail}</div> : null}
           {message.status ? <p className="notice__code">HTTP {message.status}</p> : null}

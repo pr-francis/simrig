@@ -1,0 +1,242 @@
+/* The app shell: skip link, header and wordmark, navigation, account, page frame and footer. */
+
+/* --- App shell ------------------------------------------------------------- */
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-2);
+  z-index: calc(var(--layer-intro) + 1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-weight: var(--weight-semibold);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--layer-header);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--header-height);
+  /* The same left and right edges as the content below it. */
+  padding: 0 max(var(--gutter), calc((100% - var(--content-max)) / 2));
+  background: var(--color-pit);
+  border-bottom: var(--rule);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  font-stretch: var(--stretch-condensed);
+  font-weight: var(--weight-black);
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-wide);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wordmark__lights {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: var(--space-1);
+}
+
+.wordmark__lights span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-lights);
+}
+
+/* On load the five lights come on one after another, like a start gantry, while the hero
+   enters. Colour only, so it costs nothing and needs no reduced-motion variant. */
+html.m-enter .wordmark__lights span {
+  animation: lamp-on 160ms linear both;
+}
+
+html.m-enter .wordmark__lights span:nth-child(2) { animation-delay: 90ms; }
+html.m-enter .wordmark__lights span:nth-child(3) { animation-delay: 180ms; }
+html.m-enter .wordmark__lights span:nth-child(4) { animation-delay: 270ms; }
+html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
+
+@keyframes lamp-on {
+  from {
+    background: var(--color-lights-off);
+  }
+}
+
+.site-nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav a::before {
+  content: '';
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-2);
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a:hover {
+    color: var(--color-ink);
+  }
+
+  .site-nav a:not([aria-current='page']):hover::before {
+    transform: scaleX(1);
+    transform-origin: left;
+    transition-duration: 150ms;
+  }
+}
+
+.site-nav a[aria-current='page'] {
+  color: var(--color-ink);
+}
+
+.site-nav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-2);
+  height: 2px;
+  background: var(--color-lights);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 48rem) {
+  /* Two rows on a phone: the wordmark and the account, then the navigation. */
+  :root {
+    --header-height: 6.5rem;
+  }
+
+  .site-header {
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0 var(--space-4);
+    height: var(--header-height);
+    padding-top: var(--space-1);
+  }
+
+  .site-nav {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0 calc(var(--space-3) * -1);
+  }
+
+  .account__name {
+    display: none;
+  }
+}
+
+.account__name {
+  color: var(--color-ink-dim);
+}
+
+.account__role {
+  margin-left: var(--space-1);
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+}
+
+main {
+  position: relative;
+  z-index: var(--layer-content);
+  display: block;
+  /* The header lies over the page, so a page starts below it. The home hero is one whole
+     screen from the very top instead, with the header over its first lines. */
+  padding-top: var(--header-height);
+}
+
+main[data-3d] {
+  padding-top: 0;
+}
+
+
+.page {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--space-7) var(--gutter) var(--space-9);
+}
+
+.page-head {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.page-head p {
+  color: var(--color-ink-dim);
+}
+
+.section {
+  margin-top: var(--space-8);
+}
+
+.section > h2 {
+  margin-bottom: var(--space-4);
+}
+
+.site-footer {
+  position: relative;
+  z-index: var(--layer-content);
+  padding: var(--space-6) var(--gutter);
+  border-top: var(--rule);
+  background: var(--color-pit);
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.site-footer a:not(.btn) {
+  color: var(--color-ink-dim);
+}

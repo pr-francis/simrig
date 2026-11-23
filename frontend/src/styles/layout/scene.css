@@ -1,0 +1,29 @@
+/* The scene layer: the one persistent 3D canvas behind the pages. */
+
+/* --- Scene layer (the one persistent canvas) --------------------------------------- */
+
+.scene-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-scene);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.scene-layer[data-active='true'] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.scene-layer canvas {
+  touch-action: pan-y;
+}
+
+/* On a page with a 3D scene, clicks and drags in empty areas reach the canvas below. */
+main[data-3d] {
+  pointer-events: none;
+}
+
+main[data-3d] .screen {
+  pointer-events: auto;
+}

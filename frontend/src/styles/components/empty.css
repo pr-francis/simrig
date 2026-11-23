@@ -1,0 +1,20 @@
+/* Empty states: what to do when a list has nothing in it yet. */
+
+.empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-5);
+  padding: var(--space-7) var(--space-5);
+  border: 1px dashed var(--color-bezel-hi);
+  border-radius: var(--radius-md);
+  transition: opacity var(--duration) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.empty h2 {
+  font-size: var(--text-2xl);
+}

@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { api } from '../api'
 import { useStore } from '../store'
 
@@ -56,12 +56,25 @@ export function Header() {
 }
 
 export function Footer() {
+  const location = useLocation()
+  const closing = location.pathname === '/'
   return (
-    <footer className="site-footer">
-      <div className="site-footer__inner">
-        <span>SimRig, a racing-simulator lab booking service for CSE362c / CSE5531, Fall 2026.</span>
-        <span>Built by team TEAM-PRS, Pierre Ramez Francis and Mohamed Ali Saafan.</span>
-        <NavLink to="/credits">Credits and licences</NavLink>
+    <footer className={closing ? 'site-footer closing' : 'site-footer'}>
+      <div className="wrap">
+        {closing ? (
+          <div className="closing__call">
+            <h2>Open 10:00 to 22:00</h2>
+            <p>Sessions start on the hour or the half hour, and the last one ends at closing.</p>
+            <Link className="btn btn--primary" to="/rigs">
+              Find a free rig
+            </Link>
+          </div>
+        ) : null}
+        <div className="site-footer__inner">
+          <span>SimRig, a racing-simulator lab booking service.</span>
+          <span>TEAM-PRS (Pierre Ramez Francis and Mohamed Ali Saafan), CSE362c / CSE5531, Fall 2026.</span>
+          <NavLink to="/credits">Credits and licences</NavLink>
+        </div>
       </div>
     </footer>
   )

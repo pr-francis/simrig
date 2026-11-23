@@ -15,10 +15,10 @@ decisions go at the end of their section.
 | @types/three | `frontend` (dev) | Types for three.js |
 | @fontsource-variable/saira, @fontsource-variable/martian-mono | `frontend` | Self-hosted OFL fonts, bundled by Vite, so no font CDN at runtime |
 | oxlint, @vitejs/plugin-react, @types/node | `frontend` (dev, from the template) | Linting and the React plugin that came with the scaffold |
-| @gltf-transform/cli 4.5.1, gltfjsx 6.5.3 | run with `npx`, not installed | The plan's car pipeline (`scripts/prep_car.py`) |
-| Pillow | only for `scripts/prep_car.py` | Draws the replacement number plate and cleans the tyre texture; not needed to run the app |
+| @gltf-transform/cli 4.5.1 | run with `npx` when a model file needs compressing, not installed | The command in `docs/CAR_MODELS.md`; not needed to run the app |
 
-Nothing else is installed. The evidence script uses the Python standard library only.
+Nothing else is installed. The evidence script uses the Python standard library only, and
+the front end's tests (`npm test`) use Node's own test runner, so they add no package.
 
 ## Backend
 
@@ -77,46 +77,78 @@ Nothing else is installed. The evidence script uses the Python standard library 
   Scenes are registered by route in `src/scenes/registry.ts`, so Garage, Telemetry
   Theatre, Drift Lab and Legends each become one new file plus one line. three.js and its
   helpers load in their own chunk, only when a scene is needed.
-- The canvas waits for the intro. While the start lights run, the car and the HDR download
-  in the background but the canvas is not created, so compiling shaders cannot stall the
-  lights. The poster covers the hero until the first 3D frame and then fades out.
-- The frame loop runs continuously only while the turntable is turning on screen. It
-  switches to `demand` when the visitor pauses the turntable, under reduced motion and once
-  the hero scrolls away, and a drag, a paint change or a resize then draws one frame.
-- Reduced motion turns off the intro, the auto-rotate, damping and the pause button.
-- The turntable starts turning on its own, so it has a pause button (WCAG 2.2.2). Drags
-  turn the car only horizontally, and vertical swipes still scroll the page on phones
-  (`touch-action: pan-y`).
+- There is no intro. The start-lights intro was removed because the design rules
+  allow no intro, gate or loader before the page; git history keeps it. The hero enters
+  once on load instead (the headline rises line by line, `data-enter` with the `m-enter`
+  class set in `main.tsx`), and the wordmark's five lights come on as it does. The poster
+  covers the hero until the first 3D frame and then fades out.
+- The frame loop runs continuously only while something moves: the turntable turning, the
+  camera panning, a car rolling in or changing paint. Otherwise it is `demand`, so an idle
+  home page draws no frames, and a drag, a paint change or a resize draws only what it needs.
+- Under reduced motion the garage stays still: no turning on its own, no roll-in or flick,
+  and the camera cuts between cars instead of panning. The hero, notices and slots fade in
+  place instead of moving.
+- The turntable rests until the visitor drags it round. It used to turn on its own, which
+  kept the GPU busy on every visit and needed a pause button (WCAG 2.2.2); at rest it needs
+  neither. Drags turn the car only horizontally, and vertical swipes still scroll the page
+  on phones (`touch-action: pan-y`).
+- The header lies over the page (`position: fixed`, opaque). The home hero is one whole
+  screen from the top with the header over its first lines, and every other page starts
+  below it. `scroll-padding-top` keeps a focused control or a linked section clear of it.
+- Under the hero text, the car picker and the chosen car's paints share one row. The chosen
+  tile names the car, so the plate under the car no longer repeats the name or a line
+  about it; a strip docked in the hero is held to 96px on a desktop.
 - Timing colours always come with text. Purple means yours or fastest, green free or a
   personal best, and grey taken. Every slot cell has a text name, taken and closed cells
   are hatched, your cells carry a dot, and a legend spells it out. Contrast was checked
   against WCAG AA (text 4.5:1, slot cells and control outlines 3:1).
 - The booking form leaves validation to the server (`noValidate`), so its 400 and 409
   messages appear in the page's live region exactly as the API sends them.
-- Styling is plain CSS. Every colour, typeface, weight, size and space is a custom
-  property in `tokens.css`, components use classes in `base.css`, and the 3D scene reads
-  the same tokens with `cssVar()`.
+- Styling is plain CSS. Every colour, typeface, weight, size, space, duration and curve is
+  a custom property in `tokens.css`, and the 3D scene reads the same tokens with `cssVar()`.
+  The rules live in one partial per part (`styles/components/buttons.css`,
+  `styles/home/garage.css`), imported in cascade order by `styles/index.css`. The split from
+  the single `base.css` was checked by building before and after: the CSS came out the same.
+- Every button is one shape: a solid block with square corners. An earlier timing-plate
+  shape cut its right edge with `clip-path`, which also hid the focus ring, and clipped buttons fail the design checks. Hover steps the fill and lifts the block 1px; press
+  sinks it. Hover is gated to fine pointers, so a tap on a phone never leaves a button stuck
+  in its hover state. Focus is a 2px ring, there at once.
+- Console lines go through `lib/log.ts` and start with `[SimRig <area>]`, so one filter in
+  the browser console shows everything the app reports.
 
-## The car and the scene
+## The cars and the garage
 
-- The car comes from the Khronos glTF Sample Assets ("Car Concept", CC-BY 4.0), because
-  Sketchfab downloads need an account and the plan's Kenney Car Kit fallback was not
-  reachable from the build machine. Its licence excludes the Khronos and 3D Commerce logos,
-  so `scripts/prep_car.py` removes them (emissive logo texture, number plate, tyre sidewall
-  colour and normal maps) before compressing.
-- Compression uses the plan's `gltf-transform optimize --compress meshopt --texture-compress
-  webp --texture-size 2048`, plus `--palette false --instance false` so the paint keeps its
-  own material for the colour swatches and the gltfjsx output stays simple. 11.8 MB became
-  1.8 MB.
-- The glass is plain transparent glass instead of transmission glass, which saves a render
-  pass each frame and looks the same at turntable distance.
+- The four cars are built in code (`src/scenes/cars`) rather than loaded from model files,
+  so the repository ships no third-party car models. Code also keeps it small, gives every
+  car the same lighting and paint system, and lets a car be adjusted in the car lab
+  (`lab.html`). Each design lofts its body from cross-sections and adds wheels,
+  wings and glass as separate parts, merged per material.
+- A car can still be shown from a model file. `cars.model_path` names a `.glb` or `.gltf`
+  under `frontend/public/models`, and `scenes/cars/gltf.ts` fits it to the bay: turned so
+  its long side runs along the turntable, scaled to a car's length, centred and set on the
+  floor. Options after a `#` in the path (`rotate`, `length`, `hide`, `paint`) put a model
+  right without code. Sizes are measured from the vertices, because the bounding boxes of
+  quantized files can come out as big as the whole car. A file that fails costs only its
+  own bay, which shows the class's built-in car (`garage/ModelCar.tsx`). Steps for the team
+  are in `docs/CAR_MODELS.md`.
+- Draco-compressed files decode with the decoder in `frontend/public/draco`, so the CSP's
+  own-origin rule still holds. The page's `'wasm-unsafe-eval'` covers it, as it covers the
+  meshopt decoder.
+- A model with no palette keeps its own paint and shows no swatches, so a car with a
+  printed livery is not tinted. With a palette, every material named like `paint` shares
+  one colour, so a swatch repaints the whole body at once.
+- A model car has no poster. Until its file has loaded the hero stays dark, and then the car
+  rolls into its bay, so the hero never shows a different car first.
+- Tone mapping is Neutral rather than ACES, which washed the paint colours out. Each car's
+  light is set on its own materials as the camera passes, because the scene's environment
+  intensity overrides a material's own and would light every car the same.
+- The camera pans along the row on a critically damped spring, and the drag on the
+  turntable follows the pointer one to one, then keeps the flick's speed and slows to a
+  stop. Both are interruptible, which keyframes are not.
 - The floor has its own dim, even environment map. drei's `MeshReflectorMaterial` mixes the
   reflection into the floor's diffuse colour, and the scene's environment intensity
   overrides the floor's own, which lit the floor grey. Its reflection renders at 512 px (256
   on phones); it is blurred, so it looks the same and costs a quarter.
-- The paint swatches read `cars.palette` from the API and set the body colour with R3F's
-  `material-color` prop. Paint and turntable state are read in small leaf components, so a
-  paint change redraws the car and not the environment map or the contact shadow.
 - There is no adaptive quality yet. The plan leaves quality tiers and drei's
   `PerformanceMonitor` for later; the device pixel ratio is capped at 2 (1.5 on phones) as
   planned.

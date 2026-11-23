@@ -1,0 +1,302 @@
+/* The home page's one-screen sections: rigs free today, leaderboards, how booking works, the close. */
+
+/* --- Screens: below the hero every home section is exactly one screen ---------------- */
+
+.screen {
+  position: relative;
+  z-index: var(--layer-content);
+  display: block;
+  min-height: 100svh;
+  padding: var(--space-section-top) var(--gutter) var(--space-section-bottom);
+  background: var(--color-pit);
+}
+
+.screen--surface {
+  background: var(--color-monitor);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+/* A section's content sits above any layer beside it (the moment's stage is drawn above it
+   on purpose, with its own z-index, while it opens). */
+.screen > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.screen h2 {
+  font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
+  line-height: var(--leading-none);
+}
+
+.screen .section-intro {
+  margin: var(--space-4) 0 var(--space-6);
+  font-size: var(--text-lg);
+}
+
+.screen__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .screen {
+    height: 100svh;
+  }
+}
+
+/* Today's rigs, each with its day of half-hour slots: two columns of rigs on a wide
+   screen, each rig's name over its strip, parted by air rather than rules. The column gap
+   puts the second column on the page grid's middle line. */
+.day-board {
+  display: grid;
+  gap: var(--space-6) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 64rem) {
+  .day-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.day-board__rig {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.day-board__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  font-stretch: var(--stretch-condensed);
+  font-weight: var(--weight-heavy);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
+}
+
+.day-board__book {
+  color: var(--color-ink);
+}
+
+@media (max-width: 40rem) {
+  .day-board__book {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+}
+
+.day-board__setup {
+  color: var(--color-ink-dim);
+  font-stretch: var(--stretch-normal);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-sm);
+}
+
+/* Compact cells on a wide screen, where a pointer aims; a phone keeps full tap targets. */
+@media (min-width: 40.01rem) {
+  .day-board .slot {
+    height: 1.25rem;
+  }
+}
+
+/* The chosen car's three leaderboards, side by side like timing screens. */
+.boards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.board {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.board__head {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.board__track {
+  font-size: var(--text-2xl);
+}
+
+.board__pole {
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+}
+
+.board__pole .code {
+  font-size: var(--text-md);
+}
+
+.board__empty {
+  padding: var(--space-5);
+  border: 1px dashed var(--color-bezel-hi);
+  border-radius: var(--radius-md);
+  color: var(--color-ink-dim);
+}
+
+.tower--compact th,
+.tower--compact td {
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+@media (max-width: 64rem) {
+  .boards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* How booking works: three steps in order, each with the piece of SimRig it ends in. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps > li {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--space-3);
+  align-content: start;
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--color-bezel-hi);
+}
+
+.steps__number {
+  color: var(--color-lights);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.steps h3 {
+  font-size: var(--text-3xl);
+  line-height: var(--leading-none);
+}
+
+.steps p {
+  color: var(--color-ink-dim);
+}
+
+/* Each step ends in the piece of SimRig it produces, drawn the way the app draws it. */
+.steps__panel {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-height: 9.5rem;
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--color-pit);
+  color: var(--color-ink);
+}
+
+.steps__panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.steps__panel-head .dim,
+.steps__panel-foot {
+  color: var(--color-ink-dim);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.steps__panel-name {
+  font-stretch: var(--stretch-semi);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+.steps__strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps__strip .slot {
+  height: 1.75rem;
+  cursor: default;
+}
+
+.steps__lap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-2xl);
+}
+
+@media (max-width: 48rem) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The home page ends on one closing screen: the main action, then the footer's facts and
+   links at its foot, inside the same .wrap. */
+.site-footer.closing {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 100svh;
+  padding-top: var(--space-section-top);
+  padding-bottom: 4.5rem;
+  border-top: 0;
+}
+
+.site-footer.closing > .wrap {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.closing__call {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-5);
+  color: var(--color-ink);
+}
+
+.closing h2 {
+  font-size: clamp(var(--text-hero), 13vw, 12rem);
+  font-stretch: var(--stretch-hero);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-tight);
+}
+
+.closing p {
+  color: var(--color-ink-dim);
+  font-size: var(--text-lg);
+}
+
+.site-footer.closing .site-footer__inner {
+  padding-top: var(--space-6);
+  border-top: var(--rule);
+}

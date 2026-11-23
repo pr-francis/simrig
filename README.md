@@ -7,7 +7,7 @@ leaderboard shows each player's best lap and the gap to a real Formula 1 pole la
 Course project for CSE362c / CSE5531 Web Design Concepts, Fall 2026, team TEAM-PRS
 (Pierre Ramez Francis and Mohamed Ali Saafan). The spec is [docs/proposal.pdf](docs/proposal.pdf).
 
-![Home page with the 3D car turntable](docs/evidence/ui/home-1440.png)
+![Home page with the 3D garage](docs/evidence/ui/home-1440.png)
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ Course project for CSE362c / CSE5531 Web Design Concepts, Fall 2026, team TEAM-P
 | --- | --- | --- |
 | Python | 3.10 or newer | Tested with 3.10, 3.13, 3.14 and the 3.15 beta |
 | Node.js and npm | Node 22.22 or newer | Tested with Node 22.23 and npm 10.9. React Router 8 asks for 22.22+ |
-| A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page shows a still image instead of the 3D car |
+| A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page shows a still image of the chosen car instead of the 3D garage |
 
 Everything the app loads at runtime is in this repository or bundled by Vite, so once the
 two install steps below have run, the demo works with Wi-Fi off.
@@ -66,9 +66,13 @@ Vite forwards `/api` to Flask, so the session cookie works exactly as in the dem
 ## Test
 
 ```bash
-python -m pytest                    # 176 tests, about 6 seconds
+python -m pytest                    # the API, about 6 seconds
+npm --prefix frontend test          # the car model adapter, in Node
 npm --prefix frontend run lint      # oxlint
 ```
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps every file to what it does and lists where to
+look first when something breaks.
 
 ## Demo accounts
 
@@ -141,19 +145,27 @@ simrig/
     tests/                  pytest suite, one file per journey
   frontend/
     src/pages/              one component per route
-    src/scenes/             3D scenes for the one persistent canvas (HomeScene for now)
-    src/components/         header, slot strip, notices, start lights
+    src/components/         header, slot strip, notices, garage picker; home/ has one file per home section
+    src/scenes/             the persistent canvas; garage/ holds the home garage, cars/ the procedural cars
     src/store.ts            shared state (Zustand)
     src/api.ts              typed fetch wrapper for /api
-    src/styles/tokens.css   every colour, typeface, size and space
-    public/models/ env/ posters/
-  scripts/                  prep_car.py (model pipeline), evidence_run.py, probe_ids.py
-  docs/                     proposal.pdf, API.md, DECISIONS.md, ASSETS.md, learning-log.md, evidence/
+    src/styles/             tokens.css, then one partial per part, in order in index.css
+    public/models/          your car model files (see docs/CAR_MODELS.md)
+    public/env/ posters/ draco/ assets/moments/
+  scripts/                  evidence_run.py, probe_ids.py
+  docs/                     proposal.pdf, API.md, ARCHITECTURE.md, CAR_MODELS.md, DECISIONS.md, ASSETS.md, learning-log.md, evidence/
 ```
+
+## Car models
+
+The four cars in the garage are built in code for SimRig, so the repository needs no model
+files. To show a model file in a car's bay instead, copy the `.glb` into
+`frontend/public/models/`, set that car's `model_path` in `backend/seed.sql` and run
+`init-db`. [docs/CAR_MODELS.md](docs/CAR_MODELS.md) has the steps, the options for turning,
+sizing and repainting a model, and how to read the `[SimRig garage]` console line.
 
 ## Credits
 
-The 3D car is "Car Concept" by Eric Chadwick, Darmstadt Graphics Group (CC-BY 4.0), the
-studio lighting is Poly Haven's Studio Small 03 (CC0), and the typefaces are Saira and
-Martian Mono (SIL OFL). Full credits are on the `/credits` page and in
-[docs/ASSETS.md](docs/ASSETS.md).
+The cars are designed and built in code for SimRig, the studio lighting is Poly Haven's
+Studio Small 03 (CC0), and the typefaces are Saira and Martian Mono (SIL OFL). Full credits
+are on the `/credits` page and in [docs/ASSETS.md](docs/ASSETS.md).
