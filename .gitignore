@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local data and secrets (created on first run)
+instance/
+
+# Front end
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Evidence run scratch output (the curated evidence lives in docs/evidence)
+.evidence-tmp/
