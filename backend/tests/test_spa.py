@@ -2,26 +2,25 @@
 
 
 def test_root_serves_the_built_index(client):
-    res = client.get("/")
-
-    assert res.status_code == 200
-    assert res.mimetype == "text/html"
-    assert b'<div id="root">' in res.data
+    # File responses are closed with `with` so the test client releases the file.
+    with client.get("/") as res:
+        assert res.status_code == 200
+        assert res.mimetype == "text/html"
+        assert b'<div id="root">' in res.data
 
 
 def test_client_side_routes_fall_back_to_index(client):
     for path in ("/rigs", "/book/5", "/leaderboard", "/staff", "/bookings", "/credits", "/login"):
-        res = client.get(path)
-        assert res.status_code == 200, path
-        assert b'<div id="root">' in res.data
+        with client.get(path) as res:
+            assert res.status_code == 200, path
+            assert b'<div id="root">' in res.data
 
 
 def test_built_assets_are_served_with_long_caching(client):
-    res = client.get("/assets/app.js")
-
-    assert res.status_code == 200
-    assert b"simrig" in res.data
-    assert "immutable" in res.headers.get("Cache-Control", "")
+    with client.get("/assets/app.js") as res:
+        assert res.status_code == 200
+        assert b"simrig" in res.data
+        assert "immutable" in res.headers.get("Cache-Control", "")
 
 
 def test_missing_asset_is_a_real_404_not_the_index(client):
@@ -53,7 +52,8 @@ def test_path_traversal_does_not_escape_the_build_folder(client):
 
 
 def test_security_headers_are_set(client):
-    page = client.get("/")
+    with client.get("/") as page:
+        pass
     api = client.get("/api/tracks")
 
     for res in (page, api):

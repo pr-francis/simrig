@@ -369,3 +369,29 @@ def test_bookings_survive_an_app_restart(app, client, clock):
     assert [b["id"] for b in other.get("/api/bookings").get_json()["bookings"]] == [booking["id"]]
     login(other, OTHER_PLAYER_ID)
     assert book(other, RIG_VR, f"{TOMORROW}T18:00", 60).status_code == 409
+
+
+# --- Reading one booking (the Location header target) ---------------------------
+
+
+def test_owner_and_staff_can_read_a_booking(client):
+    login(client, PLAYER_ID)
+    booking = book(client).get_json()
+
+    assert client.get(f"/api/bookings/{booking['id']}").get_json()["id"] == booking["id"]
+    login(client, STAFF_ID)
+    assert client.get(f"/api/bookings/{booking['id']}").status_code == 200
+
+
+def test_other_players_cannot_read_a_booking(client):
+    login(client, PLAYER_ID)
+    booking = book(client).get_json()
+    login(client, OTHER_PLAYER_ID)
+
+    assert client.get(f"/api/bookings/{booking['id']}").status_code == 403
+
+
+def test_reading_a_booking_requires_login_and_an_existing_id(client):
+    assert client.get("/api/bookings/1").status_code == 401
+    login(client, PLAYER_ID)
+    assert client.get("/api/bookings/999").status_code == 404
