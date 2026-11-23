@@ -19,11 +19,28 @@ export function CreditsPage() {
               wheels, wings and paint drawn by three.js. One stands in for any car whose model file is missing or does not
               load.
             </dd>
-            {/*
-              A car shown from a model file (docs/CAR_MODELS.md) gets its own entry here, as in docs/ASSETS.md:
-              <dt>Model</dt>
-              <dd><a href="SOURCE URL">MODEL NAME</a> by AUTHOR, LICENCE, compressed with glTF Transform.</dd>
-            */}
+            <dt>Models</dt>
+            <dd>
+              <a href="https://sketchfab.com/3d-models/2005-bmw-m3-e46-gtr-nfs-most-wanted-2999936a393340c0a389c6bd31961a63">
+                2005 BMW M3 E46 GTR - NFS Most Wanted
+              </a>{' '}
+              by Ddiaz Design, <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, compressed
+              with glTF Transform.
+            </dd>
+            <dd>
+              <a href="https://sketchfab.com/3d-models/2021-lamborghini-countach-lpi-800-4-d76b94884432422b966d1a7f8815afb5">
+                2021 Lamborghini Countach LPI 800-4
+              </a>{' '}
+              by Lexyc16, <a href="http://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, compressed with glTF
+              Transform.
+            </dd>
+            <dd>
+              <a href="https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058">
+                2004 Porsche Carrera GT
+              </a>{' '}
+              by Ddiaz Design, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, compressed with glTF
+              Transform.
+            </dd>
           </dl>
         </section>
 

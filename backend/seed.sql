@@ -38,10 +38,10 @@ INSERT INTO tracks (id, name, country, length_km, centreline_path) VALUES
 -- (frontend/src/scenes/cars). A NULL palette keeps the model's own paint and shows no
 -- swatches. Steps and the #rotate, #length, #hide and #paint options: docs/CAR_MODELS.md.
 INSERT INTO cars (id, name, class, model_path, palette) VALUES
-  (1, 'Formula Hybrid', 'Formula',   '/models/f1rb16b_v44.glb',                           NULL),
+  (1, 'Formula Hybrid', 'Formula',   NULL,                                                NULL),
   (2, 'GT3',            'GT',        '/models/2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb', NULL),
   (3, 'LMP2',           'Prototype', '/models/2021_lamborghini_countach_lpi_800-4.glb',   NULL),
-  (4, 'Concept GT',     'Road',      '/models/porsche-carrera-gt-980/scene.gltf',         NULL);
+  (4, 'Concept GT',     'Road',      '/models/2004_porsche_carrera_gt.glb',               NULL);
 
 -- Real Formula 1 pole laps from the 2025 season, typed in by hand.
 -- Sources are listed on the /credits page and in docs/ASSETS.md.
