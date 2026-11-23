@@ -5,8 +5,8 @@
 /* Each section is a screen of the scroll story. On a wide screen it is exactly one viewport
    tall and transparent, with its words in the left 62% and the section's car drawn behind
    the right 38% by the shared canvas. On a phone the car has the top of the screen to
-   itself: each section starts with a spacer that shows it, and its words sit on an opaque
-   panel that slides up over the car, so the next car is revealed by the next spacer. */
+   itself: each section starts with a spacer that shows it, then its words slide up on a
+   tinted panel that lets the photo show through. */
 
 .screen {
   position: relative;
@@ -31,7 +31,7 @@
   position: relative;
   z-index: 1;
   padding: var(--space-6) var(--gutter) var(--space-7);
-  background: var(--color-pit);
+  background: linear-gradient(to bottom, rgb(5 6 8 / 0.68), rgb(5 6 8 / 0.82) var(--space-6), rgb(5 6 8 / 0.76));
 }
 
 .screen h2 {
@@ -67,7 +67,7 @@
 
   /* The words keep to the left 62% of the page's grid; the right 38% is the car's. */
   .screen > .wrap {
-    padding: 0 38% 0 0;
+    padding: 0 calc(min(100%, var(--content-max)) * (1 - var(--story-copy-share))) 0 0;
     background: none;
     /* The section fades and drifts a little as it comes in and leaves, so the sections
        replace each other. lib/story.ts sets --away (0 to 1) and --shift (-1 to 1). */
@@ -213,7 +213,7 @@
   padding-right: var(--space-2);
 }
 
-@media (max-width: 64rem) {
+@media (width < 64rem) {
   .boards {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -355,10 +355,11 @@
 
 /* The home page ends on one closing screen: the main action, then the footer's facts and
    links at its foot, inside the same .wrap. It is opaque, so it rises over the last car like
-   a curtain, on the arena picture. */
+   a curtain. */
 .site-footer.closing {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   min-height: 100svh;
@@ -367,21 +368,42 @@
   border-top: 0;
 }
 
-.site-footer.closing::before {
+.site-footer.closing::before,
+.site-footer.closing::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
+  pointer-events: none;
+}
+
+.site-footer.closing::before {
+  background: var(--color-pit) url('/images/closing-lineup-portrait.webp') center / cover no-repeat;
+}
+
+.site-footer.closing::after {
   background:
-    linear-gradient(to bottom, var(--color-pit) 0%, rgb(5 6 8 / 0.5) 40%, rgb(5 6 8 / 0.85) 100%),
-    var(--color-pit) url('/images/closing-arena-portrait.webp') center bottom / cover no-repeat;
+    var(--photo-grid),
+    linear-gradient(to bottom, rgb(5 6 8 / 0.72), rgb(5 6 8 / 0.44) 40%, rgb(5 6 8 / 0.78));
 }
 
 @media (min-width: 40rem) {
   .site-footer.closing::before {
+    background-image: url('/images/closing-lineup.webp');
+  }
+
+  .site-footer.closing::after {
     background:
-      linear-gradient(to bottom, var(--color-pit) 0%, rgb(5 6 8 / 0.3) 36%, rgb(5 6 8 / 0.78) 100%),
-      var(--color-pit) url('/images/closing-arena.webp') center / cover no-repeat;
+      var(--photo-grid),
+      linear-gradient(to bottom, rgb(5 6 8 / 0.66), rgb(5 6 8 / 0.28) 36%, rgb(5 6 8 / 0.72));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site-footer.closing::before {
+    /* The extra bleed keeps the edges covered as the photo pans against the cursor. */
+    transform: translate3d(calc(var(--closing-x, 0) * -5%), calc(var(--closing-y, 0) * -5%), 0) scale(1.06);
+    transition: transform 650ms var(--ease-out);
   }
 }
 

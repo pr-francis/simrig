@@ -2,7 +2,6 @@ import { Link } from 'react-router'
 import { SplitText } from '../components/SplitText'
 import { useTitle } from '../lib/hooks'
 
-/** A car off the track and in the gravel: the one page that has this picture. */
 export function NotFoundPage() {
   useTitle('Page not found')
   return (

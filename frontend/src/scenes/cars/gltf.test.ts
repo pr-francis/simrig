@@ -4,8 +4,9 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three'
+import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Texture, Vector3 } from 'three'
 import { adaptGltf, CAR_LENGTH, parseModelPath } from './gltf.ts'
+import { finishWindowGlass, isWindowGlass } from './glassFinish.ts'
 
 function part(name: string, material: string, size: [number, number, number], at: [number, number, number] = [0, 0, 0]) {
   const mesh = new Mesh(new BoxGeometry(...size), new MeshStandardMaterial({ name: material, color: '#ffffff' }))
@@ -33,14 +34,16 @@ function fitted(root: Group) {
 test('a bare path takes the defaults', () => {
   const { url, options } = parseModelPath('/models/car.glb')
   assert.equal(url, '/models/car.glb')
-  assert.deepEqual(options, { rotate: 0, length: CAR_LENGTH, paint: 'paint', hide: [], metal: null })
+  assert.deepEqual(options, { rotate: 0, length: CAR_LENGTH, paint: 'paint', hide: [], metal: null, finish: null })
 })
 
 test('options after the # are read, and bad values fall back', () => {
-  const { url, options } = parseModelPath('/models/car.glb#rotate=180&length=4.2&paint=Body Paint&hide=Ground, Plane')
+  const { url, options } = parseModelPath('/models/car.glb#rotate=180&length=4.2&paint=Body Paint&hide=Ground, Plane&finish=Gloss')
   assert.equal(url, '/models/car.glb')
-  assert.deepEqual(options, { rotate: 180, length: 4.2, paint: 'body paint', hide: ['ground', 'plane'], metal: null })
-  assert.deepEqual(parseModelPath('/m.glb#rotate=left&length=90').options, { rotate: 0, length: CAR_LENGTH, paint: 'paint', hide: [], metal: null })
+  assert.deepEqual(options, { rotate: 180, length: 4.2, paint: 'body paint', hide: ['ground', 'plane'], metal: null, finish: 'gloss' })
+  assert.deepEqual(parseModelPath('/m.glb#rotate=left&length=90&finish=chrome').options, {
+    rotate: 0, length: CAR_LENGTH, paint: 'paint', hide: [], metal: null, finish: null,
+  })
 })
 
 test('the car is scaled to length, centred on the turntable and set on the floor', () => {
@@ -117,4 +120,121 @@ test('#metal sets how metallic the repainted paint is, and ignores values outsid
   const adapted = adaptGltf(standIn(), parseModelPath('/m.glb#metal=0.7').options, '#9fa3a8')
   const body = adapted.car.root.getObjectByName('Body') as Mesh
   assert.equal((body.material as MeshStandardMaterial).metalness, 0.7)
+})
+
+test('a finish coats selected paint slots without replacing textures or tinting a no-palette car', () => {
+  const source = standIn()
+  const body = (source.getObjectByName('Body') as Mesh<BoxGeometry, MeshStandardMaterial>).material
+  const door = (source.getObjectByName('Doors') as Mesh<BoxGeometry, MeshStandardMaterial>).material
+  body.color.set('#123456')
+  door.color.set('#abcdef')
+  body.vertexColors = true
+  body.map = new Texture()
+  body.roughnessMap = new Texture()
+  body.roughness = 0.55
+
+  const adapted = adaptGltf(source, parseModelPath('/m.glb#finish=gloss').options)
+  const paintedBody = (adapted.car.root.getObjectByName('Body') as Mesh).material
+  const paintedDoor = (adapted.car.root.getObjectByName('Doors') as Mesh<BoxGeometry, MeshStandardMaterial>).material
+  const glass = (adapted.car.root.getObjectByName('Glass') as Mesh).material
+  assert.ok(paintedBody instanceof MeshPhysicalMaterial)
+  assert.ok(paintedBody.defines && 'PHYSICAL' in paintedBody.defines)
+  assert.equal(paintedBody.clearcoat, 1)
+  assert.ok(paintedBody.clearcoatRoughness < paintedBody.roughness)
+  assert.equal(paintedBody.roughness, body.roughness)
+  assert.equal(paintedBody.map, body.map)
+  assert.equal(paintedBody.roughnessMap, body.roughnessMap)
+  assert.equal(paintedBody.vertexColors, true)
+  assert.equal(paintedBody.color.getHexString(), '123456')
+  assert.equal(paintedDoor.color.getHexString(), 'abcdef')
+  assert.ok(!(glass instanceof MeshPhysicalMaterial))
+  assert.ok(!(body instanceof MeshPhysicalMaterial))
+})
+
+test('metallic finish keeps an authored clearcoat and respects a swatch and metal override', () => {
+  const source = standIn()
+  const body = source.getObjectByName('Body') as Mesh
+  const authored = new MeshPhysicalMaterial({ name: 'Car_Paint', clearcoat: 0.4, clearcoatRoughness: 0.18, vertexColors: true })
+  body.material = authored
+  const adapted = adaptGltf(source, parseModelPath('/m.glb#finish=metallic&metal=0.45').options, '#d50000')
+  const painted = (adapted.car.root.getObjectByName('Body') as Mesh).material
+  assert.ok(painted instanceof MeshPhysicalMaterial)
+  assert.equal(painted.clearcoat, 0.4)
+  assert.equal(painted.clearcoatRoughness, 0.18)
+  assert.equal(painted.metalness, 0.45)
+  assert.equal(painted.vertexColors, false)
+  assert.equal(painted.color, adapted.car.materials.colours.primary)
+  assert.equal(painted.color.getHexString(), 'd50000')
+  assert.equal(authored.vertexColors, true)
+})
+
+test('existing bundled paths resolve to their paint slots without reseeding', () => {
+  const legacy = parseModelPath('/models/2004_porsche_carrera_gt.glb#metal=0.55').options
+  assert.equal(legacy.finish, 'metallic')
+  assert.equal(legacy.paint, 'c1_paint')
+  assert.equal(legacy.metal, 0.55)
+  const countach = '/models/2021_lamborghini_countach_lpi_800-4.glb'
+  assert.equal(parseModelPath(countach).options.paint, 'material.012')
+  assert.equal(parseModelPath(countach).options.finish, 'gloss')
+  assert.equal(parseModelPath(`${countach}#paint=custom&finish=metallic`).options.paint, 'custom')
+  assert.equal(parseModelPath(`${countach}#finish=metallic`).options.finish, 'metallic')
+  assert.equal(parseModelPath(`${countach}#finish=authored`).options.finish, null)
+  assert.equal(parseModelPath('/models/other.glb').options.finish, null)
+})
+
+test('paint keeps panel geometry and maps, but a smooth ORM base is not another mirror', () => {
+  const source = standIn()
+  const body = source.getObjectByName('Body') as Mesh
+  const original = new MeshPhysicalMaterial({
+    name: 'Paint', roughness: 0.084, roughnessMap: new Texture(),
+    clearcoat: 1, clearcoatRoughness: 0.04, normalMap: new Texture(),
+  })
+  body.material = original
+  const adapted = adaptGltf(source, parseModelPath('/m.glb#finish=gloss').options)
+  const mesh = adapted.car.root.getObjectByName('Body') as Mesh
+  const paint = mesh.material as MeshPhysicalMaterial
+  assert.equal(mesh.geometry, body.geometry)
+  assert.equal(paint.normalMap, original.normalMap)
+  assert.equal(paint.clearcoatNormalMap, null)
+  assert.equal(paint.roughnessMap, original.roughnessMap)
+  assert.ok(paint.roughness > paint.clearcoatRoughness && paint.clearcoatRoughness > original.clearcoatRoughness)
+  assert.equal(original.roughness, 0.084)
+})
+
+test('window glass uses one cheap Fresnel-lit face and leaves lamp glass alone', () => {
+  const window = new MeshPhysicalMaterial({
+    name: 'mMAT_Glass_013', color: '#000000', transmission: 1,
+    transparent: true, opacity: 0.25, side: 2,
+  })
+  const tail = new MeshPhysicalMaterial({
+    name: 'red_glass', color: '#800000', transmission: 0.95,
+    transparent: true, opacity: 0.25,
+  })
+  const anonymousWindow = new MeshPhysicalMaterial({ name: 'Material.004', color: '#000000', transmission: 1 })
+  const headlight = new MeshPhysicalMaterial({ name: 'Material.008', color: '#ffffff', transmission: 1 })
+  assert.equal(isWindowGlass(window), true)
+  assert.equal(isWindowGlass(anonymousWindow), true)
+  assert.equal(isWindowGlass(tail), false)
+  assert.equal(isWindowGlass(headlight), false)
+
+  const finished = finishWindowGlass(window)
+  assert.equal(finished.transmission, 0)
+  assert.equal(finished.transmissionMap, null)
+  assert.equal(finished.transparent, true)
+  assert.equal(finished.depthWrite, false)
+  assert.equal(finished.side, 0)
+  assert.equal(finished.ior, 1.52)
+  assert.match(finished.customProgramCacheKey(), /window-glass/)
+  assert.equal(window.transmission, 1, 'the cached source remains untouched')
+})
+
+test('the model adapter converts only cabin glass and reports it', () => {
+  const source = standIn()
+  const glassMesh = source.getObjectByName('Glass') as Mesh
+  glassMesh.material = new MeshPhysicalMaterial({ name: 'Windshield', color: '#000000', transmission: 1 })
+  const adapted = adaptGltf(source, parseModelPath('/m.glb').options)
+  const glass = (adapted.car.root.getObjectByName('Glass') as Mesh).material as MeshPhysicalMaterial
+  assert.equal(glass.transmission, 0)
+  assert.equal(glass.depthWrite, false)
+  assert.match(adapted.report, /forward IBL glass on 1 window material/)
 })

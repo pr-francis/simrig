@@ -1,10 +1,8 @@
 /**
  * The home page's background: one picture per section, fixed behind the 3D canvas, which
  * crossfade as the story moves from car to car (the layers' opacities follow
- * lib/story.ts) and drift a little against the cursor. It sits outside <main>, which is
- * above the canvas, so the cars draw over it; the floor of the garage hides its lower
- * part, so the pictures read as the walls of a studio. Dark and softened on purpose: they
- * are atmosphere, and the page's words and the car stay the subject.
+ * lib/story.ts) and drift a little against the cursor. It sits behind the canvas and
+ * <main>, so the pictures show through around the cars and through the tinted panels.
  */
 import { useEffect, useRef } from 'react'
 import { story, subscribeStory } from '../../lib/story'
@@ -20,11 +18,12 @@ export function Backdrop() {
     const element = root.current
     if (!element) return
     const layers = Array.from(element.querySelectorAll<HTMLElement>('.backdrop__layer'))
-    // Each layer is fully there when the story is on its section and fades out over the
-    // distance to the next, so two neighbours always add up to one picture.
+    // Later layers paint over earlier ones. Keep the lower layer opaque until the upper
+    // one covers it, so the page colour doesn't bleed through between two pictures.
     function paint() {
       layers.forEach((layer, index) => {
-        layer.style.opacity = String(Math.max(0, 1 - Math.abs(story.section - (index + 1))))
+        const distance = story.section - index
+        layer.style.opacity = String(distance >= 2 ? 0 : Math.min(1, Math.max(0, distance)))
       })
     }
     paint()

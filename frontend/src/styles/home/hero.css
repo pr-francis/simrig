@@ -19,6 +19,10 @@
   pointer-events: auto;
 }
 
+.hero .actions .btn {
+  transform: none;
+}
+
 .hero__inner {
   display: grid;
   gap: var(--space-5);
@@ -55,8 +59,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 62% 50%;
-  transform-origin: 60% 55%;
+  transform-origin: center 55%;
   /* A slow push in and drift, on the compositor, paused while the section is off screen. */
   animation: hero-drift 34s var(--ease-in-out) infinite alternate;
 }
@@ -80,8 +83,9 @@
   inset: 0;
   z-index: -1;
   background:
+    var(--photo-grid),
     linear-gradient(to right, rgb(5 6 8 / 0.78) 0%, rgb(5 6 8 / 0.3) 55%, rgb(5 6 8 / 0.05) 100%),
-    linear-gradient(to top, var(--color-pit) 0%, transparent 35%);
+    linear-gradient(to top, rgb(5 6 8 / 0.7), transparent 44%);
 }
 
 /* A dark veil over the whole picture until the lights go out, then it lifts. */
@@ -284,14 +288,12 @@
   }
 }
 
-/* On a phone the picture is cropped to the car, and the veil darkens from the foot. */
+/* On narrower screens the veil darkens from the foot instead of the left. */
 @media (max-width: 56rem) {
-  .hero__photo {
-    object-position: 68% center;
-  }
-
   .hero__veil {
-    background: linear-gradient(to top, var(--color-pit) 0%, rgb(5 6 8 / 0.5) 60%, rgb(5 6 8 / 0.2) 100%);
+    background:
+      var(--photo-grid),
+      linear-gradient(to top, rgb(5 6 8 / 0.86), rgb(5 6 8 / 0.5) 60%, rgb(5 6 8 / 0.2));
   }
 }
 

@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { api } from '../api'
 import { useStore } from '../store'
@@ -56,11 +57,29 @@ export function Header() {
   )
 }
 
+function panClosingPhoto(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType === 'touch' || useStore.getState().reducedMotion) return
+  const footer = event.currentTarget
+  const box = footer.getBoundingClientRect()
+  footer.style.setProperty('--closing-x', String((event.clientX - box.left) / box.width - 0.5))
+  footer.style.setProperty('--closing-y', String((event.clientY - box.top) / box.height - 0.5))
+}
+
+function resetClosingPhoto(event: PointerEvent<HTMLElement>) {
+  event.currentTarget.style.removeProperty('--closing-x')
+  event.currentTarget.style.removeProperty('--closing-y')
+}
+
 export function Footer() {
   const location = useLocation()
   const closing = location.pathname === '/'
   return (
-    <footer className={closing ? 'site-footer closing' : 'site-footer'} data-story={closing ? 'end' : undefined}>
+    <footer
+      className={closing ? 'site-footer closing' : 'site-footer'}
+      data-story={closing ? 'end' : undefined}
+      onPointerMove={closing ? panClosingPhoto : undefined}
+      onPointerLeave={closing ? resetClosingPhoto : undefined}
+    >
       <div className="wrap">
         {closing ? (
           <div className="closing__call">

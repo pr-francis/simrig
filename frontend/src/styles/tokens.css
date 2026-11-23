@@ -34,6 +34,11 @@
   --color-flag: #ffd23f;         /* focus ring, cautions */
   --color-on-ink: #050608;       /* text on a white button */
 
+  /* Fine grid on the tinted photo layers. */
+  --photo-grid:
+    linear-gradient(rgb(157 166 180 / 0.09) 1px, transparent 1px) 0 0 / 2rem 2rem,
+    linear-gradient(90deg, rgb(157 166 180 / 0.09) 1px, transparent 1px) 0 0 / 2rem 2rem;
+
   /* Type */
   --font-ui: 'Saira Variable', 'Arial Narrow', system-ui, sans-serif;
   --font-time: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
@@ -91,6 +96,10 @@
   --gutter: clamp(1rem, 4vw, 2.5rem);
   --header-height: 3.5rem;
   --tap: 2.75rem;                /* minimum touch target */
+
+  /* Desktop story split, shared by the page layout and the 3D canvas. */
+  --story-copy-share: 0.62;
+  --story-copy-end: calc(50% + min(var(--content-max), 100% - 2 * var(--gutter)) * (var(--story-copy-share) - 0.5));
 
   /* Shape and motion */
   --radius-sm: 2px;

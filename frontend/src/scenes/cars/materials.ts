@@ -13,6 +13,7 @@ import {
   type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three'
+import { PAINT_LAYERS } from './paintFinish.ts'
 
 export interface Livery {
   /** a unique id, so three.js compiles one shader program per livery */
@@ -96,12 +97,12 @@ export function createCarMaterials(options: MaterialOptions): CarMaterials {
   }
   const white = new Color('#f2f2ee')
 
+  const layers = PAINT_LAYERS[options.metalness === 0 ? 'gloss' : 'metallic']
   const paint = new MeshPhysicalMaterial({
+    ...layers,
     color: '#ffffff',
-    metalness: options.metalness ?? 0.3,
-    roughness: options.roughness ?? 0.34,
-    clearcoat: 1,
-    clearcoatRoughness: 0.04,
+    metalness: options.metalness ?? layers.metalness,
+    roughness: options.roughness ?? layers.roughness,
   })
   paint.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.uPrimary = { value: colours.primary }
@@ -109,7 +110,7 @@ export function createCarMaterials(options: MaterialOptions): CarMaterials {
     shader.uniforms.uAccent = { value: colours.accent }
     shader.uniforms.uWhite = { value: white }
     // The livery's declarations go in front of three's own shader (three adds its version,
-    // precision and defines in front of that later), so nothing hangs on its include names.
+    // precision and defines in front of that later).
     shader.vertexShader =
       'varying vec3 vLiveryPos;\nvarying vec3 vLiveryNormal;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLiveryPos = position;\nvLiveryNormal = normal;')
@@ -129,33 +130,38 @@ export function createCarMaterials(options: MaterialOptions): CarMaterials {
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.62, liveryW.w);`,
+        roughnessFactor = mix(mix(roughnessFactor, 0.28, liveryW.z), 0.62, liveryW.w);`,
       )
       .replace(
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
-        metalnessFactor = mix(metalnessFactor, 0.05, max(liveryW.z, liveryW.w));`,
+        metalnessFactor *= 1.0 - max(liveryW.z, liveryW.w);`,
+      )
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+        // Satin vinyl breaks the continuous gloss; white graphics keep a softer sheen.
+        material.clearcoat *= mix(mix(1.0, 0.7, liveryW.z), 0.2, liveryW.w);
+        material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.38, liveryW.w);`,
       )
   }
-  // Every livery is its own program; without this three.js would share the first one.
   paint.customProgramCacheKey = () => `livery:${options.livery.id}`
 
+  // The fallback has no finished cabin to transmit through; use one dielectric reflection.
   const glass = new MeshPhysicalMaterial({
-    color: '#020304',
+    color: '#080d14',
     metalness: 0,
-    roughness: 0.06,
-    clearcoat: 1,
-    clearcoatRoughness: 0.02,
-    reflectivity: 0.6,
+    roughness: 0.075,
+    ior: 1.52,
   })
   const under = new MeshStandardMaterial({ color: '#07080a', roughness: 0.9, metalness: 0 })
   const trim = new MeshStandardMaterial({ color: '#0b0c0e', roughness: 0.55, metalness: 0.1 })
   const carbon = new MeshPhysicalMaterial({
     color: '#0e1012',
-    roughness: 0.42,
-    metalness: 0.15,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.2,
+    roughness: 0.47,
+    metalness: 0,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.15,
     side: DoubleSide,
   })
   const tyre = new MeshStandardMaterial({ color: '#141516', roughness: 0.88, metalness: 0 })

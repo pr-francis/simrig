@@ -10,7 +10,6 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { useMagnet } from '../../lib/useMagnet'
 import { useStore } from '../../store'
 import { SplitText } from '../SplitText'
 
@@ -40,8 +39,6 @@ export function Hero() {
   const heroRef = useRef<HTMLElement>(null)
   const photoRef = useRef<HTMLDivElement>(null)
   const glowRef = useRef<HTMLDivElement>(null)
-  const primaryRef = useRef<HTMLAnchorElement>(null)
-  const secondaryRef = useRef<HTMLAnchorElement>(null)
   const [go, setGo] = useState(reduced)
   const [settled, setSettled] = useState(reduced)
   const settledRef = useRef(settled)
@@ -49,8 +46,6 @@ export function Hero() {
     settledRef.current = settled
   }, [settled])
   useHeroVisibility(heroRef)
-  useMagnet(primaryRef)
-  useMagnet(secondaryRef)
 
   // The lights go out on their own, or at the first sign that the visitor is in a hurry.
   useEffect(() => {
@@ -175,7 +170,10 @@ export function Hero() {
     >
       <div className="hero__poster">
         <div className="hero__parallax" ref={photoRef}>
-          <img className="hero__photo" src="/images/hero-chase.webp" alt="" fetchPriority="high" decoding="async" />
+          <picture>
+            <source media="(max-width: 40rem)" srcSet="/images/hero-race-portrait.webp" />
+            <img className="hero__photo" src="/images/hero-race.webp" alt="" fetchPriority="high" decoding="async" />
+          </picture>
         </div>
       </div>
       <div className="hero__veil" aria-hidden="true" />
@@ -205,10 +203,10 @@ export function Hero() {
             leaderboard shows your gap to a real Formula 1 pole lap.
           </p>
           <div className="actions" data-reveal style={{ '--d': 760 } as CSSProperties}>
-            <Link className="btn btn--primary" to="/rigs" ref={primaryRef}>
+            <Link className="btn btn--primary" to="/rigs">
               Find a free rig
             </Link>
-            <Link className="btn" to="/leaderboard" ref={secondaryRef}>
+            <Link className="btn" to="/leaderboard">
               See the leaderboard
             </Link>
           </div>

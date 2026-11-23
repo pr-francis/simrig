@@ -50,6 +50,7 @@ export function HomePage() {
 
   return (
     <>
+      <div className="garage-frame" aria-hidden="true" />
       <Hero />
       <WhoAreWe />
       <RigsToday />
