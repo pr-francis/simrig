@@ -22,3 +22,4 @@ Thumbs.db
 
 # Evidence run scratch output (the curated evidence lives in docs/evidence)
 .evidence-tmp/
+docs/evidence/.evidence-state.json

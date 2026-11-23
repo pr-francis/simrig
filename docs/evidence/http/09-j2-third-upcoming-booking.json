@@ -1,0 +1,33 @@
+{
+  "step": "J2 third upcoming booking",
+  "checklist": "Business rule: at most two upcoming bookings",
+  "expected": "409 'two upcoming' and no new row",
+  "result": "pass",
+  "request": {
+    "method": "POST",
+    "url": "/api/bookings",
+    "body": {
+      "rig_id": 6,
+      "start": "2026-11-25T10:00",
+      "duration_minutes": 60
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "Cache-Control": "no-store"
+    },
+    "body": {
+      "error": "You already have two upcoming bookings. Cancel one or wait until one starts."
+    }
+  },
+  "database": {
+    "bookings_before": 32,
+    "bookings_after": 32
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "step": "J3 staff add lap",
+  "checklist": "POST /api/bookings/<id>/laps adds a lap",
+  "expected": "201 and the lap row stored",
+  "result": "pass",
+  "request": {
+    "method": "POST",
+    "url": "/api/bookings/31/laps",
+    "body": {
+      "track_id": 1,
+      "car_id": 1,
+      "lap_ms": 79950
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "Cache-Control": "no-store"
+    },
+    "body": {
+      "id": 35,
+      "booking_id": 31,
+      "lap_ms": 79950,
+      "track": {
+        "id": 1,
+        "name": "Monza"
+      },
+      "car": {
+        "id": 1,
+        "name": "Formula Hybrid"
+      },
+      "recorded_at": "2026-11-23T05:27:03"
+    }
+  },
+  "database": {
+    "lap_rows": [
+      {
+        "booking_id": 31,
+        "track_id": 1,
+        "car_id": 1,
+        "lap_ms": 79950,
+        "recorded_by": 1
+      }
+    ]
+  }
+}

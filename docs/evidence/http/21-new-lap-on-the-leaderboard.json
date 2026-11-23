@@ -1,0 +1,137 @@
+{
+  "step": "New lap on the leaderboard",
+  "checklist": "The new lap shows on the leaderboard",
+  "expected": "the player's row with best_lap_ms 79950",
+  "result": "pass",
+  "request": {
+    "method": "GET",
+    "url": "/api/leaderboard?track=1&car=1"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "Cache-Control": "no-store"
+    },
+    "body": {
+      "track": {
+        "id": 1,
+        "name": "Monza",
+        "country": "Italy",
+        "length_km": 5.793
+      },
+      "car": {
+        "id": 1,
+        "name": "Formula Hybrid",
+        "class": "Formula"
+      },
+      "reference": {
+        "driver_code": "VER",
+        "season": 2025,
+        "lap_ms": 78792
+      },
+      "rows": [
+        {
+          "position": 1,
+          "user_id": 2,
+          "name": "Demo Player",
+          "best_lap_ms": 79950,
+          "laps": 1,
+          "set_at": "2026-11-23T05:27:03",
+          "gap_to_leader_ms": 0,
+          "interval_ms": null,
+          "gap_to_pro_ms": 1158,
+          "is_me": true
+        },
+        {
+          "position": 2,
+          "user_id": 3,
+          "name": "Omar Hassan",
+          "best_lap_ms": 80418,
+          "laps": 2,
+          "set_at": "2026-10-06T18:41:00",
+          "gap_to_leader_ms": 468,
+          "interval_ms": 468,
+          "gap_to_pro_ms": 1626,
+          "is_me": false
+        },
+        {
+          "position": 3,
+          "user_id": 4,
+          "name": "Salma Khaled",
+          "best_lap_ms": 80977,
+          "laps": 3,
+          "set_at": "2026-10-07T18:14:00",
+          "gap_to_leader_ms": 1027,
+          "interval_ms": 559,
+          "gap_to_pro_ms": 2185,
+          "is_me": false
+        },
+        {
+          "position": 4,
+          "user_id": 5,
+          "name": "Youssef Adel",
+          "best_lap_ms": 81663,
+          "laps": 1,
+          "set_at": "2026-10-09T19:22:00",
+          "gap_to_leader_ms": 1713,
+          "interval_ms": 686,
+          "gap_to_pro_ms": 2871,
+          "is_me": false
+        },
+        {
+          "position": 5,
+          "user_id": 6,
+          "name": "Nour Ezzat",
+          "best_lap_ms": 82340,
+          "laps": 2,
+          "set_at": "2026-10-12T16:44:00",
+          "gap_to_leader_ms": 2390,
+          "interval_ms": 677,
+          "gap_to_pro_ms": 3548,
+          "is_me": false
+        },
+        {
+          "position": 6,
+          "user_id": 7,
+          "name": "Karim Mansour",
+          "best_lap_ms": 83118,
+          "laps": 1,
+          "set_at": "2026-10-14T20:26:00",
+          "gap_to_leader_ms": 3168,
+          "interval_ms": 778,
+          "gap_to_pro_ms": 4326,
+          "is_me": false
+        },
+        {
+          "position": 7,
+          "user_id": 8,
+          "name": "Mariam Samir",
+          "best_lap_ms": 84506,
+          "laps": 2,
+          "set_at": "2026-10-16T12:39:00",
+          "gap_to_leader_ms": 4556,
+          "interval_ms": 1388,
+          "gap_to_pro_ms": 5714,
+          "is_me": false
+        },
+        {
+          "position": 8,
+          "user_id": 9,
+          "name": "Hana Fawzy",
+          "best_lap_ms": 86874,
+          "laps": 1,
+          "set_at": "2026-10-19T15:31:00",
+          "gap_to_leader_ms": 6924,
+          "interval_ms": 2368,
+          "gap_to_pro_ms": 8082,
+          "is_me": false
+        }
+      ]
+    }
+  }
+}

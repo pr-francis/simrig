@@ -1,0 +1,92 @@
+[
+  {
+    "width": 390,
+    "path": "/",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/rigs",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/rigs?setup=single&vr=1",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/leaderboard",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/login",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/credits",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/book/5?date=2026-11-24",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/bookings",
+    "violations": []
+  },
+  {
+    "width": 390,
+    "path": "/staff?date=2026-11-24",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/rigs",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/rigs?setup=single&vr=1",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/leaderboard",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/login",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/credits",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/book/5?date=2026-11-24",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/bookings",
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "path": "/staff?date=2026-11-24",
+    "violations": []
+  }
+]

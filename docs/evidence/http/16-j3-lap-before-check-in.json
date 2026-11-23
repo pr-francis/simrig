@@ -1,0 +1,33 @@
+{
+  "step": "J3 lap before check-in",
+  "checklist": "Laps only on checked-in or completed bookings",
+  "expected": "409 and no new lap row",
+  "result": "pass",
+  "request": {
+    "method": "POST",
+    "url": "/api/bookings/31/laps",
+    "body": {
+      "track_id": 1,
+      "car_id": 1,
+      "lap_ms": 79950
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "Cache-Control": "no-store"
+    },
+    "body": {
+      "error": "Laps can only be added to a checked-in or completed booking. This one is booked."
+    }
+  },
+  "database": {
+    "laps_before": 34,
+    "laps_after": 34
+  }
+}

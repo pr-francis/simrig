@@ -64,6 +64,7 @@ def test_security_headers_are_set(client):
     assert "default-src 'self'" in csp
     assert "frame-ancestors 'none'" in csp
     assert "script-src 'self'" in csp
+    assert "unsafe-inline" not in csp  # no inline scripts or styles anywhere
 
 
 def test_api_responses_are_not_cached(client):

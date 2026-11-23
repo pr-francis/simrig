@@ -1,0 +1,49 @@
+{
+  "step": "J3 staff check in",
+  "checklist": "As staff, PATCH moves a booking to checked in",
+  "expected": "200 and the stored status checked_in",
+  "result": "pass",
+  "request": {
+    "method": "PATCH",
+    "url": "/api/bookings/31",
+    "body": {
+      "status": "checked_in"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "Cache-Control": "no-store"
+    },
+    "body": {
+      "id": 31,
+      "status": "checked_in",
+      "start": "2026-11-24T10:00",
+      "end": "2026-11-24T11:00",
+      "duration_minutes": 60,
+      "created_at": "2026-11-23T05:27:00",
+      "rig": {
+        "id": 5,
+        "name": "Ascari",
+        "setup_type": "vr"
+      },
+      "user": {
+        "id": 2,
+        "name": "Demo Player"
+      },
+      "laps": []
+    }
+  },
+  "database": {
+    "after": [
+      {
+        "status": "checked_in"
+      }
+    ]
+  }
+}

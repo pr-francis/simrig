@@ -1,0 +1,34 @@
+{
+  "step": "Log in as player",
+  "checklist": "Session login",
+  "expected": "200 and an HttpOnly SameSite=Lax session cookie",
+  "result": "pass",
+  "request": {
+    "method": "POST",
+    "url": "/api/login",
+    "body": {
+      "email": "player@simrig.test",
+      "password": "<redacted>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "Cache-Control": "no-store",
+      "Set-Cookie": "session=<redacted>; HttpOnly; Path=/; SameSite=Lax"
+    },
+    "body": {
+      "user": {
+        "id": 2,
+        "name": "Demo Player",
+        "email": "player@simrig.test",
+        "role": "player"
+      }
+    }
+  }
+}

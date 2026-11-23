@@ -571,7 +571,7 @@ legend {
 
 .tag--booked { --tag-colour: var(--color-ink); }
 .tag--checked_in { --tag-colour: var(--color-pb); }
-.tag--completed { --tag-colour: var(--color-fastest); }
+.tag--completed { --tag-colour: var(--color-ink-dim); }
 .tag--no_show { --tag-colour: var(--color-lights); }
 .tag--cancelled { --tag-colour: var(--color-taken); }
 .tag--maintenance { --tag-colour: var(--color-flag); }

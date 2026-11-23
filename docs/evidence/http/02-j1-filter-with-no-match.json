@@ -1,0 +1,32 @@
+{
+  "step": "J1 filter with no match",
+  "checklist": "A filter with no matches shows the empty state",
+  "expected": "200 with an empty rigs list",
+  "result": "pass",
+  "request": {
+    "method": "GET",
+    "url": "/api/rigs?setup=single&vr=1&date=2026-11-24"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "Cache-Control": "no-store"
+    },
+    "body": {
+      "date": "2026-11-24",
+      "opening": "10:00",
+      "closing": "22:00",
+      "slot_minutes": 30,
+      "filters": {
+        "setup": "single",
+        "vr": true
+      },
+      "rigs": []
+    }
+  }
+}
