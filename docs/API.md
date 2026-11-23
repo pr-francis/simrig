@@ -101,8 +101,8 @@ Both parameters are required (400 when missing or unknown).
 }
 ```
 
-Rows are derived from `lap_times` on every request (nothing is cached): one row per player,
-their best lap, ordered by time and then by who set it first.
+Rows are derived from `lap_times` on every request, and nothing is cached. Each player gets
+one row with their best lap, ordered by time and then by who set it first.
 
 ## J2 Create
 
@@ -112,7 +112,7 @@ their best lap, ordered by time and then by who set it first.
 { "rig_id": 5, "start": "2026-11-24T18:00", "duration_minutes": 60 }
 ```
 
-Checked in this order, all on the server:
+The server runs these checks in this order.
 
 | Check | Response |
 | --- | --- |
@@ -130,7 +130,7 @@ Checked in this order, all on the server:
 | The player has fewer than two upcoming (booked, not yet started) sessions | 409 |
 
 The checks and the insert run inside one `BEGIN IMMEDIATE` transaction, so two requests
-cannot both pass the overlap check. Success is 201 with the booking and a `Location` header:
+cannot both pass the overlap check. Success is a 201 with the booking and a `Location` header.
 
 ```json
 {
@@ -169,15 +169,16 @@ so history and laps survive and the slot is free again. 403 for someone else's b
 { "status": "checked_in" }
 ```
 
-`status` must be `checked_in`, `completed` or `no_show` (400 otherwise). Allowed changes:
+`status` must be `checked_in`, `completed` or `no_show` (400 otherwise). These are the only
+allowed changes.
 
 | From | To |
 | --- | --- |
 | booked | checked_in, no_show |
 | checked_in | completed |
 
-Every other change is a 409 and nothing is stored (for example booked to completed:
-"Cannot change a booking from booked to completed. It must be checked in first.").
+Every other change is a 409 and nothing is stored. Booked to completed, for example, gets
+"Cannot change a booking from booked to completed. It must be checked in first."
 Logged out is 401, a player is 403 with the stored status unchanged, unknown id is 404.
 
 ### `POST /api/bookings/<id>/laps`

@@ -32,12 +32,13 @@ measured on the demo laptop.
 | --- | --- |
 | three.js, React Three Fiber and drei load in their own chunk, only on a route with a scene | Pages without 3D load about 96 KB of gzipped JavaScript instead of about 390 KB |
 | The canvas is created once and kept; hidden routes set `frameloop="never"` | No WebGL work off the home page, and no context churn when coming back |
-| `frameloop="demand"` when the hero is scrolled away or motion is reduced | The GPU idles unless something changes |
+| `frameloop="demand"` when the turntable is paused, the hero is scrolled away or motion is reduced | The GPU idles unless something changes |
 | Transmission glass replaced with plain transparent glass | Saves one extra scene render per frame |
 | Reflection render target 512 px (256 px on phones) | The blurred reflection looks the same at a quarter of the cost |
 | Contact shadows and the environment cube render once (`frames={1}`) | No per-frame shadow or environment passes |
 | Device pixel ratio capped at 2, 1.5 on phones | Bounds the pixel count on high-density screens |
-| Model compressed with meshopt and WebP: 11.8 MB to 1.8 MB | Faster download and parse |
+| Model compressed with meshopt and WebP, from 11.8 MB to 1.8 MB | Faster download and parse |
+| Paint and turntable state read in small leaf components | A paint change draws one frame (56 draw calls in headless Chrome) instead of 149, because the environment and contact shadow are not redrawn |
 | The canvas waits for the start lights to finish while the assets download | Shader compilation never stalls the intro animation |
 
 ## Sizes
@@ -45,8 +46,8 @@ measured on the demo laptop.
 | Asset | Size |
 | --- | --- |
 | Main JavaScript (React, router, pages) | 310 KB, 96 KB gzipped |
-| 3D JavaScript (three.js, React Three Fiber, drei, scene) | 1.09 MB, 296 KB gzipped |
-| CSS | 24 KB, 6 KB gzipped |
+| 3D JavaScript (three.js, React Three Fiber, drei, scene) | 1.09 MB, 292 KB gzipped |
+| CSS | 25 KB, 6 KB gzipped |
 | Fonts actually used (Latin subsets) | 137 KB |
 | `car.glb` | 1.8 MB |
 | `studio.hdr` | 1.7 MB |

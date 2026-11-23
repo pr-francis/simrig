@@ -34,8 +34,9 @@ BV; SimRig is a student project with no affiliation.
 4. Replaces the number plate texture with a dark plate reading SIMRIG (drawn with Saira).
 5. Replaces the tyre sidewall colour texture (two logos on flat dark grey) with its flat grey,
    and flattens the two logos out of the sidewall normal map.
-6. Runs the plan's optimize command: meshopt geometry, WebP textures, 2048 px maximum, with
-   palette merging and instancing off.
+6. Runs the plan's optimize command, which compresses the geometry with meshopt and the
+   textures to WebP at 2048 px at most, with palette merging and instancing off.
 
-To add another car later: run the same two commands (prep, then gltfjsx), add a row to the
-`cars` table with its `model_path` and `palette`, and credit the author here and on `/credits`.
+Adding another car later takes the same two commands (prep, then gltfjsx), a row in the
+`cars` table with its `model_path` and `palette`, and a credit for the author here and on
+`/credits`.

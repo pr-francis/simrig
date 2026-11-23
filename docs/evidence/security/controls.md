@@ -18,7 +18,8 @@ Test names refer to `backend/tests/`; transcript numbers refer to `../http/`.
 | Password disclosure | Passwords are stored as PBKDF2-SHA256 hashes with 600,000 iterations; unknown emails still run a hash check, so timing does not reveal which accounts exist | `test_register_creates_a_player_and_logs_them_in` checks the stored hash |
 | Reading files outside the build folder | Static files are served through `safe_join`; missing files are a 404, not the index page | `test_path_traversal_does_not_escape_the_build_folder`, `test_missing_asset_is_a_real_404_not_the_index` |
 | Open redirect after login | The `next` parameter is followed only when it is a path on this site | Code: `frontend/src/pages/LoginPage.tsx`, `safeNext` |
-| Oversized request bodies | `MAX_CONTENT_LENGTH` is 64 KB; larger bodies get a 413 | Code: `backend/app.py` |
+| Oversized request bodies | `MAX_CONTENT_LENGTH` is 64 KB; larger bodies get a JSON 413 | `test_oversized_body_returns_json_413` |
+| Malformed ids crashing a handler | Ids in bodies, paths and query strings must be ASCII digits within SQLite's 64-bit range; anything else is a 400 or 404, never a 500 | `test_huge_rig_id_in_a_booking_is_a_400`, `test_huge_ids_in_the_url_are_404`, `test_dates_must_use_ascii_digits` in `test_input_edges.py` |
 | Stale private data in caches | Every `/api` response has `Cache-Control: no-store` | `test_api_responses_are_not_cached`; `headers.txt` |
 
 ## Known limits
