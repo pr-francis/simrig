@@ -111,7 +111,7 @@ transactions.
 Needs stages 1 and 2. Learn fixtures (`conftest.py`), the Flask test client, parametrised tests,
 and checking the database after a request, not only the status. Read
 [pytest fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html). To check this stage, break one rule
-in `bookings.py` on purpose, predict which tests fail, run `pytest`, then undo it.
+in `bookings.py` on purpose, predict which tests fail, run `python -m pytest`, then undo it.
 
 ### Stage 4: TypeScript and React
 

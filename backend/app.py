@@ -1,6 +1,6 @@
 """Flask application factory for SimRig.
 
-Development:  flask --app backend.app run            (Vite proxies /api here)
+Development:  python -m flask --app backend.app run  (Vite proxies /api here)
 Demo:         npm --prefix frontend run build, then the same command serves
               frontend/dist and /api from one origin.
 """

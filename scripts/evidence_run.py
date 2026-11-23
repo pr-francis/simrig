@@ -4,8 +4,8 @@ Runs against a live server (the production build served by Flask) and reads the
 SQLite file directly, because a status code alone does not prove the stored result.
 Standard library only.
 
-    flask --app backend.app init-db          # optional: start from a clean database
-    flask --app backend.app run              # terminal 1
+    python -m flask --app backend.app init-db   # optional: start from a clean database
+    python -m flask --app backend.app run       # terminal 1
     python scripts/evidence_run.py before-restart
     (stop Flask with Ctrl+C and start it again)
     python scripts/evidence_run.py after-restart
@@ -182,7 +182,7 @@ def before_restart(run: Run, day: str, state_file: Path) -> None:
     upcoming = run.query("SELECT COUNT(*) AS n FROM bookings WHERE user_id = 2 AND status = 'booked' AND start_time > ?",
                          datetime.now().strftime("%Y-%m-%dT%H:%M"))[0]["n"]
     if upcoming:
-        sys.exit("The demo player already has upcoming bookings. Run `flask --app backend.app init-db` first.")
+        sys.exit("The demo player already has upcoming bookings. Run `python -m flask --app backend.app init-db` first.")
 
     _, _, rigs = player.call("GET", f"/api/rigs?setup=vr&date={day}")
     vr_rig = next(r for r in rigs["rigs"] if r["id"] == VR_RIG)

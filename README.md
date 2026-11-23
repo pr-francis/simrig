@@ -13,7 +13,7 @@ Course project for CSE362c / CSE5531 Web Design Concepts, Fall 2026, team TEAM-P
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| Python | 3.10 or newer | Tested with 3.10 and 3.13 |
+| Python | 3.10 or newer | Tested with 3.10, 3.13, 3.14 and the 3.15 beta |
 | Node.js and npm | Node 22.22 or newer | Tested with Node 22.23 and npm 10.9. React Router 8 asks for 22.22+ |
 | A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page shows a still image instead of the 3D car |
 
@@ -27,22 +27,26 @@ Run these from the repository root.
 ```bash
 python3 -m venv .venv                # Windows: py -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 npm --prefix frontend install
 ```
+
+Every command below starts Flask and pytest with `python -m`, so they always run from the
+venv. A bare `flask` or `pytest` can pick up an older copy elsewhere on your PATH (for example
+in `~/.local/bin` from a `pip install --user`), which fails with "No module named 'flask'".
 
 The database is created on the first run from `backend/schema.sql` and `backend/seed.sql`,
 in `instance/simrig.sqlite`. This command starts it again from the seed data at any time.
 
 ```bash
-flask --app backend.app init-db
+python -m flask --app backend.app init-db
 ```
 
 ## Run the demo (production build, one server)
 
 ```bash
 npm --prefix frontend run build
-flask --app backend.app run
+python -m flask --app backend.app run
 ```
 
 Open http://127.0.0.1:5000. Flask serves the built front end from `frontend/dist` and the
@@ -51,8 +55,8 @@ JSON API under `/api` from the same origin.
 ## Run for development (two terminals)
 
 ```bash
-flask --app backend.app run --debug          # terminal 1: API on port 5000
-npm --prefix frontend run dev                # terminal 2: open the address Vite prints
+python -m flask --app backend.app run --debug   # terminal 1: API on port 5000
+npm --prefix frontend run dev                   # terminal 2: open the address Vite prints
 ```
 
 Vite forwards `/api` to Flask, so the session cookie works exactly as in the demo. If port
@@ -62,8 +66,8 @@ Vite forwards `/api` to Flask, so the session cookie works exactly as in the dem
 ## Test
 
 ```bash
-pytest                                       # 176 tests, about 6 seconds
-npm --prefix frontend run lint               # oxlint
+python -m pytest                    # 176 tests, about 6 seconds
+npm --prefix frontend run lint      # oxlint
 ```
 
 ## Demo accounts
@@ -113,8 +117,8 @@ each with a JSON transcript of the request, the response and the database rows b
 after. These commands produce your own on the demo laptop.
 
 ```bash
-flask --app backend.app init-db
-flask --app backend.app run                  # leave running, with the production build
+python -m flask --app backend.app init-db
+python -m flask --app backend.app run        # leave running, with the production build
 python scripts/evidence_run.py before-restart
 # stop Flask with Ctrl+C and start it again before the next command
 python scripts/evidence_run.py after-restart

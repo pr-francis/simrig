@@ -55,7 +55,7 @@ Nothing else is installed. The evidence script uses the Python standard library 
   cannot go out of date. Ties go to whoever set the time first.
 - The seed data has the one staff and one player login the plan asks for, plus seven demo
   drivers who own past sessions so the leaderboard is not empty. The drivers' password hash
-  is `!`, which can never match. `flask --app backend.app init-db` also adds a few upcoming
+  is `!`, which can never match. `python -m flask --app backend.app init-db` also adds a few upcoming
   bookings for the drivers relative to today, so the slot strips show taken slots; the
   tests skip those.
 - The reference laps are the 2025 Formula 1 pole laps at the three seeded circuits, typed
