@@ -114,6 +114,38 @@ stored status unchanged. New laps update the leaderboard.
 
 The full API with request and response shapes is in [docs/API.md](docs/API.md).
 
+## Top bar, 404 page and favicon
+
+**Top bar.** The bar is glass over the page, so the 3D hero and the photographs reach the top
+edge, and it firms up with a soft shadow once the page has scrolled under it. One red marker
+sits under the current page's link and slides to the next link when you navigate; it is hidden
+on pages that have no link (home, 404) and stays still under reduced motion. Hovering the
+SimRig logo flares its five start lights in turn. A logged-in user gets a plate with their
+initials, their name and role; a visitor gets a solid "Log in" button. On a phone the links
+share the second row like tabs. The code is in `frontend/src/components/Header.tsx` and
+`frontend/src/styles/layout/shell.css`.
+
+![Top bar for a visitor on /rigs at 1440 px](docs/evidence/ui/topbar-1440.png)
+
+![Top bar for a logged-in player on /bookings at 1440 px](docs/evidence/ui/topbar-player-1440.png)
+
+![Top bar for a logged-in player at 390 px](docs/evidence/ui/topbar-player-390.png)
+
+**404 page.** Any address the app does not know shows "Off track" over the night chase
+picture, with a link back to the start. Its heading rises letter by letter as the page opens
+(an earlier version left the letters hidden under the line below), and the drifting picture
+no longer adds a sideways scroll.
+
+![404 page at 1440 px](docs/evidence/ui/not-found-1440.png)
+
+![404 page at 390 px](docs/evidence/ui/not-found-390.png)
+
+**Favicon.** The tab icon is an "SR" monogram, white letters and a red start-light bar on the
+dark tile. It is drawn as paths in `frontend/public/favicon.svg`, so it needs no font, and it
+stays readable at 16 px.
+
+![The SR favicon at 128, 48, 32 and 16 px](docs/evidence/ui/favicon-sr.png)
+
 ## Evidence
 
 [docs/evidence/REPORT.md](docs/evidence/REPORT.md) lists 26 checks from the demo checklist,
@@ -128,7 +160,7 @@ python scripts/evidence_run.py before-restart
 python scripts/evidence_run.py after-restart
 ```
 
-Screenshots for every journey at 390 and 1440 px are in [docs/evidence/ui](docs/evidence/ui),
+Screenshots for every journey at 390 and 1440 px, and for the top bar, the 404 page and the favicon, are in [docs/evidence/ui](docs/evidence/ui),
 and test, accessibility, build and security records are next to them. See
 [docs/evidence/README.md](docs/evidence/README.md).
 

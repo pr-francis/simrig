@@ -41,10 +41,17 @@
   animation: split-rise 900ms var(--ease-out) calc(var(--i, 0) * 45ms + 100ms) both;
 }
 
+/* Both ends are written out: with only a `from`, the end state is the resting style of
+   .split__inner, which is the hidden one, so the letters never arrived. */
 @keyframes split-rise {
   from {
     opacity: 0;
     transform: translate3d(0, 112%, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

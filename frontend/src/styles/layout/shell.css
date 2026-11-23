@@ -30,8 +30,30 @@
   min-height: var(--header-height);
   /* The same left and right edges as the content below it. */
   padding: 0 max(var(--gutter), calc((100% - var(--content-max)) / 2));
-  background: var(--color-pit);
+  /* Glass over the page, so the 3D hero and the photographs reach the top edge. */
+  background: color-mix(in srgb, var(--color-pit) 74%, transparent);
   border-bottom: var(--rule);
+  transition:
+    background-color var(--duration-move) var(--ease-out),
+    box-shadow var(--duration-move) var(--ease-out);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .site-header {
+    backdrop-filter: blur(14px) saturate(1.25);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .site-header {
+    background: var(--color-pit);
+  }
+}
+
+/* Once the page has moved under it the bar firms up and lifts off the content. */
+.site-header[data-scrolled='true'] {
+  background: color-mix(in srgb, var(--color-pit) 90%, transparent);
+  box-shadow: 0 14px 32px -18px var(--color-pit);
 }
 
 .wordmark {
@@ -58,6 +80,26 @@
   height: 5px;
   border-radius: 50%;
   background: var(--color-lights);
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+/* On hover the lights flare one after another along the gantry. */
+@media (hover: hover) and (pointer: fine) {
+  .wordmark:hover .wordmark__lights span {
+    transform: scale(1.35);
+    box-shadow: 0 0 8px var(--color-lights);
+  }
+
+  .wordmark:hover .wordmark__lights span:nth-child(2) { transition-delay: 45ms; }
+  .wordmark:hover .wordmark__lights span:nth-child(3) { transition-delay: 90ms; }
+  .wordmark:hover .wordmark__lights span:nth-child(4) { transition-delay: 135ms; }
+  .wordmark:hover .wordmark__lights span:nth-child(5) { transition-delay: 180ms; }
+}
+
+.wordmark:active {
+  transform: scale(var(--press-scale));
 }
 
 /* On load the five lights come on one after another, like a start gantry, while the hero
@@ -78,6 +120,7 @@ html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
 }
 
 .site-nav {
+  position: relative;
   display: flex;
   flex: 1;
   align-items: center;
@@ -128,14 +171,30 @@ html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
   color: var(--color-ink);
 }
 
-.site-nav a[aria-current='page']::after {
-  content: '';
+/* One marker for the whole bar. It sits under the current link (JS measures it into
+   --marker-x and --marker-w) and slides when the page changes. */
+.site-nav__marker {
   position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
+  left: 0;
   bottom: var(--space-2);
+  width: calc(var(--marker-w, 0px) - 2 * var(--space-3));
   height: 2px;
   background: var(--color-lights);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-lights) 65%, transparent);
+  transform: translateX(calc(var(--marker-x, 0px) + var(--space-3)));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.site-nav[data-marker='on'] .site-nav__marker {
+  opacity: 1;
+}
+
+.site-nav[data-ready] .site-nav__marker {
+  transition:
+    transform var(--duration-move) var(--ease-out),
+    width var(--duration-move) var(--ease-out),
+    opacity var(--duration) ease;
 }
 
 .account {
@@ -173,13 +232,46 @@ html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
     margin: 0 calc(var(--space-3) * -1);
   }
 
+  /* The links share the row like tabs, each one a full-height tap target. */
+  .site-nav a {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+
   .account__name {
     display: none;
   }
 }
 
+.account__plate {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-bezel-hi);
+  border-radius: var(--radius-sm);
+  background: var(--color-monitor);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-code);
+}
+
 .account__name {
   color: var(--color-ink-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .wordmark__lights span,
+  .site-nav[data-ready] .site-nav__marker {
+    transition: none;
+  }
+
+  .wordmark:hover .wordmark__lights span,
+  .wordmark:active {
+    transform: none;
+  }
 }
 
 .account__role {
