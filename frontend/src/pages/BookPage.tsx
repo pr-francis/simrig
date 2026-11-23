@@ -21,11 +21,19 @@ export function BookPage() {
   const date = queryDate ?? today
   const start = invalidDate ? '' : params.get('start') ?? ''
 
-  const [duration, setDuration] = useState('60')
+  const [preferredDuration, setPreferredDuration] = useState(60)
   const [message, setMessage] = useState<NoticeMessage | null>(null)
   const [invalidField, setInvalidField] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [fresh, setFresh] = useState<{ from: string; to: string; date: string } | null>(null)
+  const [fresh, setFresh] = useState<{ from: string; to: string } | null>(null)
+  const context = `${rigId}:${date}`
+  const [noticeContext, setNoticeContext] = useState(context)
+  if (noticeContext !== context) {
+    setNoticeContext(context)
+    setMessage(null)
+    setInvalidField(null)
+    setFresh(null)
+  }
   const ids = { rig: useId(), date: useId(), start: useId(), duration: useId(), durationHint: useId() }
 
   const rig = useLoad((signal) => api.rig(id, date, signal), [id, date])
@@ -35,6 +43,13 @@ export function BookPage() {
   const slots = current?.slots ?? []
   const startIndex = slots.findIndex((slot) => slot.start === start)
   const chosen = slots[startIndex]
+  const remainingSlots = chosen?.state === 'free' ? slots.slice(startIndex) : []
+  const firstUnavailable = remainingSlots.findIndex((slot) => slot.state !== 'free')
+  const freeSlotCount = firstUnavailable === -1 ? remainingSlots.length : firstUnavailable
+  const durations = day
+    ? DURATIONS.filter((minutes) => minutes % day.slot_minutes === 0 && minutes <= freeSlotCount * day.slot_minutes)
+    : []
+  const duration = durations.includes(preferredDuration) ? preferredDuration : durations.at(-1)
   useTitle(current ? `Book ${current.name}` : 'Book a rig')
 
   useLayoutEffect(() => {
@@ -59,36 +74,13 @@ export function BookPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting || !day || rig.loading || rig.error) return
-
-    const minutes = Number(duration)
-    // Some browsers tolerate small rounding errors when checking a number input's step.
-    const slotCount = minutes / day.slot_minutes
-    if (!DURATIONS.includes(minutes) || !Number.isInteger(slotCount)) {
-      setInvalidField('duration_minutes')
-      setMessage({ kind: 'error', title: `Choose a duration in whole ${day.slot_minutes}-minute slots.` })
-      return
-    }
-    const session = slots.slice(startIndex, startIndex + slotCount)
-    let problem: string | undefined
-    if (!chosen || chosen.state !== 'free') {
-      problem = 'Choose a free start time.'
-    } else if (session.length < slotCount) {
-      problem = `This session would end after closing at ${day.closing}. Choose an earlier start or a shorter duration.`
-    } else if (session.some((slot) => slot.state !== 'free')) {
-      problem = 'Part of this session is already booked. Choose a different start time or a shorter duration.'
-    }
-    if (problem) {
-      setInvalidField('start')
-      setMessage({ kind: 'error', title: problem })
-      return
-    }
+    if (submitting || !day || rig.loading || rig.error || duration === undefined) return
 
     setSubmitting(true)
     setMessage(null)
     setInvalidField(null)
     try {
-      const booking = await api.createBooking(id, `${date}T${start}`, minutes)
+      const booking = await api.createBooking(id, `${date}T${start}`, duration)
       if (activeLocation.current === null) return
       rig.reload()
       if (activeLocation.current !== locationKey) return
@@ -103,7 +95,7 @@ export function BookPage() {
           </p>
         ),
       })
-      setFresh({ from: timeOf(booking.start), to: timeOf(booking.end), date })
+      setFresh({ from: timeOf(booking.start), to: timeOf(booking.end) })
       setQuery({ start: '' })
     } catch (error) {
       if (activeLocation.current !== locationKey) return
@@ -176,7 +168,7 @@ export function BookPage() {
               selected={start}
               disabled={submitting}
               onSelect={(value) => setQuery({ start: value })}
-              fresh={fresh && fresh.date === date ? fresh : null}
+              fresh={fresh}
             />
           ) : rig.loading ? <p className="loading">Loading slots…</p> : null}
           <SlotLegend />
@@ -250,33 +242,27 @@ export function BookPage() {
 
           <div className="field">
             <label htmlFor={ids.duration}>Duration in minutes</label>
-            <input
+            <select
               id={ids.duration}
-              type="number"
-              inputMode="numeric"
-              min={30}
-              max={120}
-              step={30}
               required
-              disabled={submitting}
-              list={`${ids.duration}-list`}
-              value={duration}
+              disabled={submitting || duration === undefined}
+              value={duration ?? ''}
               aria-invalid={invalidField === 'duration_minutes'}
               aria-describedby={ids.durationHint}
-              onChange={(event) => setDuration(event.target.value)}
-            />
-            <datalist id={`${ids.duration}-list`}>
-              {DURATIONS.map((value) => (
-                <option key={value} value={value} />
+              onChange={(event) => setPreferredDuration(Number(event.target.value))}
+            >
+              {duration === undefined ? <option value="">Choose a free start time first</option> : null}
+              {durations.map((value) => (
+                <option key={value} value={value}>{value} minutes</option>
               ))}
-            </datalist>
+            </select>
             <p className="hint" id={ids.durationHint}>
-              30, 60, 90 or 120 minutes.
+              Durations depend on the consecutive free slots after your start time.
             </p>
           </div>
 
           <div className="actions">
-            <button type="submit" className="btn btn--primary" disabled={submitting || !day || rig.loading || !!rig.error}>
+            <button type="submit" className="btn btn--primary" disabled={submitting || duration === undefined || rig.loading || !!rig.error}>
               {submitting ? 'Booking…' : 'Book this session'}
             </button>
             {!start ? <span className="hint">Choose a start time first.</span> : null}

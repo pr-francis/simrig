@@ -86,7 +86,7 @@ export function LeaderboardPage() {
   useTitle('Leaderboard')
   const [params, setParams] = useSearchParams()
   const trackId = Number(params.get('track') ?? 1)
-  const carId = Number(params.get('car') ?? 1)
+  const carId = Number(params.get('car') ?? 3) // BMW M3 GTR, the car featured on the home page.
   const trackName = useId()
   const carSelect = useId()
 

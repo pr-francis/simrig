@@ -11,7 +11,7 @@ import { Swatches } from '../Garage'
 const SECTIONS = [
   { id: 'top', label: 'Welcome' },
   { id: 'who', label: 'Who are we' },
-  { id: 'today', label: 'Rigs free today' },
+  { id: 'today', label: "Today's availability" },
   { id: 'board', label: 'Leaderboards' },
   { id: 'booking', label: 'How booking works' },
 ]

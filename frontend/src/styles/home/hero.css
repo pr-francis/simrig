@@ -2,6 +2,7 @@
 
 .hero {
   position: relative;
+  overflow: clip;
   display: grid;
   align-content: end;
   min-height: 100svh;
