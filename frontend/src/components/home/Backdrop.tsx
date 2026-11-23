@@ -42,7 +42,7 @@ export function Backdrop() {
   }, [])
 
   return (
-    <div className="backdrop" ref={root} aria-hidden="true">
+    <div id="home-backdrop" className="backdrop" ref={root} aria-hidden="true">
       {LAYERS.map((name) => (
         <img
           key={name}

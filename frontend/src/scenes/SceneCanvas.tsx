@@ -45,7 +45,7 @@ export default function SceneCanvas({ sceneKey }: { sceneKey: SceneKey | null })
   const frameloop = !active ? 'never' : turning ? 'always' : 'demand'
 
   return (
-    <div className="scene-layer" data-active={active} aria-hidden="true">
+    <div id="scene-layer" className="scene-layer" data-active={active} aria-hidden="true">
       <SceneErrorBoundary onError={disableWebGL}>
         <Canvas
           frameloop={frameloop}
