@@ -958,6 +958,17 @@ legend {
   }
 }
 
+/* On phones the track and car names need the full width; the time and its button share a row. */
+@media (max-width: 30rem) {
+  .lap-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lap-form > .field:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* --- Timing tower --------------------------------------------------------------- */
 
 .tower-wrap {

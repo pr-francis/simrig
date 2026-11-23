@@ -25,7 +25,7 @@ two install steps below have run, the demo works with Wi-Fi off.
 Run these from the repository root.
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv                # Windows: py -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 npm --prefix frontend install
