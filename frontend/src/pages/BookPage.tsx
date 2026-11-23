@@ -92,6 +92,8 @@ export function BookPage() {
 
   const current = rig.data?.rig
   const slots = current?.slots ?? []
+  const chosen = slots.find((slot) => slot.start === start)
+  const chosenUnavailable = chosen !== undefined && chosen.state !== 'free'
 
   return (
     <div className="page">
@@ -129,6 +131,12 @@ export function BookPage() {
             <p className="loading">Loading the day.</p>
           )}
           <SlotLegend />
+          <h3 className="panel__subtitle">Before you book</h3>
+          <ul className="rules" id="booking-rules">
+            <li>Sessions last 30 to 120 minutes and fit inside opening hours, 10:00 to 22:00.</li>
+            <li>A session cannot overlap another booking on the same rig.</li>
+            <li>You can hold two upcoming bookings at a time.</li>
+          </ul>
         </section>
 
         <form className="form panel" onSubmit={submit} noValidate aria-describedby="booking-rules">
@@ -176,6 +184,11 @@ export function BookPage() {
                 </option>
               ))}
             </select>
+            {chosenUnavailable ? (
+              <p className="hint hint--warn">
+                {start} is no longer free on this rig. Choose another start time.
+              </p>
+            ) : null}
           </div>
 
           <div className="field">
@@ -202,11 +215,6 @@ export function BookPage() {
               Between 30 and 120 minutes.
             </p>
           </div>
-
-          <p className="hint" id="booking-rules">
-            You can hold two upcoming bookings at a time. A session cannot overlap another booking on the same rig, and
-            it has to fit inside opening hours, 10:00 to 22:00.
-          </p>
 
           <div className="actions">
             <button type="submit" className="btn btn--primary" disabled={submitting || !start}>

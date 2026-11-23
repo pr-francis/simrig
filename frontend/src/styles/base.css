@@ -981,7 +981,15 @@ legend {
   white-space: nowrap;
 }
 
-.tower tbody tr:last-child td {
+.tower tbody th {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.tower tbody tr:last-child td,
+.tower tbody tr:last-child th {
   border-bottom: 0;
 }
 
@@ -1037,6 +1045,11 @@ legend {
 @media (max-width: 40rem) {
   .tower .hide-narrow {
     display: none;
+  }
+
+  .tower .chip--fastest {
+    display: table;
+    margin: var(--space-1) 0 0 auto;
   }
 
   .tower th,
@@ -1395,4 +1408,21 @@ main[data-scene] .home-board {
   gap: var(--space-1) var(--space-3);
   margin-left: auto;
   font-size: var(--text-sm);
+}
+
+.panel__subtitle {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.rules {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-ink-dim);
+}
+
+.hint--warn {
+  color: var(--color-flag);
 }

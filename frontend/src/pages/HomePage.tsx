@@ -129,7 +129,7 @@ function MiniTower({ board }: { board: Leaderboard }) {
                 <span className="pos">{row.position}</span>
               </td>
               <td>
-                <span className="code">{driverCode(row.name)}</span> <span className="tower__name">{row.name}</span>
+                <span className="code">{driverCode(row.name)}</span> <span className="tower__name hide-narrow">{row.name}</span>
               </td>
               <td className={`num time${row.position === 1 ? ' time--fastest' : ''}`}>{formatLap(row.best_lap_ms)}</td>
               <td className="num time">{row.gap_to_pro_ms === null ? '' : formatGap(row.gap_to_pro_ms)}</td>

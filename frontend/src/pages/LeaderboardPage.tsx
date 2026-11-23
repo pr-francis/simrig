@@ -59,7 +59,8 @@ function Tower({ board }: { board: Leaderboard }) {
                 </td>
                 <th scope="row">
                   <span className="code">{driverCode(row.name)}</span>{' '}
-                  <span className="tower__name">{row.name}</span> {row.is_me ? <span className="chip chip--you">You</span> : null}
+                  <span className="tower__name hide-narrow">{row.name}</span>{' '}
+                  {row.is_me ? <span className="chip chip--you">You</span> : null}
                 </th>
                 <td className="num">
                   <span className={`time${fastest ? ' time--fastest' : ''}`}>{formatLap(row.best_lap_ms)}</span>

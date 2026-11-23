@@ -15,7 +15,7 @@ INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES
   (6, 'Nour Ezzat',    'nour.ezzat@simrig.test',    '!', 'player', '2026-09-28T10:00:00'),
   (7, 'Karim Mansour', 'karim.mansour@simrig.test', '!', 'player', '2026-09-28T10:00:00'),
   (8, 'Mariam Samir',  'mariam.samir@simrig.test',  '!', 'player', '2026-09-28T10:00:00'),
-  (9, 'Hana Fathy',    'hana.fathy@simrig.test',    '!', 'player', '2026-09-28T10:00:00');
+  (9, 'Hana Fawzy',    'hana.fawzy@simrig.test',    '!', 'player', '2026-09-28T10:00:00');
 
 -- Six rigs across single, triple and VR. Rig 4 is a triple-screen rig that
 -- also has a VR headset; rig 2 is in maintenance and cannot be booked.

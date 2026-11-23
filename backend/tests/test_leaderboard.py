@@ -31,7 +31,7 @@ def test_best_lap_per_player_in_order(client):
         ("Nour Ezzat", 82340),
         ("Karim Mansour", 83118),
         ("Mariam Samir", 84506),
-        ("Hana Fathy", 86874),
+        ("Hana Fawzy", 86874),
     ]
     assert [r["position"] for r in rows] == [1, 2, 3, 4, 5, 6, 7]
     assert rows[1]["laps"] == 3  # Salma drove three Monza laps in that car
