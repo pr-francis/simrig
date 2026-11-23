@@ -355,7 +355,7 @@
 
 /* The home page ends on one closing screen: the main action, then the footer's facts and
    links at its foot, inside the same .wrap. It is opaque, so it rises over the last car like
-   a curtain, on a night picture of a car at the gravel trap. */
+   a curtain, on the arena picture. */
 .site-footer.closing {
   position: relative;
   isolation: isolate;
@@ -373,15 +373,15 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(to bottom, var(--color-pit) 0%, rgb(5 6 8 / 0.35) 38%, rgb(5 6 8 / 0.8) 100%),
-    var(--color-pit) url('/images/closing-gravel-portrait.webp') 70% center / cover no-repeat;
+    linear-gradient(to bottom, var(--color-pit) 0%, rgb(5 6 8 / 0.5) 40%, rgb(5 6 8 / 0.85) 100%),
+    var(--color-pit) url('/images/closing-arena-portrait.webp') center bottom / cover no-repeat;
 }
 
 @media (min-width: 40rem) {
   .site-footer.closing::before {
     background:
       linear-gradient(to bottom, var(--color-pit) 0%, rgb(5 6 8 / 0.3) 36%, rgb(5 6 8 / 0.78) 100%),
-      var(--color-pit) url('/images/closing-gravel.webp') center / cover no-repeat;
+      var(--color-pit) url('/images/closing-arena.webp') center / cover no-repeat;
   }
 }
 
@@ -415,4 +415,33 @@
 .site-footer.closing .site-footer__inner {
   padding-top: var(--space-6);
   border-top: var(--rule);
+}
+
+/* --- Magnetic scrolling ---------------------------------------------------------------- */
+
+/* While the home page is open its sections are snap points. On a wide screen, where every
+   section is one viewport, the page always comes to rest on one and a flick moves a single
+   section; elsewhere (a phone, whose sections can be taller than the screen) it is only
+   drawn to the top of a section it stops near. */
+html[data-snap] {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 0;
+}
+
+html[data-snap] .hero,
+html[data-snap] .screen,
+html[data-snap] .site-footer.closing {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  html[data-snap] {
+    scroll-snap-type: y mandatory;
+  }
+
+  html[data-snap] .hero,
+  html[data-snap] .screen,
+  html[data-snap] .site-footer.closing {
+    scroll-snap-stop: always;
+  }
 }

@@ -29,6 +29,13 @@ export function HomePage() {
   const testCars = DataToggle ? params.get('cars') : null
   const garage = useStore((state) => state.garage)
   useScrollStory(garage?.length ?? 0)
+  // The page snaps from section to section while it is on screen (styles/home/screens.css).
+  useEffect(() => {
+    document.documentElement.dataset.snap = ''
+    return () => {
+      delete document.documentElement.dataset.snap
+    }
+  }, [])
   useEffect(() => {
     if (testCars && testCars !== 'demo') return // the dev toggle has set the garage
     if (cars.data) setGarage(cars.data.cars)

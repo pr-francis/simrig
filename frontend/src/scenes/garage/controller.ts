@@ -13,6 +13,7 @@ export const AZIMUTH = 0.9 // radians round from the cars' noses: a front three-
 export const SPACING = 7.5 // metres between parked cars
 const PARKED_LIGHT = 0.035 // how much studio light reaches a car the camera has left
 const AUTO_TURN = 0.08 // rad/s, about one turn every 80 seconds
+const KICK_MAX = 14 // rad/s: a click spins the car about 260 degrees
 const MOMENTUM_DECAY = 0.32 // seconds for a flick's spin to fall to a third
 const ROLL_IN = 1.1 // metres a newly chosen car rolls into its bay
 const ROLL_MS = 850
@@ -103,6 +104,11 @@ export class GarageMotion {
     this.momentum = Math.max(-5, Math.min(5, spin))
   }
 
+  /** A click's spin: the car turns about two thirds of a lap and slows to a stop. */
+  kick(spin: number) {
+    this.momentum = Math.max(-KICK_MAX, Math.min(KICK_MAX, spin))
+  }
+
   /** Spin left over from a flick, or the slow turntable. True while a flick is still decaying. */
   stepTurntable(id: number, dt: number, autoTurn: boolean): boolean {
     if (this.dragging) return false
@@ -148,6 +154,12 @@ export class CarMotion {
     p.duration = reducedMotion ? PAINT_REDUCED_MS : PAINT_MS
     p.start = performance.now()
     p.active = true
+  }
+
+  /** Tip the body on its springs: `pitch` forward (negative: back), `roll` towards the right. */
+  lean(pitch: number, roll: number) {
+    this.car.body.rotation.x = pitch
+    this.car.body.rotation.z = roll
   }
 
   /** Roll forward into the bay, wheels turning, with a small brake dive at the end. */

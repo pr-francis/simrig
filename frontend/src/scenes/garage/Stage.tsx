@@ -4,10 +4,11 @@
  * never a car.
  */
 import { useEffect, useMemo } from 'react'
-import { DataTexture, EquirectangularReflectionMapping } from 'three'
+import { CanvasTexture, DataTexture, EquirectangularReflectionMapping } from 'three'
 import { useThree } from '@react-three/fiber'
 import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei'
 import { cssVar } from '../../lib/cssVar'
+import { AZIMUTH } from './controller'
 import { cameraDistance } from './framing'
 
 const FLOOR_LIGHT = 70 // 0-255: brightness of the floor's own flat environment
@@ -32,6 +33,25 @@ export function Stage() {
   }, [])
   useEffect(() => () => darkEnv.dispose(), [darkEnv])
 
+  // The floor fades out towards its edges (an oval along the row of cars) instead of ending
+  // in fog, so the page's backdrop picture shows through behind the cars and the floor reads
+  // as a pool of dark gloss in a studio rather than the whole ground.
+  const fade = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 256
+    const context = canvas.getContext('2d')
+    if (context) {
+      const gradient = context.createRadialGradient(128, 128, 0, 128, 128, 128)
+      gradient.addColorStop(0, '#fff')
+      gradient.addColorStop(0.45, '#fff')
+      gradient.addColorStop(1, '#000')
+      context.fillStyle = gradient
+      context.fillRect(0, 0, 256, 256)
+    }
+    return new CanvasTexture(canvas)
+  }, [])
+  useEffect(() => () => fade.dispose(), [fade])
+
   return (
     <>
       <fog attach="fog" args={[colours.pit, fogNear, fogNear + 15]} />
@@ -43,9 +63,13 @@ export function Stage() {
         <Lightformer form="ring" intensity={2} position={[0, 3, -9]} scale={4} />
       </Environment>
 
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.002, 0]}>
-        <planeGeometry args={[80, 80]} />
+      <group rotation-y={AZIMUTH}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, -0.002, 0]} renderOrder={-1}>
+        <planeGeometry args={[78, 30]} />
         <MeshReflectorMaterial
+          transparent
+          alphaMap={fade}
+          fog={false}
           resolution={narrow ? 256 : 512}
           blur={[320, 90]}
           mixBlur={1}
@@ -61,6 +85,7 @@ export function Stage() {
           envMap={darkEnv}
         />
       </mesh>
+      </group>
     </>
   )
 }

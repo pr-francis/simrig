@@ -32,3 +32,43 @@
     margin-bottom: var(--space-3);
   }
 }
+
+/* The 404 page: a full screen with the picture of a car in the gravel trap. */
+.off-track {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: calc(100svh - var(--header-height));
+}
+
+.off-track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--color-pit) 0%, rgb(5 6 8 / 0.25) 45%, rgb(5 6 8 / 0.6) 100%),
+    var(--color-pit) url('/images/not-found-gravel-portrait.webp') 72% center / cover no-repeat;
+}
+
+@media (min-width: 40rem) {
+  .off-track::before {
+    background:
+      linear-gradient(to top, var(--color-pit) 0%, rgb(5 6 8 / 0.2) 40%, rgb(5 6 8 / 0.55) 100%),
+      var(--color-pit) url('/images/not-found-gravel.webp') center / cover no-repeat;
+  }
+}
+
+.off-track__body h1 {
+  font-size: var(--text-hero);
+  font-stretch: var(--stretch-hero);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-tight);
+  text-shadow: 0 2px 32px var(--color-pit);
+}
+
+.off-track__body p {
+  color: var(--color-ink);
+  text-shadow: 0 1px 16px var(--color-pit);
+}

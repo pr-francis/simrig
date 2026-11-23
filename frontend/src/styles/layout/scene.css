@@ -52,3 +52,49 @@ main[data-webgl='false'] .screen::before {
     padding-right: 0;
   }
 }
+
+/* --- Backdrop: the home page's pictures behind the 3D canvas -------------------------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  /* A little larger than the screen, and drifting against the cursor. */
+  transform: translate3d(calc(var(--px, 0) * -1.2%), calc(var(--py, 0) * -1.6%), 0) scale(1.08);
+  transition: transform 900ms var(--ease-out);
+  will-change: opacity, transform;
+}
+
+/* The words keep to the left, so the left edge and the foot are the darkest. */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgb(5 6 8 / 0.7) 0%, rgb(5 6 8 / 0.3) 55%, rgb(5 6 8 / 0.05) 100%),
+    linear-gradient(to top, var(--color-pit) 0%, transparent 28%);
+}
+
+@media (max-width: 63.99rem) {
+  .backdrop::after {
+    background: linear-gradient(to top, var(--color-pit) 0%, rgb(5 6 8 / 0.3) 60%, rgb(5 6 8 / 0.5) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop__layer {
+    transform: scale(1.04);
+    transition: none;
+  }
+}

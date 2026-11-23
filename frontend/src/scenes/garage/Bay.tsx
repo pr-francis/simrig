@@ -68,6 +68,12 @@ export function Bay({ car, index, count, garage, motion, palette, arrive = false
     // The car turns a little towards the cursor, most while the camera is on it.
     const attention = 1 - Math.min(1, away)
     group.rotation.y = garage.yaw(car.id) + garage.lookX.value * 0.5 * attention
+    // The body leans like a car on its springs: it dives as the camera pulls away to the next
+    // car and rolls a little towards the cursor.
+    motion.lean(
+      Math.max(-0.04, Math.min(0.04, -garage.pan.velocity * 0.012)) * attention,
+      garage.lookX.value * 0.012 * attention,
+    )
     if (motion.update(away, scene.environment)) invalidate()
   })
 

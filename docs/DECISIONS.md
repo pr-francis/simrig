@@ -111,9 +111,20 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
   the screen (the middle on a wide screen, the lower part on a phone, where the car is
   hidden by then), and a parked car beside the camera is not drawn at all, so it never
   sits behind the words.
+- The home page snaps from section to section (`scroll-snap-type`, set while the page is
+  open): `mandatory` with `scroll-snap-stop: always` on a wide screen, where every section is
+  exactly one viewport, so a flick moves one section and the page always rests centred on
+  one; `proximity` below that and under reduced motion, because a phone's sections can be
+  taller than the screen and must stay scrollable.
+- The home page has a picture behind each section (`components/home/Backdrop.tsx`), fixed
+  under the canvas and crossfading with the story. The garage floor fades out to its edges
+  with an alpha map instead of ending in fog, which is what lets the pictures show through
+  behind the cars; they are pre-darkened and softened, so they never compete with the words.
+  The 404 page keeps the gravel-trap picture to itself.
 - The cursor looks at the car. Moving it eases a look position that swings the camera a
   little round the car and turns the car towards it (`scenes/garage/Pointer.tsx`), so the
-  reflections slide over the paint. Touch is left out, because a drag already turns the car;
+  reflections slide over the paint; a warm light follows the cursor round the car, the body
+  leans as the camera pulls away, and a click spins the car about three quarters of a lap. Touch is left out, because a drag already turns the car;
   under reduced motion the cursor does nothing and the camera cuts between cars.
 - Timing colours always come with text. Purple means yours or fastest, green free or a
   personal best, and grey taken. Every slot cell has a text name, taken and closed cells

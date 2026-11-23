@@ -33,7 +33,7 @@ function Garage({ cars }: { cars: Car[] }) {
       ))}
       <CameraRig cars={cars} garage={garage} />
       <Turntable garage={garage} />
-      <Pointer garage={garage} />
+      <Pointer garage={garage} count={cars.length} />
     </>
   )
 }

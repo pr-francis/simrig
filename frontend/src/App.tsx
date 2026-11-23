@@ -5,6 +5,7 @@ import { useStore } from './store'
 import { Footer, Header } from './components/Header'
 import { RequireRole } from './components/bits'
 import { sceneFor } from './scenes/registry'
+import { Backdrop } from './components/home/Backdrop'
 import { HomePage } from './pages/HomePage'
 import { RigsPage } from './pages/RigsPage'
 import { BookPage } from './pages/BookPage'
@@ -82,6 +83,7 @@ export default function App() {
         Skip to content
       </a>
       <Header />
+      {sceneKey === 'home' ? <Backdrop /> : null}
       {webgl && canvasMounted ? (
         <Suspense fallback={null}>
           <SceneCanvas sceneKey={sceneKey} />

@@ -1,17 +1,20 @@
 import { Link } from 'react-router'
 import { useTitle } from '../lib/hooks'
 
+/** A car off the track and in the gravel: the one page that has this picture. */
 export function NotFoundPage() {
   useTitle('Page not found')
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1>Off track</h1>
-        <p>There is no page at this address.</p>
+    <div className="off-track">
+      <div className="page off-track__body">
+        <div className="page-head">
+          <h1>Off track</h1>
+          <p>There is no page at this address.</p>
+        </div>
+        <Link className="btn btn--primary" to="/">
+          Back to the start
+        </Link>
       </div>
-      <Link className="btn" to="/">
-        Back to the start
-      </Link>
     </div>
   )
 }

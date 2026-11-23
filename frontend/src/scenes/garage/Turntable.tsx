@@ -1,7 +1,7 @@
 /**
  * Sideways drags turn the chosen car: it tracks the pointer 1:1 while the pointer is down,
- * then keeps the flick's spin and slows to a stop. A tap is not a drag, a second finger
- * does not take over, and under reduced motion a release just stops.
+ * then keeps the flick's spin and slows to a stop. A click is not a drag: it spins the car
+ * once. A second finger does not take over, and under reduced motion a release just stops.
  */
 import { useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -56,7 +56,14 @@ export function Turntable({ garage }: { garage: GarageMotion }) {
     function up(event: PointerEvent, cancelled = false) {
       if (event.pointerId !== pointer) return
       pointer = -1
-      if (!moved) return
+      if (!moved) {
+        // A click spins the car one way or the other, by which side of the screen it was on.
+        if (!cancelled && !useStore.getState().reducedMotion) {
+          garage.kick(event.clientX > window.innerWidth * 0.6 ? -11 : 11)
+          invalidate()
+        }
+        return
+      }
       let spin = 0
       if (!cancelled && !useStore.getState().reducedMotion && samples.length > 1) {
         const first = samples[0]
