@@ -32,14 +32,16 @@ INSERT INTO tracks (id, name, country, length_km, centreline_path) VALUES
   (2, 'Spa-Francorchamps', 'Belgium', 7.004, NULL),
   (3, 'Suzuka',            'Japan',   5.807, NULL);
 
--- Every car is drawn in the home-page garage from its class's procedural design
--- (frontend/src/scenes/cars). model_path stays NULL; set it to a .glb under
--- frontend/public/models to show that model file in the car's bay instead.
+-- Each car is drawn in the home-page garage from a model file in frontend/public/models,
+-- named as the browser fetches it: /models/<file>, never a path on disk. A car whose file is
+-- missing or fails to load shows its class's built-in design instead
+-- (frontend/src/scenes/cars). A NULL palette keeps the model's own paint and shows no
+-- swatches. Steps and the #rotate, #length, #hide and #paint options: docs/CAR_MODELS.md.
 INSERT INTO cars (id, name, class, model_path, palette) VALUES
-  (1, 'Formula Hybrid', 'Formula',   NULL, '["#e10600", "#15151e", "#f2f2f2"]'),
-  (2, 'GT3',            'GT',        NULL, '["#f5a623", "#101418", "#e8e8e8"]'),
-  (3, 'LMP2',           'Prototype', NULL, '["#0090ff", "#0b0d12", "#ffffff"]'),
-  (4, 'Concept GT',     'Road',      NULL, '["#d50000", "#c9c6bd", "#3a3c40"]');
+  (1, 'Formula Hybrid', 'Formula',   '/models/f1rb16b_v44.glb',                           NULL),
+  (2, 'GT3',            'GT',        '/models/2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb', NULL),
+  (3, 'LMP2',           'Prototype', '/models/2021_lamborghini_countach_lpi_800-4.glb',   NULL),
+  (4, 'Concept GT',     'Road',      '/models/porsche-carrera-gt-980/scene.gltf',         NULL);
 
 -- Real Formula 1 pole laps from the 2025 season, typed in by hand.
 -- Sources are listed on the /credits page and in docs/ASSETS.md.

@@ -15,8 +15,9 @@ export function CreditsPage() {
           <dl>
             <dt>Cars</dt>
             <dd>
-              Designed and built in code for SimRig: bodies lofted from cross-sections, with wheels, wings and paint drawn by
-              three.js. No model files.
+              The garage's built-in cars are designed and built in code for SimRig: bodies lofted from cross-sections, with
+              wheels, wings and paint drawn by three.js. One stands in for any car whose model file is missing or does not
+              load.
             </dd>
             {/*
               A car shown from a model file (docs/CAR_MODELS.md) gets its own entry here, as in docs/ASSETS.md:

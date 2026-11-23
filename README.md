@@ -158,10 +158,11 @@ simrig/
 
 ## Car models
 
-The four cars in the garage are built in code for SimRig, so the repository needs no model
-files. To show a model file in a car's bay instead, copy the `.glb` into
-`frontend/public/models/`, set that car's `model_path` in `backend/seed.sql` and run
-`init-db`. [docs/CAR_MODELS.md](docs/CAR_MODELS.md) has the steps, the options for turning,
+The seed points each of the four cars at a model file in `frontend/public/models/`, named
+as the browser fetches it (`/models/<file>`). A car whose file is missing, or fails to load,
+shows its built-in version instead, designed in code for SimRig. To change a car's model,
+copy the `.glb` into `frontend/public/models/`, set its `model_path` in `backend/seed.sql`
+and run `init-db`. [docs/CAR_MODELS.md](docs/CAR_MODELS.md) has the steps, the options for turning,
 sizing and repainting a model, and how to read the `[SimRig garage]` console line.
 
 ## Credits

@@ -118,10 +118,10 @@ the front end's tests (`npm test`) use Node's own test runner, so they add no pa
 
 ## The cars and the garage
 
-- The four cars are built in code (`src/scenes/cars`) rather than loaded from model files,
-  so the repository ships no third-party car models. Code also keeps it small, gives every
-  car the same lighting and paint system, and lets a car be adjusted in the car lab
-  (`lab.html`). Each design lofts its body from cross-sections and adds wheels,
+- Each car has a built-in design in code (`src/scenes/cars`): the four classes' cars share
+  one lighting and paint system and can be adjusted in the car lab (`lab.html`). The seed
+  now points every car at a model file the team added, and the built-in car is what shows
+  while there is none, or when the file fails to load. Each design lofts its body from cross-sections and adds wheels,
   wings and glass as separate parts, merged per material.
 - A car can still be shown from a model file. `cars.model_path` names a `.glb` or `.gltf`
   under `frontend/public/models`, and `scenes/cars/gltf.ts` fits it to the bay: turned so

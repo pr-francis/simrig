@@ -34,6 +34,13 @@ A model file shown in place of a built-in car goes in `frontend/public/models/`,
 `docs/CAR_MODELS.md` describes. Each one gets a row here (file, author and source, licence,
 what was changed, such as compression) and a line in the 3D cars section of `/credits`.
 
-| File | Source | Licence | How it was made |
+The seed names these four. Each one's author, source and licence still has to be copied in
+from the licence that came with the file (a Sketchfab download has it in `license.txt` or on
+the model's page), here and on `/credits`.
+
+| File | Car in the seed | Source and licence | How it was made |
 | --- | --- | --- | --- |
-| (none yet) | | | |
+| `f1rb16b_v44.glb` | Formula Hybrid | from the file's licence | as downloaded |
+| `2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb` | GT3 | from the file's licence | as downloaded |
+| `2021_lamborghini_countach_lpi_800-4.glb` | LMP2 | from the file's licence | as downloaded |
+| `porsche-carrera-gt-980/scene.gltf` | Concept GT | from the file's licence | as downloaded |

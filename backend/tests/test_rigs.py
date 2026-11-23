@@ -160,8 +160,11 @@ def test_cars_are_listed_with_class_model_and_palette(client):
     cars = client.get("/api/cars").get_json()["cars"]
 
     assert [c["name"] for c in cars] == ["Formula Hybrid", "GT3", "LMP2", "Concept GT"]
-    # The class picks the garage's procedural design; no car ships a model file.
+    # The class picks the built-in design a car falls back to when its model file fails.
     assert [c["class"] for c in cars] == ["Formula", "GT", "Prototype", "Road"]
-    assert all(c["model_path"] is None for c in cars)
-    concept = cars[3]
-    assert concept["palette"] == ["#d50000", "#c9c6bd", "#3a3c40"]
+    # A model file is named as the browser fetches it, never as a path on disk.
+    for car in cars:
+        path = car["model_path"]
+        assert path is None or path.startswith("/models/"), f"{car['name']}: model_path {path!r} must start with /models/"
+    # A NULL palette comes back as an empty list: the model keeps its own paint.
+    assert all(isinstance(c["palette"], list) for c in cars)
