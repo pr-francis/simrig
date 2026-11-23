@@ -199,8 +199,8 @@ export function Hero() {
             Sim racing rigs, by the half hour
           </p>
           <p className="hero__lede" data-reveal style={{ '--d': 640 } as CSSProperties}>
-            Six single-screen, triple-screen and VR rigs, booked for 30 to 120 minutes. Staff time your laps, and the
-            leaderboard shows your gap to a real Formula 1 pole lap.
+            Book one of six single-screen, triple-screen or VR rigs for 30 to 120 minutes. Staff record your laps.
+            The leaderboard compares your best lap with a Formula 1 pole time.
           </p>
           <div className="actions" data-reveal style={{ '--d': 760 } as CSSProperties}>
             <Link className="btn btn--primary" to="/rigs">

@@ -11,9 +11,7 @@ function Tower({ board }: { board: Leaderboard }) {
     return (
       <div className="empty">
         <h2>No laps yet</h2>
-        <p>
-          Nobody has a recorded lap at {board.track.name} in the {board.car.name}. Book a rig and set the first one.
-        </p>
+        <p>Set a lap at {board.track.name} in the {board.car.name} to appear here.</p>
       </div>
     )
   }
@@ -109,10 +107,7 @@ export function LeaderboardPage() {
     <div className="page">
       <div className="page-head">
         <h1>Leaderboard</h1>
-        <p>
-          Every player's best recorded lap for a track and car, and how far it is from a real Formula 1 pole lap at the
-          same circuit.
-        </p>
+        <p>See each driver's best lap for the selected track and car, alongside the gap to the Formula 1 pole time.</p>
       </div>
 
       <form className="filters" aria-label="Choose track and car" onSubmit={(event) => event.preventDefault()}>
@@ -163,7 +158,7 @@ export function LeaderboardPage() {
             }}
           />
         ) : null}
-        {board.data ? <Tower board={board.data} /> : board.loading ? <p className="loading">Loading the timing tower.</p> : null}
+        {board.data ? <Tower board={board.data} /> : board.loading ? <p className="loading">Loading lap times…</p> : null}
       </div>
     </div>
   )

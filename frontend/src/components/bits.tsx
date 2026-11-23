@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import type { BookingStatus, Role, Rig } from '../api'
 import { useStore } from '../store'
-import { addDays, STATUS_LABELS } from '../lib/format'
+import { addDays, isIsoDate, STATUS_LABELS } from '../lib/format'
 
 export function StatusTag({ status }: { status: BookingStatus }) {
   return <span className={`tag tag--${status}`}>{STATUS_LABELS[status]}</span>
@@ -19,13 +19,14 @@ interface DateStepperProps {
 export function DateStepper({ value, onChange, label = 'Date', min }: DateStepperProps) {
   const id = useId()
   const previous = addDays(value, -1)
+  const next = addDays(value, 1)
   return (
     <div className="date-stepper">
       <button
         type="button"
         className="btn btn--small"
         onClick={() => onChange(previous)}
-        disabled={min !== undefined && previous < min}
+        disabled={!isIsoDate(previous) || (min !== undefined && previous < min)}
       >
         Previous day
       </button>
@@ -38,11 +39,12 @@ export function DateStepper({ value, onChange, label = 'Date', min }: DateSteppe
           min={min}
           required
           onChange={(event) => {
-            if (event.target.value) onChange(event.target.value)
+            const { value, validity } = event.currentTarget
+            if (validity.valid && isIsoDate(value)) onChange(value)
           }}
         />
       </div>
-      <button type="button" className="btn btn--small" onClick={() => onChange(addDays(value, 1))}>
+      <button type="button" className="btn btn--small" onClick={() => onChange(next)} disabled={!isIsoDate(next)}>
         Next day
       </button>
     </div>

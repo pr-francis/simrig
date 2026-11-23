@@ -147,6 +147,13 @@ html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
   white-space: nowrap;
 }
 
+.account-notice {
+  position: absolute;
+  top: 100%;
+  right: max(var(--gutter), calc((100% - var(--content-max)) / 2));
+  max-width: calc(100% - 2 * var(--gutter));
+}
+
 @media (max-width: 48rem) {
   /* Two rows on a phone: the wordmark and the account, then the navigation. */
   :root {
@@ -162,7 +169,6 @@ html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
   }
 
   .site-nav {
-    order: 3;
     flex-basis: 100%;
     margin: 0 calc(var(--space-3) * -1);
   }

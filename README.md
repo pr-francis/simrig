@@ -67,7 +67,7 @@ Vite forwards `/api` to Flask, so the session cookie works exactly as in the dem
 
 ```bash
 python -m pytest                    # the API, about 6 seconds
-npm --prefix frontend test          # the car model adapter, in Node
+npm --prefix frontend test          # date handling and the car model adapter, in Node
 npm --prefix frontend run lint      # oxlint
 ```
 

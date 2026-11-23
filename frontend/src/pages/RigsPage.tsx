@@ -5,7 +5,7 @@ import { SlotLegend, SlotStrip } from '../components/SlotStrip'
 import { DateStepper } from '../components/bits'
 import { Notice } from '../components/Notice'
 import { useLoad, useTitle } from '../lib/hooks'
-import { formatLongDay, SETUP_LABELS } from '../lib/format'
+import { formatLongDay, readQueryDate, SETUP_LABELS } from '../lib/format'
 import { useToday } from '../lib/useToday'
 
 const SETUP_OPTIONS: { value: Setup | ''; label: string }[] = [
@@ -52,7 +52,7 @@ export function RigsPage() {
   const [params, setParams] = useSearchParams()
   const setup = readSetup(params.get('setup'))
   const vr = params.get('vr') === '1'
-  const date = params.get('date')
+  const { date, invalidDate } = readQueryDate(params.get('date'))
   const setupName = useId()
   const today = useToday()
 
@@ -110,14 +110,13 @@ export function RigsPage() {
 
       <div className="rigs-status">
         <p role="status" aria-live="polite">
-          {loading && !data ? 'Loading rigs.' : `${count} on ${formatLongDay(shownDate)}.`}
+          {data ? `${count} on ${formatLongDay(shownDate)}.` : loading ? 'Loading rigs…' : null}
         </p>
         <SlotLegend />
       </div>
 
-      {error ? (
-        <Notice message={{ kind: 'error', title: error.message, status: error instanceof ApiError ? error.status : undefined }} />
-      ) : null}
+      <Notice message={invalidDate ? { kind: 'info', title: "That link has an invalid date. You can choose another day above." } : null} />
+      <Notice message={error ? { kind: 'error', title: error.message, status: error instanceof ApiError ? error.status : undefined } : null} />
 
       {data && rigs.length === 0 ? (
         <div className="empty">

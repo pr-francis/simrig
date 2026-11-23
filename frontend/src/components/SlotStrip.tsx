@@ -10,6 +10,7 @@ interface SlotStripProps {
       'view': the day drawn compact, with nothing to press (an overview on a phone). */
   mode: 'link' | 'select' | 'view'
   selected?: string | null
+  disabled?: boolean
   onSelect?: (start: string) => void
   /** the half hours of a booking just made, HH:MM from (inclusive) to (exclusive): they pop in */
   fresh?: { from: string; to: string } | null
@@ -27,7 +28,7 @@ function describe(slot: Slot): string {
  * Colour is never the only signal: every cell has a text name, taken and closed
  * cells are hatched, your own cells carry a dot, and the legend spells it out.
  */
-export function SlotStrip({ rig, date, mode, selected, onSelect, fresh }: SlotStripProps) {
+export function SlotStrip({ rig, date, mode, selected, disabled, onSelect, fresh }: SlotStripProps) {
   const style = { '--slots': rig.slots.length } as CSSProperties
   const isFreshSlot = (slot: Slot) => !!fresh && slot.state === 'mine' && slot.start >= fresh.from && slot.start < fresh.to
   const firstFresh = rig.slots.findIndex(isFreshSlot)
@@ -59,6 +60,7 @@ export function SlotStrip({ rig, date, mode, selected, onSelect, fresh }: SlotSt
                 title={describe(slot)}
                 aria-label={`Start at ${slot.start}`}
                 aria-pressed={selected === slot.start}
+                disabled={disabled}
                 onClick={() => onSelect?.(slot.start)}
               />
             )

@@ -13,7 +13,7 @@ const INDEX = 1
 const FACTS = [
   { to: 6, label: 'Rigs', note: 'Single screen, triple screen and VR' },
   { to: 3, label: 'Circuits', note: 'Monza, Spa-Francorchamps and Suzuka' },
-  { to: 4, label: 'Cars', note: 'In the garage you are scrolling through' },
+  { to: 4, label: 'Cars', note: 'See them in the garage' },
   { to: 12, label: 'Hours a day', note: 'Open 10:00 to 22:00' },
 ]
 
@@ -26,8 +26,7 @@ export function WhoAreWe() {
           <SplitText text="Who are we?" />
         </h2>
         <p className="section-intro" data-reveal style={{ '--d': 160 } as CSSProperties}>
-          SimRig is a racing-simulator lab. You book a rig by the half hour and drive; our staff time your laps and show
-          your gap to a real Formula 1 pole lap.
+          SimRig is a student-built booking site for a sim racing lab.
         </p>
         <ul className="facts" data-ui>
           {FACTS.map((fact, index) => (

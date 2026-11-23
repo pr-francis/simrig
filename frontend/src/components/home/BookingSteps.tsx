@@ -19,12 +19,12 @@ export function BookingSteps({ car }: { car: Car | null }) {
         <h2 id="booking-title" aria-label="How booking works">
           <SplitText text="How booking works" />
         </h2>
-        <p className="section-intro" data-reveal style={{ '--d': 140 } as CSSProperties}>Three steps from a free slot to a time on the board.</p>
+        <p className="section-intro" data-reveal style={{ '--d': 140 } as CSSProperties}>Book online and check in when you arrive.</p>
         <ol className="steps" data-ui>
           <li data-reveal style={{ '--d': 200 } as CSSProperties}>
             <span className="steps__number time" aria-hidden="true">1</span>
             <h3>Book a rig</h3>
-            <p>Pick a free half hour and stay 30 to 120 minutes. You can hold two upcoming sessions.</p>
+            <p>Choose a start time and book 30 to 120 minutes. You can have up to two upcoming bookings.</p>
             <div className="steps__panel" aria-hidden="true">
               <p className="steps__panel-head">
                 Eau Rouge <span className="dim">Triple screen</span>
@@ -43,7 +43,7 @@ export function BookingSteps({ car }: { car: Car | null }) {
           <li data-reveal style={{ '--d': 360 } as CSSProperties}>
             <span className="steps__number time" aria-hidden="true">2</span>
             <h3>Check in at the lab</h3>
-            <p>Staff check you in when you arrive. A session nobody turns up for becomes a no-show.</p>
+            <p>Staff check you in when you arrive. If you miss your booking, they mark it as a no-show.</p>
             <div className="steps__panel" aria-hidden="true">
               <p className="steps__panel-head">
                 <span className="time">14:30–15:30</span> <span className="dim">60 min</span>

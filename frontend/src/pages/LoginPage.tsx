@@ -11,11 +11,11 @@ function safeNext(value: string | null): string | null {
   return value
 }
 
-function errorMessage(error: unknown): NoticeMessage {
+function errorMessage(error: unknown, fallback: string): NoticeMessage {
   return {
     kind: 'error',
     status: error instanceof ApiError ? error.status : undefined,
-    title: error instanceof Error ? error.message : 'That did not work.',
+    title: error instanceof ApiError ? error.message : fallback,
   }
 }
 
@@ -64,7 +64,7 @@ export function LoginPage() {
     try {
       enter((await api.login(login.email, login.password)).user)
     } catch (error) {
-      setLoginMessage(errorMessage(error))
+      setLoginMessage(errorMessage(error, "Couldn't log in. Try again."))
     } finally {
       setBusy(false)
     }
@@ -87,7 +87,7 @@ export function LoginPage() {
       enter((await api.register(name, signup.email, signup.password)).user)
     } catch (error) {
       setSignupField(error instanceof ApiError ? (error.field ?? null) : null)
-      setSignupMessage(errorMessage(error))
+      setSignupMessage(errorMessage(error, "Couldn't create your account. Try again."))
     } finally {
       setBusy(false)
     }

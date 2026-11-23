@@ -1,22 +1,58 @@
-import type { PointerEvent } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router'
+import { useState, type PointerEvent } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
 import { api } from '../api'
+import { useMediaQuery } from '../lib/hooks'
 import { useStore } from '../store'
+import { Notice } from './Notice'
 import { Odometer } from './Odometer'
 
 export function Header() {
   const user = useStore((state) => state.user)
-  const setUser = useStore((state) => state.setUser)
-  const navigate = useNavigate()
+  const phone = useMediaQuery('(max-width: 48rem)')
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutFailed, setLogoutFailed] = useState(false)
 
   async function logOut() {
+    setLoggingOut(true)
+    setLogoutFailed(false)
     try {
       await api.logout()
-    } finally {
-      setUser(null)
-      navigate('/')
+    } catch {
+      setLogoutFailed(true)
+      setLoggingOut(false)
+      return
     }
+    // Reload with the server session cleared before any protected route can redirect.
+    window.location.replace('/')
   }
+
+  const navigation = (
+    <nav key="navigation" className="site-nav" aria-label="Main">
+      <NavLink to="/rigs">Rigs</NavLink>
+      <NavLink to="/leaderboard">Leaderboard</NavLink>
+      {user && user.role === 'player' ? <NavLink to="/bookings">My bookings</NavLink> : null}
+      {user && user.role === 'staff' ? <NavLink to="/staff">Staff</NavLink> : null}
+    </nav>
+  )
+  const account = (
+    <div key="account" className="account">
+      {user ? (
+        <>
+          <span className="account__name">
+            {user.name}
+            <span className="account__role">{user.role === 'staff' ? 'Staff' : 'Player'}</span>
+          </span>
+          <button type="button" className="btn btn--small" onClick={logOut} disabled={loggingOut}>
+            {loggingOut ? 'Logging out…' : 'Log out'}
+          </button>
+        </>
+      ) : user === false ? (
+        <NavLink to="/login" className="btn btn--small">
+          Log in
+        </NavLink>
+      ) : null}
+    </div>
+  )
 
   return (
     <header className="site-header">
@@ -30,28 +66,9 @@ export function Header() {
         </span>
         SIMRIG
       </NavLink>
-      <nav className="site-nav" aria-label="Main">
-        <NavLink to="/rigs">Rigs</NavLink>
-        <NavLink to="/leaderboard">Leaderboard</NavLink>
-        {user && user.role === 'player' ? <NavLink to="/bookings">My bookings</NavLink> : null}
-        {user && user.role === 'staff' ? <NavLink to="/staff">Staff</NavLink> : null}
-      </nav>
-      <div className="account">
-        {user ? (
-          <>
-            <span className="account__name">
-              {user.name}
-              <span className="account__role">{user.role === 'staff' ? 'Staff' : 'Player'}</span>
-            </span>
-            <button type="button" className="btn btn--small" onClick={logOut}>
-              Log out
-            </button>
-          </>
-        ) : user === false ? (
-          <NavLink to="/login" className="btn btn--small">
-            Log in
-          </NavLink>
-        ) : null}
+      {phone ? [account, navigation] : [navigation, account]}
+      <div className="account-notice">
+        <Notice message={logoutFailed ? { kind: 'error', title: "Couldn't log out. Try again." } : null} />
       </div>
     </header>
   )

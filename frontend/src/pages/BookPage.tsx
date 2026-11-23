@@ -1,10 +1,10 @@
-import { useId, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { api, ApiError } from '../api'
 import { SlotLegend, SlotStrip } from '../components/SlotStrip'
 import { Notice, type NoticeMessage } from '../components/Notice'
 import { useLoad, useTitle } from '../lib/hooks'
-import { formatDay, SETUP_LABELS, SLOT_LABELS, timeOf } from '../lib/format'
+import { formatDay, isIsoDate, readQueryDate, SETUP_LABELS, SLOT_LABELS, timeOf } from '../lib/format'
 import { useToday } from '../lib/useToday'
 
 const DURATIONS = [30, 60, 90, 120]
@@ -12,11 +12,14 @@ const DURATIONS = [30, 60, 90, 120]
 export function BookPage() {
   const { rigId } = useParams()
   const [params, setParams] = useSearchParams()
+  const { key: locationKey } = useLocation()
+  const activeLocation = useRef<string | null>(locationKey)
   const navigate = useNavigate()
   const id = Number(rigId)
   const today = useToday()
-  const date = params.get('date') ?? today
-  const start = params.get('start') ?? ''
+  const { date: queryDate, invalidDate } = readQueryDate(params.get('date'))
+  const date = queryDate ?? today
+  const start = invalidDate ? '' : params.get('start') ?? ''
 
   const [duration, setDuration] = useState('60')
   const [message, setMessage] = useState<NoticeMessage | null>(null)
@@ -27,16 +30,26 @@ export function BookPage() {
 
   const rig = useLoad((signal) => api.rig(id, date, signal), [id, date])
   const rigs = useLoad((signal) => api.rigs({ date }, signal), [date])
-  // useLoad keeps the previous response while a different date or rig loads.
-  const day = rig.data?.date === date && rig.data.rig.id === id ? rig.data : null
+  const day = rig.data
   const current = day?.rig
   const slots = current?.slots ?? []
   const startIndex = slots.findIndex((slot) => slot.start === start)
   const chosen = slots[startIndex]
   useTitle(current ? `Book ${current.name}` : 'Book a rig')
 
+  useLayoutEffect(() => {
+    activeLocation.current = locationKey
+    return () => {
+      activeLocation.current = null
+    }
+  }, [locationKey])
+
   function setQuery(changes: Record<string, string>) {
     const next = new URLSearchParams(params)
+    if (invalidDate) {
+      next.set('date', date)
+      next.delete('start')
+    }
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value)
       else next.delete(key)
@@ -46,7 +59,7 @@ export function BookPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!day || rig.loading || rig.error) return
+    if (submitting || !day || rig.loading || rig.error) return
 
     const minutes = Number(duration)
     // Some browsers tolerate small rounding errors when checking a number input's step.
@@ -76,20 +89,24 @@ export function BookPage() {
     setInvalidField(null)
     try {
       const booking = await api.createBooking(id, `${date}T${start}`, minutes)
+      if (activeLocation.current === null) return
+      rig.reload()
+      if (activeLocation.current !== locationKey) return
+
       setMessage({
         kind: 'ok',
         status: 201,
-        title: `Booked. ${booking.rig.name}, ${formatDay(date)}, ${timeOf(booking.start)} to ${timeOf(booking.end)}.`,
+        title: `Booked ${booking.rig.name} for ${formatDay(date)}, ${timeOf(booking.start)} to ${timeOf(booking.end)}.`,
         detail: (
           <p>
-            It is on <Link to="/bookings">your bookings page</Link>. Staff will check you in when you arrive.
+            View <Link to="/bookings">your bookings</Link>. Staff will check you in when you arrive.
           </p>
         ),
       })
       setFresh({ from: timeOf(booking.start), to: timeOf(booking.end), date })
       setQuery({ start: '' })
-      rig.reload()
     } catch (error) {
+      if (activeLocation.current !== locationKey) return
       if (error instanceof ApiError) {
         if (error.status === 401) {
           navigate(`/login?next=${encodeURIComponent(`/book/${id}?date=${date}&start=${start}`)}`)
@@ -99,14 +116,13 @@ export function BookPage() {
         setMessage({
           kind: 'error',
           status: error.status,
-          title: error.status === 409 ? 'That booking clashes.' : 'That booking is not valid.',
-          detail: <p>{error.message}</p>,
+          title: error.message,
         })
       } else {
-        setMessage({ kind: 'error', title: 'Something went wrong.', detail: <p>{String(error)}</p> })
+        setMessage({ kind: 'error', title: "Couldn't book this session. Try again." })
       }
     } finally {
-      setSubmitting(false)
+      if (activeLocation.current !== null) setSubmitting(false)
     }
   }
 
@@ -136,6 +152,7 @@ export function BookPage() {
         ) : null}
       </div>
 
+      <Notice message={invalidDate ? { kind: 'info', title: 'That link has an invalid date. Choose a date and start time to book.' } : null} />
       {rig.error ? (
         <Notice
           message={{
@@ -157,12 +174,11 @@ export function BookPage() {
               date={date}
               mode="select"
               selected={start}
+              disabled={submitting}
               onSelect={(value) => setQuery({ start: value })}
               fresh={fresh && fresh.date === date ? fresh : null}
             />
-          ) : (
-            <p className="loading">Loading the day.</p>
-          )}
+          ) : rig.loading ? <p className="loading">Loading slots…</p> : null}
           <SlotLegend />
           <h3 className="panel__subtitle">Before you book</h3>
           <ul className="rules" id="booking-rules">
@@ -179,6 +195,7 @@ export function BookPage() {
               id={ids.rig}
               value={id}
               aria-invalid={invalidField === 'rig_id'}
+              disabled={submitting}
               onChange={(event) => navigate(`/book/${event.target.value}?date=${date}${start ? `&start=${start}` : ''}`)}
             >
               {(rigs.data?.rigs ?? (current ? [current] : [])).map((option) => (
@@ -198,7 +215,11 @@ export function BookPage() {
               value={date}
               min={today}
               required
-              onChange={(event) => event.target.value && setQuery({ date: event.target.value, start: '' })}
+              disabled={submitting}
+              onChange={(event) => {
+                const value = event.currentTarget.value
+                if (isIsoDate(value)) setQuery({ date: value, start: '' })
+              }}
             />
           </div>
 
@@ -208,6 +229,7 @@ export function BookPage() {
               id={ids.start}
               value={start}
               required
+              disabled={submitting}
               aria-invalid={invalidField === 'start'}
               onChange={(event) => setQuery({ start: event.target.value })}
             >
@@ -236,6 +258,7 @@ export function BookPage() {
               max={120}
               step={30}
               required
+              disabled={submitting}
               list={`${ids.duration}-list`}
               value={duration}
               aria-invalid={invalidField === 'duration_minutes'}
@@ -254,7 +277,7 @@ export function BookPage() {
 
           <div className="actions">
             <button type="submit" className="btn btn--primary" disabled={submitting || !day || rig.loading || !!rig.error}>
-              {submitting ? 'Booking' : 'Book this session'}
+              {submitting ? 'Booking…' : 'Book this session'}
             </button>
             {!start ? <span className="hint">Choose a start time first.</span> : null}
           </div>

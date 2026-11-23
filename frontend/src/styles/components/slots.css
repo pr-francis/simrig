@@ -55,13 +55,17 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .slot--free:hover {
+  .slot--free:hover:not(:disabled) {
     background: var(--color-ink);
   }
 }
 
-.slot--free:active {
+.slot--free:active:not(:disabled) {
   transform: skewX(var(--skew)) scale(0.9);
+}
+
+.slot--free:disabled {
+  cursor: not-allowed;
 }
 
 /* The half hours of a booking just made pop into their purple, one after another. */
@@ -78,7 +82,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .slot--free:active {
+  .slot--free:active:not(:disabled) {
     transform: skewX(var(--skew));
     background: var(--color-ink-dim);
   }

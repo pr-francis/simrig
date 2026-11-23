@@ -38,19 +38,30 @@ export function isoDate(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-export function parseIsoDate(value: string): Date {
-  const [y, m, d] = value.split('-').map(Number)
-  return new Date(y, m - 1, d)
+// Date-only values have no time zone. Use UTC to keep the calendar day unchanged.
+function parseIsoDate(value: string): Date {
+  return new Date(`${value}T00:00:00Z`)
+}
+
+export function isIsoDate(value: string | null): value is string {
+  if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false
+  const date = parseIsoDate(value)
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(`${value}T`)
+}
+
+export function readQueryDate(value: string | null) {
+  const date = isIsoDate(value) ? value : null
+  return { date, invalidDate: value !== null && date === null }
 }
 
 export function addDays(value: string, days: number): string {
   const date = parseIsoDate(value)
-  date.setDate(date.getDate() + days)
-  return isoDate(date)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().split('T')[0]
 }
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-const longDayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+const longDayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 
 /** "2026-11-24" -> "Tue 24 Nov" */
 export function formatDay(value: string): string {

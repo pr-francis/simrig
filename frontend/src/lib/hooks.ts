@@ -6,27 +6,39 @@ interface LoadState<T> {
   loading: boolean
 }
 
-/**
- * Run an async loader when `deps` change, cancelling the previous request.
- * Keeps the last data while reloading so lists do not flash empty.
- */
+const loadingState = { data: null, error: null, loading: true } as const
+
+function sameDeps(previous: readonly unknown[], current: readonly unknown[]) {
+  return previous.length === current.length && previous.every((value, i) => Object.is(value, current[i]))
+}
+
+/** Keep the current result during a refresh, but never reuse it for different inputs. */
 export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, deps: readonly unknown[]) {
-  const [state, setState] = useState<LoadState<T>>({ data: null, error: null, loading: true })
+  const [request, setRequest] = useState<{ deps: readonly unknown[]; result: LoadState<T> }>({
+    deps,
+    result: loadingState,
+  })
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
-    setState((previous) => ({ ...previous, loading: true, error: null }))
+    setRequest((previous) => ({
+      deps,
+      result: sameDeps(previous.deps, deps) ? { ...previous.result, loading: true, error: null } : loadingState,
+    }))
     load(controller.signal).then(
       (data) => {
-        if (!controller.signal.aborted) setState({ data, error: null, loading: false })
+        if (!controller.signal.aborted) setRequest({ deps, result: { data, error: null, loading: false } })
       },
       (error: unknown) => {
         if (controller.signal.aborted) return
-        setState((previous) => ({
-          data: previous.data,
-          error: error instanceof Error ? error : new Error(String(error)),
-          loading: false,
+        setRequest((previous) => ({
+          deps,
+          result: {
+            data: sameDeps(previous.deps, deps) ? previous.result.data : null,
+            error: error instanceof Error ? error : new Error(String(error)),
+            loading: false,
+          },
         }))
       },
     )
@@ -35,10 +47,10 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, deps: read
   }, [...deps, version])
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])
-  return { ...state, reload }
+  const result = sameDeps(request.deps, deps) ? request.result : loadingState
+  return { ...result, reload }
 }
 
-/** Sets the document title as "<page> | SimRig". */
 /** The home page's title, as index.html also has it: the name, then what it is. */
 export const HOME_TITLE = 'SimRig: sim racing rigs by the half hour'
 

@@ -12,8 +12,7 @@ import { SetupThumb } from '../bits'
 import { SplitText } from '../SplitText'
 import { SlotLegend, SlotStrip } from '../SlotStrip'
 
-function DayBoard({ data }: { data: RigsResponse }) {
-  const phone = useMediaQuery('(max-width: 40rem)')
+function DayBoard({ data, compact }: { data: RigsResponse; compact: boolean }) {
   return (
     <ul className="day-board" data-ui>
       {data.rigs.map((rig, index) => {
@@ -38,7 +37,7 @@ function DayBoard({ data }: { data: RigsResponse }) {
               )}
               <span className="day-board__setup">{rig.status === 'maintenance' ? 'Under maintenance' : setup}</span>
             </p>
-            <SlotStrip rig={rig} date={data.date} mode={phone ? 'view' : 'link'} />
+            <SlotStrip rig={rig} date={data.date} mode={compact ? 'view' : 'link'} />
           </li>
         )
       })}
@@ -48,6 +47,7 @@ function DayBoard({ data }: { data: RigsResponse }) {
 
 export function RigsToday() {
   const today = useLoad((signal) => api.rigs({}, signal), [])
+  const compact = useMediaQuery('(max-width: 40rem)')
   return (
     <section className="screen" id="today" data-story aria-labelledby="today-title">
       <div className="wrap">
@@ -55,11 +55,11 @@ export function RigsToday() {
           <SplitText text="Rigs free today" />
         </h2>
         <p className="section-intro" data-reveal style={{ '--d': 140 } as CSSProperties}>
-          {today.data ? `${formatLongDay(today.data.date)}, open 10:00 to 22:00.` : 'Open 10:00 to 22:00.'} Pick a free
-          half hour to book that rig.
+          {today.data ? `${formatLongDay(today.data.date)}, open ${today.data.opening} to ${today.data.closing}. ` : ''}
+          {compact ? 'Tap a rig name to choose a time.' : 'Choose a free slot to book that rig.'}
         </p>
         {today.data ? (
-          <DayBoard data={today.data} />
+          <DayBoard data={today.data} compact={compact} />
         ) : today.error ? (
           <p className="board__empty">
             Today's slots did not load.{' '}

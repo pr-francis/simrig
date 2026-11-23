@@ -4,7 +4,7 @@ import { api, ApiError, type Booking, type Car, type StaffStatus, type Track } f
 import { Notice, type NoticeMessage } from '../components/Notice'
 import { DateStepper, StatusTag } from '../components/bits'
 import { useLoad, useTitle } from '../lib/hooks'
-import { formatLap, formatLongDay, parseLap, timeOf } from '../lib/format'
+import { formatLap, formatLongDay, parseLap, readQueryDate, timeOf } from '../lib/format'
 import { useToday } from '../lib/useToday'
 
 /** The only status changes staff may make, in the order the server enforces. */
@@ -132,7 +132,7 @@ function LapForm({
 export function StaffPage() {
   useTitle('Staff')
   const [params, setParams] = useSearchParams()
-  const date = params.get('date')
+  const { date, invalidDate } = readQueryDate(params.get('date'))
   const { data, error, loading, reload } = useLoad((signal) => api.bookings(date, signal), [date])
   const tracks = useLoad((signal) => api.tracks(signal), [])
   const cars = useLoad((signal) => api.cars(signal), [])
@@ -174,15 +174,16 @@ export function StaffPage() {
       <div className="filters">
         <DateStepper value={shownDate} onChange={(value) => setParams({ date: value }, { replace: true })} />
         <p className="dim" role="status" aria-live="polite">
-          {loading && !data
-            ? 'Loading the day.'
-            : `${plural(bookings.length, 'booking', 'bookings')} on ${formatLongDay(shownDate)}, with ${counts.booked} waiting and ${counts.checked_in} on track.`}
+          {data
+            ? `${plural(bookings.length, 'booking', 'bookings')} on ${formatLongDay(shownDate)}. ${counts.booked} waiting, ${counts.checked_in} checked in.`
+            : loading ? 'Loading bookings…' : null}
         </p>
       </div>
 
       <div className="stack-top">
+        <Notice message={invalidDate ? { kind: 'info', title: "That link has an invalid date. You can choose another day above." } : null} />
         <Notice message={message} />
-        {error ? <Notice message={{ kind: 'error', title: error.message }} /> : null}
+        <Notice message={error ? { kind: 'error', title: error.message } : null} />
       </div>
 
       {data && !bookings.length ? (

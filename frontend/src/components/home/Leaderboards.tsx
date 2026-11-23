@@ -72,7 +72,7 @@ function TrackTower({ track, carId, order }: { track: Track; carId: number; orde
           </table>
         </div>
       ) : (
-        <p className="board__empty">No lap here in the {data.car.name} yet. The first one sets the time to beat.</p>
+        <p className="board__empty">No laps recorded in the {data.car.name} yet.</p>
       )}
     </section>
   )
@@ -90,7 +90,7 @@ export function Leaderboards({ car }: { car: Car | null }) {
           <SplitText text={car ? `${car.name} leaderboards` : 'Leaderboards'} />
         </h2>
         <p className="section-intro" data-reveal style={{ '--d': 140 } as CSSProperties}>
-          Each player's best lap on all three circuits, and the gap to that circuit's 2025 Formula 1 pole.
+          Compare each driver's best lap with the 2025 Formula 1 pole time at the same circuit.
         </p>
         {garage && !garage.length ? (
           <p className="board__empty">There are no cars in the garage yet, so there are no leaderboards.</p>
