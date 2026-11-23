@@ -5,6 +5,7 @@ import { Notice, type NoticeMessage } from '../components/Notice'
 import { StatusTag } from '../components/bits'
 import { useLoad, useTitle } from '../lib/hooks'
 import { dateOf, formatDay, formatLap, timeOf } from '../lib/format'
+import { useMountTime } from '../lib/useToday'
 
 /** The fastest lap for each track and car across all of a player's sessions. */
 function personalBests(bookings: Booking[]): Set<number> {
@@ -47,9 +48,9 @@ export function BookingsPage() {
   const [busy, setBusy] = useState(false)
 
   const bookings = data?.bookings ?? []
-  const now = new Date()
+  const now = useMountTime()
   const isUpcoming = (b: Booking) =>
-    (b.status === 'booked' || b.status === 'checked_in') && new Date(b.end) > now
+    (b.status === 'booked' || b.status === 'checked_in') && new Date(b.end).getTime() > now
   const upcoming = bookings.filter(isUpcoming)
   const history = bookings.filter((b) => !isUpcoming(b)).reverse()
   const bests = personalBests(bookings)
@@ -78,7 +79,7 @@ export function BookingsPage() {
   }
 
   function row(booking: Booking) {
-    const cancellable = booking.status === 'booked' && new Date(booking.start) > now
+    const cancellable = booking.status === 'booked' && new Date(booking.start).getTime() > now
     return (
       <li key={booking.id} className="booking">
         <div className="booking__when">

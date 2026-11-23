@@ -5,7 +5,8 @@ import { SlotLegend, SlotStrip } from '../components/SlotStrip'
 import { DateStepper } from '../components/bits'
 import { Notice } from '../components/Notice'
 import { useLoad, useTitle } from '../lib/hooks'
-import { formatLongDay, isoDate, SETUP_LABELS } from '../lib/format'
+import { formatLongDay, SETUP_LABELS } from '../lib/format'
+import { useToday } from '../lib/useToday'
 
 const SETUP_OPTIONS: { value: Setup | ''; label: string }[] = [
   { value: '', label: 'All' },
@@ -53,9 +54,10 @@ export function RigsPage() {
   const vr = params.get('vr') === '1'
   const date = params.get('date')
   const setupName = useId()
+  const today = useToday()
 
   const { data, error, loading } = useLoad((signal) => api.rigs({ setup, vr, date }, signal), [setup, vr, date])
-  const shownDate = data?.date ?? date ?? isoDate(new Date())
+  const shownDate = data?.date ?? date ?? today
 
   function update(changes: { setup?: Setup | null; vr?: boolean; date?: string }) {
     const next = new URLSearchParams(params)
@@ -103,7 +105,7 @@ export function RigsPage() {
           <input type="checkbox" checked={vr} onChange={(event) => update({ vr: event.target.checked })} />
           VR headset available
         </label>
-        <DateStepper value={shownDate} onChange={(value) => update({ date: value })} min={isoDate(new Date())} />
+        <DateStepper value={shownDate} onChange={(value) => update({ date: value })} min={today} />
       </form>
 
       <div className="rigs-status">

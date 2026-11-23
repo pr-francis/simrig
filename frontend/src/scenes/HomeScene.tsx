@@ -25,6 +25,12 @@ const BASE_DISTANCE = 10.4
 const FLOOR_LIGHT = 70 // 0-255: brightness of the floor's own flat environment
 const INITIAL_AZIMUTH = 0.9 // radians around the car from its nose: front three-quarter
 
+/** Camera distance that keeps the whole car in frame at this aspect ratio. */
+function cameraDistance(width: number, height: number): number {
+  const aspect = width / height
+  return aspect >= 1.2 ? BASE_DISTANCE : BASE_DISTANCE * Math.min(2.2, 1.3 / aspect)
+}
+
 /** Keep the whole car in frame on any aspect ratio, and shift it clear of the hero text. */
 function Framing() {
   const camera = useThree((state) => state.camera)
@@ -34,9 +40,8 @@ function Framing() {
 
   useLayoutEffect(() => {
     const target = new Vector3(...TARGET)
-    const aspect = size.width / size.height
     const wide = size.width >= 900
-    const distance = aspect >= 1.2 ? BASE_DISTANCE : BASE_DISTANCE * Math.min(2.2, 1.3 / aspect)
+    const distance = cameraDistance(size.width, size.height)
 
     // Keep the angle the visitor has turned to; start from a front three-quarter view.
     const current = new Spherical().setFromVector3(camera.position.clone().sub(target))
@@ -67,7 +72,10 @@ export default function HomeScene() {
   const paint = useStore((state) => state.paint)
   const setSceneReady = useStore((state) => state.setSceneReady)
   const controls = useRef<OrbitControlsImpl>(null)
-  const narrow = useThree((state) => state.size.width < 640)
+  const size = useThree((state) => state.size)
+  const narrow = size.width < 640
+  // Fog starts just behind the car, so it fades the floor into the page but never the car.
+  const fogNear = cameraDistance(size.width, size.height) + 4
   const colours = useMemo(
     () => ({ pit: cssVar('--color-pit', '#050608'), floor: cssVar('--color-monitor-hi', '#141a22') }),
     [],
@@ -97,7 +105,7 @@ export default function HomeScene() {
 
   return (
     <>
-      <fog attach="fog" args={[colours.pit, 11, 26]} />
+      <fog attach="fog" args={[colours.pit, fogNear, fogNear + 15]} />
 
       <Environment files={STUDIO_HDR} environmentIntensity={0.9} resolution={256}>
         <Lightformer form="rect" intensity={3} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[12, 1.4, 1]} />

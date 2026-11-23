@@ -1,6 +1,6 @@
 /** Fetch and decode the home scene's assets early, e.g. while the start lights run. */
 import { useEnvironment } from '@react-three/drei'
-import { preloadCar } from './models/CarModel'
+import { preloadCar } from './models/car'
 
 export const STUDIO_HDR = '/env/studio.hdr'
 

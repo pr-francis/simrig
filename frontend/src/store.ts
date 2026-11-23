@@ -58,7 +58,7 @@ interface AppState {
   autoRotate: boolean
   setAutoRotate: (value: boolean) => void
 
-  /** car paint from cars.palette, as a hex colour; null keeps the model's own paint */
+  /** car paint from cars.palette, as a hex colour; null until a swatch is chosen */
   paint: string | null
   setPaint: (hex: string | null) => void
 

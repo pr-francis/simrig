@@ -75,10 +75,9 @@ export default function App() {
   // The canvas mounts with the first scene route and then stays for the session. While
   // the start lights run it waits, so compiling shaders cannot stall the lights, but the
   // car and the studio light download in the background.
-  const [canvasMounted, setCanvasMounted] = useState(sceneKey !== null && !showIntro)
-  useEffect(() => {
-    if (sceneKey !== null && !showIntro) setCanvasMounted(true)
-  }, [sceneKey, showIntro])
+  const wantsCanvas = sceneKey !== null && !showIntro
+  const [canvasMounted, setCanvasMounted] = useState(wantsCanvas)
+  if (wantsCanvas && !canvasMounted) setCanvasMounted(true) // derived during render, no effect needed
   useEffect(() => {
     if (showIntro && webgl) void import('./scenes/preload').then((module) => module.preloadHomeScene())
   }, [showIntro, webgl])

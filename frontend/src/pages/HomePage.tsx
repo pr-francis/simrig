@@ -56,7 +56,7 @@ function SceneControls({ car }: { car: Car | undefined }) {
                 aria-pressed={pressed}
                 aria-label={name}
                 title={name}
-                onClick={() => setPaint(index === 0 ? null : hex)}
+                onClick={() => setPaint(hex)}
               />
             )
           })}

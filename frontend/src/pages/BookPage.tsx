@@ -4,7 +4,8 @@ import { api, ApiError } from '../api'
 import { SlotLegend, SlotStrip } from '../components/SlotStrip'
 import { Notice, type NoticeMessage } from '../components/Notice'
 import { useLoad, useTitle } from '../lib/hooks'
-import { formatDay, isoDate, SETUP_LABELS, SLOT_LABELS, timeOf } from '../lib/format'
+import { formatDay, SETUP_LABELS, SLOT_LABELS, timeOf } from '../lib/format'
+import { useToday } from '../lib/useToday'
 
 const DURATIONS = [30, 60, 90, 120]
 
@@ -13,7 +14,8 @@ export function BookPage() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const id = Number(rigId)
-  const date = params.get('date') ?? isoDate(new Date())
+  const today = useToday()
+  const date = params.get('date') ?? today
   const start = params.get('start') ?? ''
 
   const [duration, setDuration] = useState('60')
@@ -163,7 +165,7 @@ export function BookPage() {
               id={ids.date}
               type="date"
               value={date}
-              min={isoDate(new Date())}
+              min={today}
               onChange={(event) => event.target.value && setQuery({ date: event.target.value, start: '' })}
             />
           </div>

@@ -4,7 +4,8 @@ import { api, ApiError, type Booking, type Car, type StaffStatus, type Track } f
 import { Notice, type NoticeMessage } from '../components/Notice'
 import { DateStepper, StatusTag } from '../components/bits'
 import { useLoad, useTitle } from '../lib/hooks'
-import { formatLap, formatLongDay, isoDate, parseLap, timeOf } from '../lib/format'
+import { formatLap, formatLongDay, parseLap, timeOf } from '../lib/format'
+import { useToday } from '../lib/useToday'
 
 /** The only status changes staff may make, in the order the server enforces. */
 const NEXT_ACTIONS: Record<string, { status: StaffStatus; label: string }[]> = {
@@ -120,7 +121,8 @@ export function StaffPage() {
   const cars = useLoad((signal) => api.cars(signal), [])
   const [message, setMessage] = useState<NoticeMessage | null>(null)
   const [busy, setBusy] = useState<number | null>(null)
-  const shownDate = data?.date ?? date ?? isoDate(new Date())
+  const today = useToday()
+  const shownDate = data?.date ?? date ?? today
   const bookings = data?.bookings ?? []
 
   async function changeStatus(booking: Booking, status: StaffStatus, label: string) {

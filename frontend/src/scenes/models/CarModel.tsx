@@ -8,17 +8,15 @@ Model: "Car Concept" by Eric Chadwick, Darmstadt Graphics Group, CC-BY 4.0,
 via the Khronos glTF Sample Assets, with the Khronos and 3D Commerce logos removed.
 See docs/ASSETS.md.
 */
-import { useLayoutEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
-import { useThree, type ThreeElements } from '@react-three/fiber'
+import type { ThreeElements } from '@react-three/fiber'
 import type { GLTF } from 'three-stdlib'
+import { CAR_URL, PAINT_MATERIAL } from './car'
 
-export const CAR_URL = '/models/car.glb'
 /** Dark tint for the glass, so the cabin reads as a silhouette like a real car's. */
 const TINT = '#06080b'
-/** The body colour the palette swatches repaint. */
-export const PAINT_MATERIAL = 'Paint 1 Carmine'
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -73,46 +71,32 @@ type GLTFResult = GLTF & {
 }
 
 type CarModelProps = ThreeElements['group'] & {
-  /** hex colour for the body paint; undefined keeps the model's own carmine */
+  /** hex colour for the body paint from cars.palette; null keeps the model's own carmine */
   paint?: string | null
 }
 
 export function CarModel({ paint, ...props }: CarModelProps) {
   const { nodes, materials } = useGLTF(CAR_URL, false, true) as unknown as GLTFResult
-  const invalidate = useThree((state) => state.invalidate)
-  const originalPaint = useMemo(() => materials[PAINT_MATERIAL].color.clone(), [materials])
 
-  useLayoutEffect(() => {
-    // Swap transmission glass for plain transparent glass: it looks the same at this
-    // distance and saves the extra render pass that transmission needs every frame.
-    const glass = materials.Glass
-    glass.transmission = 0
-    glass.transparent = true
-    glass.color.set(TINT)
-    glass.opacity = 0.78
-    glass.metalness = 0.2
-    glass.roughness = 0.03
-    glass.depthWrite = false
-    glass.needsUpdate = true
-    // Fog only fades the floor into the page; the car stays crisp at any distance.
-    for (const material of Object.values(materials)) {
-      material.fog = false
-      material.needsUpdate = true
-    }
-    invalidate()
-  }, [materials, invalidate])
-
-  useLayoutEffect(() => {
-    const body = materials[PAINT_MATERIAL]
-    if (paint) body.color.set(paint)
-    else body.color.copy(originalPaint)
-    invalidate() // the canvas only redraws on demand under reduced motion
-  }, [materials, paint, originalPaint, invalidate])
+  // Plain transparent glass instead of transmission glass: it looks the same at this
+  // distance and saves the extra render pass that transmission needs every frame.
+  const glass = useMemo(() => {
+    const material = materials.Glass.clone()
+    material.transmission = 0
+    material.transparent = true
+    material.color.set(TINT)
+    material.opacity = 0.78
+    material.metalness = 0.2
+    material.roughness = 0.03
+    material.depthWrite = false
+    return material
+  }, [materials])
+  useEffect(() => () => glass.dispose(), [glass])
 
   return (
     <group {...props} dispose={null}>
       <mesh geometry={nodes.BodyUnderside.geometry} material={materials.Mechanical} position={[0, 0.522, 0.248]} rotation={[-Math.PI / 2, 0, 0]} scale={2.142} />
-      <mesh geometry={nodes.BodyWindshield.geometry} material={materials.Glass} position={[0, 0.979, 0.025]} rotation={[-Math.PI / 2, 0, 0]} scale={1.654} />
+      <mesh geometry={nodes.BodyWindshield.geometry} material={glass} position={[0, 0.979, 0.025]} rotation={[-Math.PI / 2, 0, 0]} scale={1.654} />
       <mesh geometry={nodes.BodyWindshieldGasket.geometry} material={nodes.BodyWindshieldGasket.material} position={[0, 0.615, 0.25]} rotation={[-Math.PI / 2, 0, 0]} scale={2.144} />
       <mesh geometry={nodes.InteriorDashMid.geometry} material={materials['Interior 1']} position={[0, 0.62, -0.029]} rotation={[-Math.PI / 2, 0, 0]} scale={1.837} />
       <mesh geometry={nodes.InteriorDashSides.geometry} material={materials['Interior 3 Carmine']} position={[0, 0.588, 0.199]} rotation={[-Math.PI / 2, 0, 0]} scale={1.544} />
@@ -123,7 +107,7 @@ export function CarModel({ paint, ...props }: CarModelProps) {
       <mesh geometry={nodes.InteriorSteeringDash.geometry} material={materials.Dashboard} position={[-0.006, 0.743, 1.387]} rotation={[-Math.PI / 2, 0, 0]} scale={0.207} />
       <mesh geometry={nodes.License_Plate.geometry} material={materials.License} position={[0, 0.315, -1.9]} rotation={[-Math.PI / 2, 0, 0]} scale={0.179} />
       <mesh geometry={nodes.BodyRoofPanel.geometry} material={materials['Paint 2 Carmine']} position={[0, 0.628, 0.23]} rotation={[-Math.PI / 2, 0, 0]} scale={2.168} />
-      <mesh geometry={nodes.BodyRearPanelsColor1.geometry} material={materials['Paint 1 Carmine']} position={[0, 0.626, 0.238]} rotation={[-Math.PI / 2, 0, 0]} scale={2.179} />
+      <mesh geometry={nodes.BodyRearPanelsColor1.geometry} material={materials[PAINT_MATERIAL]} material-color={paint ?? undefined} position={[0, 0.626, 0.238]} rotation={[-Math.PI / 2, 0, 0]} scale={2.179} />
       <mesh geometry={nodes.BodyTurnsignalsRear.geometry} material={materials.Signallight} position={[0, 0.983, -1.355]} rotation={[-Math.PI / 2, 0, 0]} scale={0.833} />
       <mesh geometry={nodes.BodyTaillights.geometry} material={materials.Brakelight} position={[0, 0.964, -1.575]} rotation={[-Math.PI / 2, 0, 0]} scale={0.639} />
       <mesh geometry={nodes.BodyHeadlights.geometry} material={materials.Headlight} position={[0, 0.656, 2.181]} rotation={[-Math.PI / 2, 0, 0]} scale={0.805} />
@@ -140,9 +124,4 @@ export function CarModel({ paint, ...props }: CarModelProps) {
       </group>
     </group>
   )
-}
-
-/** Start downloading the car before the scene mounts (e.g. while the start lights run). */
-export function preloadCar() {
-  useGLTF.preload(CAR_URL, false, true)
 }
