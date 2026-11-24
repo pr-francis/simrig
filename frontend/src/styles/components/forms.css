@@ -46,9 +46,11 @@ input[type='checkbox'] {
   accent-color: var(--color-pb);
 }
 
-input:hover,
-select:hover {
-  border-color: var(--color-ink-dim);
+@media (hover: hover) and (pointer: fine) {
+  input:hover,
+  select:hover {
+    border-color: var(--color-ink-dim);
+  }
 }
 
 input[aria-invalid='true'],

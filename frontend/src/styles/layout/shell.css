@@ -76,7 +76,7 @@ body:has(.off-track) .page-backdrop {
 .site-footer {
   position: relative;
   z-index: var(--layer-content);
-  padding: var(--space-6) var(--gutter);
+  padding: var(--space-6) var(--gutter) calc(var(--space-6) + var(--safe-bottom));
   border-top: var(--rule);
   background: var(--color-pit);
   color: var(--color-ink-dim);

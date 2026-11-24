@@ -2,14 +2,15 @@
 
 The folders follow the four groups the project rules ask for (UI, HTTP and validation,
 quality, and security).
-The files here were produced in the build workspace (headless Chrome with software WebGL,
-Flask serving the production build). Re-run the same steps on the demo laptop with Wi-Fi off
+The files here were produced in the build workspace, with Flask serving the production build.
+The screenshots come from `node scripts/screenshots.mjs` (headless Chromium on the laptop's GPU,
+a throwaway copy of the seed database). Re-run the same steps on the demo laptop with Wi-Fi off
 and replace them with your own before submitting.
 
 | Folder or file | What it shows | How to reproduce |
 | --- | --- | --- |
 | `REPORT.md` and `http/` | 26 checks from the demo checklist, covering J1 filters and the leaderboard, J2 201/400/409 with database row counts, persistence across a real server restart, J3 403 and 409 with stored status before and after, lap entry, and the security controls | `python scripts/evidence_run.py before-restart`, restart Flask, `python scripts/evidence_run.py after-restart` |
-| `ui/` | Every journey step at 1440 px, with the booking form (201, 400, 409), the staff page after a lap and the player's bookings also at 390 px (`-390` files); the filtered rigs page, empty state and leaderboard at both widths; the home garage, the no-WebGL poster, credits, and the staff page refusing a player; the liquid-glass top bar over the home hero (and its bend in Chromium and in Firefox, `topbar-bend-*`), for a visitor and for a logged-in player at both widths (`topbar-*`), the 404 page at both widths (`not-found-*`) and the SR favicon (`favicon-sr.png`) | Chrome DevTools device toolbar at 390 and 1440 px |
+| `ui/` | Every journey step at 1440 px, with the booking form (201, 400, 409), the staff page after a lap and the player's bookings also at 390 px (`-390` files); the filtered rigs page, empty state and leaderboard at both widths; the home page's welcome screen, two of its sections with the race (`home-race-*`, `home-board-1440`), the no-WebGL version, credits, and the staff page refusing a player; the liquid-glass top bar over the home page (and its bend in Chromium and in Firefox, `topbar-bend-*`), for a visitor and for a logged-in player at both widths (`topbar-*`), the 404 page at both widths (`not-found-*`) and the SR favicon (`favicon-sr.png`). The 400 is sent with its duration changed on the way to the server, as a client that skips the form's own choices would send it | `node scripts/screenshots.mjs` after `npm --prefix frontend run build`, or Chrome DevTools' device toolbar at 390 and 1440 px |
 | `quality/pytest-output.txt` | All 176 tests passing, one line per test | `python -m pytest -v` |
 | `quality/axe-summary.txt`, `quality/axe-results.json` | axe-core WCAG 2.1 A/AA and best-practice rules on every page at 390 and 1440 px, with no violations | axe DevTools extension, or Lighthouse's accessibility audit |
 | `quality/build-output.txt` | The production build and its chunk sizes (three.js loads in its own chunk) | `npm --prefix frontend run build` |

@@ -1,5 +1,7 @@
 # Where things live, and how to debug them
 
+`run.py` at the root sets everything up and runs it (`python3 run.py`, see the README).
+
 One file holds one part of the app, named for what it is. This page maps the parts and
 says where to look first when something goes wrong.
 

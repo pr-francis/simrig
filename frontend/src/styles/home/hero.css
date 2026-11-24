@@ -269,6 +269,13 @@ html[data-race] .hero__row--big {
     text-transform: uppercase;
   }
 
+  /* With the race on, the leader's caption takes the bottom right; the cue moves to the middle. */
+  html[data-race] .hero__cue {
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+
   .hero__cue-line {
     width: 1px;
     height: 2.25rem;
