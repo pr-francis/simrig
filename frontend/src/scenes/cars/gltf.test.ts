@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Box3, BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Texture, Vector3 } from 'three'
+import { Box3, BoxGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Texture, Vector3 } from 'three'
 import { adaptGltf, CAR_LENGTH, parseModelPath } from './gltf.ts'
 import { finishWindowGlass, isWindowGlass } from './glassFinish.ts'
 
@@ -239,4 +239,23 @@ test('the model adapter converts only cabin glass and reports it', () => {
   assert.equal(glass.transmission, 0)
   assert.equal(glass.depthWrite, false)
   assert.match(adapted.report, /forward IBL glass on 1 window material/)
+})
+
+test('lamp lenses lose transmission, so the scene is drawn once a frame, and keep their tint', () => {
+  const source = standIn()
+  const lens = new MeshPhysicalMaterial({
+    name: 'red_glass', color: '#800000', transmission: 0.94, transparent: true, opacity: 0.25, side: DoubleSide,
+  })
+  const tail = part('Tail', 'red_glass', [0.3, 0.1, 0.05], [0, 0.9, -2.2])
+  tail.material = lens
+  source.add(tail)
+  const adapted = adaptGltf(source, parseModelPath('/m.glb').options)
+  const finished = (adapted.car.root.getObjectByName('Tail') as Mesh).material as MeshPhysicalMaterial
+  assert.equal(finished.transmission, 0)
+  assert.equal(finished.transparent, true)
+  assert.equal(finished.opacity, 0.25)
+  assert.equal(finished.color.getHexString(), lens.color.getHexString())
+  assert.equal(finished.forceSinglePass, true, 'a blended double-sided part is drawn in one pass')
+  assert.equal(lens.transmission, 0.94, 'the cached source remains untouched')
+  assert.match(adapted.report, /lenses without transmission on 1 material/)
 })

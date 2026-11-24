@@ -22,19 +22,22 @@ import {
   Box3,
   type BufferGeometry,
   Color,
+  DoubleSide,
   Group,
   Matrix4,
   Vector3,
   type InstancedMesh,
+  type Line,
   type Material,
   type Mesh,
+  type MeshPhysicalMaterial,
   type MeshStandardMaterial,
   type Object3D,
   type Texture,
 } from 'three'
 import type { BuiltCar } from './design'
 import type { CarMaterials } from './materials'
-import { finishWindowGlass, isWindowGlass } from './glassFinish.ts'
+import { finishLens, finishWindowGlass, isTransmissiveLens, isWindowGlass } from './glassFinish.ts'
 import { rigImportedWheels } from './importedWheels.ts'
 import { finishModelPaint, type PaintFinish } from './paintFinish.ts'
 
@@ -180,15 +183,32 @@ export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint:
   const lit: MeshStandardMaterial[] = []
   const paints: MeshStandardMaterial[] = []
   let windows = 0
+  let lenses = 0
   const owned: Material[] = []
   const { finish } = options
   model.traverse((object) => {
     const mesh = object as Mesh
+    const line = object as Line
+    if (line.isLine && !Array.isArray(line.material) && line.material.transparent && line.material.side === DoubleSide) {
+      // Outlines that come with a model: an own copy drawn in one pass, as below.
+      line.material = line.material.clone()
+      line.material.forceSinglePass = true
+      owned.push(line.material)
+    }
     if (!mesh.isMesh) return
     const copy = (material: Material) => {
       const paint = isStandard(material) && material.name.toLowerCase().includes(options.paint) ? material : null
       const window = isStandard(material) && isWindowGlass(material)
-      const clone = window ? finishWindowGlass(material) : paint && finish ? finishModelPaint(paint, finish) : material.clone()
+      const lens = !window && isStandard(material) && isTransmissiveLens(material)
+      const clone = window
+        ? finishWindowGlass(material)
+        : lens
+          ? finishLens(material as MeshPhysicalMaterial)
+          : paint && finish ? finishModelPaint(paint, finish) : material.clone()
+      if (lens) lenses += 1
+      // A blended, double-sided material makes three.js draw it twice a frame (back faces, then
+      // front) and recompile-check it before each pass. One pass draws both faces.
+      if (clone.transparent && clone.side === DoubleSide) clone.forceSinglePass = true
       owned.push(clone)
       if (isStandard(clone)) {
         lit.push(clone)
@@ -253,6 +273,7 @@ export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint:
           `(its materials: ${names.slice(0, 12).join(', ')}${names.length > 12 ? ', ...' : ''}; pick one with #paint=<name>)`,
   )
   if (windows) lines.push(`forward IBL glass on ${windows} window material(s)`)
+  if (lenses) lines.push(`lenses without transmission on ${lenses} material(s), so the scene is drawn once a frame`)
 
   const root = new Group()
   root.name = 'car:model'

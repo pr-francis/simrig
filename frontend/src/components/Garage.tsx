@@ -1,6 +1,7 @@
 /**
  * The garage controls beside the scroll story: the paints of the car on screen, and its
- * name. The car itself changes by scrolling (lib/story.ts), so there is no picker.
+ * name. The leader changes by scrolling (lib/story.ts) or by pressing a car on the road, so
+ * there is no picker.
  */
 import { type CSSProperties } from 'react'
 import type { Car } from '../api'

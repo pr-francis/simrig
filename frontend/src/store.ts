@@ -44,6 +44,8 @@ interface AppState {
   storyCar: number | null
   /** the story has moved to another section (set by the scroll listener in lib/story.ts) */
   setStory: (section: number, car: number | null) => void
+  /** a car took the lead without the story moving (the visitor pressed it) */
+  setLeader: (car: number) => void
   /** chosen swatch per car id, an index into the car's palette */
   paints: Record<number, number>
   setPaint: (carId: number, index: number) => void
@@ -86,6 +88,8 @@ export const useStore = create<AppState>()((set) => ({
       storyCar,
       carId: storyCar === null ? null : (state.garage?.[storyCar]?.id ?? null),
     })),
+  setLeader: (storyCar) =>
+    set((state) => ({ storyCar, carId: state.garage?.[storyCar]?.id ?? null })),
   paints: {},
   setPaint: (carId, index) => set((state) => ({ paints: { ...state.paints, [carId]: index } })),
   paintable: {},

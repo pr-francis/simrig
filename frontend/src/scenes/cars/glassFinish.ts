@@ -67,3 +67,26 @@ export function finishWindowGlass(material: MeshStandardMaterial): MeshPhysicalM
   glass.needsUpdate = true
   return glass
 }
+
+/**
+ * Lamp lenses and other see-through parts that are not cabin glass. three.js draws the
+ * whole scene a second time, every frame, for any material with transmission, only so these
+ * lenses can show a refracted copy of what lies behind them. On the race strip they are a
+ * few pixels across. They are already blended (alphaMode BLEND), so with transmission off
+ * they still show the lamp behind them through their tint, in the car's own pass; side by
+ * side, still frames differ in a few dozen pixels, by a few percent.
+ */
+export function isTransmissiveLens(material: MeshStandardMaterial): boolean {
+  const physical = material as MeshPhysicalMaterial
+  return physical.isMeshPhysicalMaterial === true && physical.transmission > 0 && material.transparent
+}
+
+export function finishLens(material: MeshPhysicalMaterial): MeshPhysicalMaterial {
+  const lens = material.clone()
+  lens.transmission = 0
+  lens.transmissionMap = null
+  lens.thickness = 0
+  lens.thicknessMap = null
+  lens.needsUpdate = true
+  return lens
+}
