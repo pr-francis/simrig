@@ -1,8 +1,8 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { AdditiveBlending, DoubleSide, MathUtils, OrthographicCamera, ShaderMaterial, type Group, type Mesh } from 'three'
+import { AdditiveBlending, Box3, DoubleSide, MathUtils, OrthographicCamera, Raycaster, ShaderMaterial, Vector2, Vector3, type Group, type Mesh } from 'three'
 import type { Car } from '../api'
-import { raceLeader, story, subscribeStory } from '../lib/story'
+import { INTERACTIVE, raceLeader, story, subscribeStory, takeLead } from '../lib/story'
 import { useStore } from '../store'
 import { CAR_LENGTH, parseModelPath } from './cars/gltf'
 import { StudioLighting } from './garage/StudioLighting'
@@ -13,33 +13,24 @@ const FORWARD = Math.PI / 2 // Cars point down the road's +x axis.
 const ROAD_SPEED = 25 // metres per second
 const TAIL_LIGHTS = [-0.65, 0.65]
 
-function raceOrders(count: number) {
-  const grid = Array.from({ length: count }, (_, index) => index)
-  const orders: number[][] = []
-  for (let section = 0; section <= 4; section++) {
-    const leader = raceLeader(section, count)
-    if (leader === null) break
-    const order = (orders.at(-1) ?? grid).slice()
-    const place = order.indexOf(leader)
-    order[place] = order[0]
-    order[0] = leader
-    orders.push(order)
-  }
-  return orders
-}
+/** The new leader pulls ahead until it is within this many places of the front. */
+const OVERTAKE_RANKS = 1
 
 function Raceway({ cars }: { cars: Car[] }) {
   const reduced = useStore((state) => state.reducedMotion)
   const invalidate = useThree((state) => state.invalidate)
   const camera = useThree((state) => state.camera)
+  const canvas = useThree((state) => state.gl.domElement)
   const size = useThree((state) => state.size)
   const carsRef = useRef<(Group | null)[]>([])
   const tailsRef = useRef<(Mesh | null)[]>([])
   const roadMaterial = useRef<ShaderMaterial>(null)
   const time = useRef(0)
-  const position = useRef(reduced ? Math.round(story.section) : story.section)
-  const direction = useRef(1)
-  const orders = useMemo(() => raceOrders(cars.length), [cars.length])
+  const hitsRef = useRef<(Group | null)[]>([])
+  // Where each car is on the road, in places from the front. It follows the car's place in
+  // story.order, so a car that takes the lead drives up the field and the rest give way.
+  const ranks = useRef<number[]>([])
+  const surges = useRef<number[]>([])
   const drives = useMemo<RaceDrive[]>(() => cars.map(() => ({ speed: 0 })), [cars])
   const lengths = useMemo(() => cars.map((car) =>
     car.model_path ? parseModelPath(car.model_path).options.length : CAR_LENGTH), [cars])
@@ -65,9 +56,85 @@ function Raceway({ cars }: { cars: Car[] }) {
     }
   }, [invalidate])
 
+  // Pressing a car puts it in the lead. The canvas lets the page's own clicks through, so the
+  // press is found by testing the pointer against each car's bounding box.
+  useEffect(() => {
+    const root = document.documentElement
+    const ray = new Raycaster()
+    const box = new Box3()
+    const point = new Vector3()
+    const ndc = new Vector2()
+    let frame = 0
+    let hover: { x: number; y: number; target: EventTarget | null } | null = null
+    // The canvas is fixed to the foot of the viewport, so its box changes only with the window.
+    // Measured then, never while the pointer moves: reading it after the page's own pointer
+    // effects have written their styles would force a style and layout pass every frame.
+    let rect = canvas.getBoundingClientRect()
+    const measure = () => {
+      rect = canvas.getBoundingClientRect()
+    }
+    const resized = new ResizeObserver(measure)
+    resized.observe(canvas)
+    window.addEventListener('resize', measure)
+
+    function carAt(x: number, y: number, target: EventTarget | null): number | null {
+      if (story.finish >= 0.5 || !(target instanceof Element) || target.closest(INTERACTIVE)) return null
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null
+      ndc.set(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1)
+      ray.setFromCamera(ndc, camera)
+      let nearest: number | null = null
+      let distance = Infinity
+      hitsRef.current.forEach((group, index) => {
+        if (!group) return
+        box.setFromObject(group)
+        if (box.isEmpty() || !ray.ray.intersectBox(box, point)) return
+        const away = point.distanceTo(ray.ray.origin)
+        if (away < distance) {
+          distance = away
+          nearest = index
+        }
+      })
+      return nearest
+    }
+    function settle() {
+      frame = 0
+      if (hover) root.toggleAttribute('data-car', carAt(hover.x, hover.y, hover.target) !== null)
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerType === 'touch') return
+      hover = { x: event.clientX, y: event.clientY, target: event.target }
+      if (!frame) frame = requestAnimationFrame(settle)
+    }
+    function press(event: MouseEvent) {
+      const car = carAt(event.clientX, event.clientY, event.target)
+      if (car === null || story.order[0] === car) return
+      takeLead(car, cars.length)
+      useStore.getState().setLeader(car)
+    }
+    function leave() {
+      hover = null
+      root.removeAttribute('data-car')
+    }
+
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('click', press)
+    root.addEventListener('pointerleave', leave)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      resized.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('click', press)
+      root.removeEventListener('pointerleave', leave)
+      root.removeAttribute('data-car')
+    }
+  }, [camera, canvas, cars.length])
+
   useLayoutEffect(() => {
     if (!(camera instanceof OrthographicCamera)) return
     Object.assign(camera, { left: -width / 2, right: width / 2, top: height / 2, bottom: -height / 2 })
+    // The bundled model files have the triangles this view never sees cut out
+    // (scripts/cull_hidden): if its direction changes, cut them again from the originals.
     camera.position.set(0, 8.4, 16)
     camera.lookAt(0, 0.65, 0.15)
     camera.updateProjectionMatrix()
@@ -81,29 +148,20 @@ function Raceway({ cars }: { cars: Car[] }) {
       time.current += dt
       if (roadMaterial.current) roadMaterial.current.uniforms.travel.value = (time.current * ROAD_SPEED) % ROAD_REPEAT
     }
-    const target = Math.min(orders.length - 1, story.section)
-    const previous = position.current
-    if (reduced || story.finish >= 1 || Math.abs(target - previous) < 0.001) {
-      position.current = reduced ? Math.round(target) : target
-    } else {
-      position.current = MathUtils.damp(previous, target, 10, dt)
-    }
-    const progress = position.current
-    if (Math.abs(progress - previous) > 0.001) direction.current = Math.sign(progress - previous)
-    const section = Math.floor(progress)
-    const from = orders[section]
-    const to = orders[section + 1] ?? from
-    const fraction = progress - section
-    const pass = MathUtils.smoothstep(fraction, 0, 1)
-    const challenger = direction.current > 0 ? to[0] : from[0]
-    const boost = running && from[0] !== to[0] ? Math.sin(fraction * Math.PI) ** 1.6 : 0
+    if (story.order.length !== cars.length) takeLead(raceLeader(Math.round(story.section), cars.length) ?? 0, cars.length)
+    const snap = reduced || story.finish >= 1 || document.hidden
 
     cars.forEach((_, index) => {
       const car = carsRef.current[index]
       if (!car) return
-      const rank = MathUtils.lerp(from.indexOf(index), to.indexOf(index), pass)
+      const place = story.order.indexOf(index)
+      const rank = snap || ranks.current[index] === undefined ? place : MathUtils.damp(ranks.current[index], place, 4.5, dt)
+      ranks.current[index] = Math.abs(rank - place) < 0.002 ? place : rank
+      // The car taking the lead pulls ahead while it is still passing others.
+      const wanted = running && place === 0 ? Math.min(1, (rank - place) / OVERTAKE_RANKS) : 0
+      const surge = snap ? 0 : MathUtils.damp(surges.current[index] ?? 0, wanted, 9, dt)
+      surges.current[index] = surge
       const spread = cars.length > 1 ? rank / (cars.length - 1) : 0.37
-      const surge = index === challenger ? boost : 0
       const drift = running ? Math.sin(time.current * 1.55 + index * 2.1) : 0
       car.position.set(width * (0.34 - spread * 0.59) + drift * 0.14, 0, (index - (cars.length - 1) / 2) * laneSpacing)
       drives[index].speed = running ? ROAD_SPEED + surge * 9 : 0
@@ -138,7 +196,9 @@ function Raceway({ cars }: { cars: Car[] }) {
       {cars.map((car, index) => (
         <group key={car.id} rotation-y={FORWARD} ref={(group) => { carsRef.current[index] = group }}>
           <Suspense fallback={null}>
-            <RaceCar car={car} drive={drives[index]} />
+            <group ref={(group) => { hitsRef.current[index] = group }}>
+              <RaceCar car={car} drive={drives[index]} />
+            </group>
             <mesh rotation-x={-Math.PI / 2} position-y={0.008} renderOrder={-1}>
               <planeGeometry args={[2.9, lengths[index] + 0.8]} />
               <shaderMaterial vertexShader={planeVertex} fragmentShader={shadowFragment} transparent depthWrite={false} />

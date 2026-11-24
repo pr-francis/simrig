@@ -37,16 +37,18 @@ what was changed, such as compression) and a line in the 3D cars section of `/cr
 All four of the seed's cars use model files, shown one per section of the home page. All are
 Sketchfab downloads whose licence and author are recorded in the file's own metadata. Each was
 compressed with glTF Transform (command in `docs/CAR_MODELS.md`: meshopt geometry, WebP
-textures at 2048 px at most), and nothing else was changed in the file. The Porsche's paint
+textures at 2048 px at most). Then the triangles the race camera can never see were cut out
+with `scripts/cull_hidden` (453,755 triangles across the four cars down to 184,850); vertices,
+textures and materials are byte for byte as before, and the race draws the same pixels. The Porsche's paint
 was authored flat black, so the seed gives it a silver, carmine and basalt palette. The app
 applies the bundled paint and glass presets at render time, as described in `docs/CAR_MODELS.md`.
 
 | File | Car in the seed | Source and author | Licence | How it was made |
 | --- | --- | --- | --- | --- |
-| `2004_porsche_carrera_gt.glb` | Porsche Carrera GT | [2004 Porsche Carrera GT](https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058) by Ddiaz Design | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | Compressed, 18.1 MB to 2.5 MB |
-| `2005_pagani_zonda_f.glb` | Pagani Zonda F | [2005 Pagani Zonda F](https://sketchfab.com/3d-models/2005-pagani-zonda-f-708ee246211244a88aa3c36f0f21f4df) by Ddiaz Design | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) | Compressed, 3.5 MB to 0.9 MB |
-| `2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb` | BMW M3 GTR | [2005 BMW M3 E46 GTR - NFS Most Wanted](https://sketchfab.com/3d-models/2005-bmw-m3-e46-gtr-nfs-most-wanted-2999936a393340c0a389c6bd31961a63) by Ddiaz Design | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) | Compressed, 6.0 MB to 1.1 MB |
-| `2021_lamborghini_countach_lpi_800-4.glb` | Lamborghini Countach | [2021 Lamborghini Countach LPI 800-4](https://sketchfab.com/3d-models/2021-lamborghini-countach-lpi-800-4-d76b94884432422b966d1a7f8815afb5) by Lexyc16 | [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/) | Compressed, 14.3 MB to 1.9 MB |
+| `2004_porsche_carrera_gt.glb` | Porsche Carrera GT | [2004 Porsche Carrera GT](https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058) by Ddiaz Design | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | Compressed, 18.1 MB to 2.5 MB; hidden triangles cut, 195,767 to 51,276 |
+| `2005_pagani_zonda_f.glb` | Pagani Zonda F | [2005 Pagani Zonda F](https://sketchfab.com/3d-models/2005-pagani-zonda-f-708ee246211244a88aa3c36f0f21f4df) by Ddiaz Design | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) | Compressed, 3.5 MB to 0.9 MB; hidden triangles cut, 36,155 to 15,065 |
+| `2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb` | BMW M3 GTR | [2005 BMW M3 E46 GTR - NFS Most Wanted](https://sketchfab.com/3d-models/2005-bmw-m3-e46-gtr-nfs-most-wanted-2999936a393340c0a389c6bd31961a63) by Ddiaz Design | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) | Compressed, 6.0 MB to 1.1 MB; hidden triangles cut, 66,791 to 36,552 |
+| `2021_lamborghini_countach_lpi_800-4.glb` | Lamborghini Countach | [2021 Lamborghini Countach LPI 800-4](https://sketchfab.com/3d-models/2021-lamborghini-countach-lpi-800-4-d76b94884432422b966d1a7f8815afb5) by Lexyc16 | [CC BY-NC 4.0](http://creativecommons.org/licenses/by-nc/4.0/) | Compressed, 14.3 MB to 1.9 MB; hidden triangles cut, 155,042 to 81,957 |
 
 The BMW, Zonda and Lamborghini licences are non-commercial, which suits a coursework project
 but rules out commercial use. The BMW's and the Zonda's share-alike term means the compressed

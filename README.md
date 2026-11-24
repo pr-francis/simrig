@@ -7,190 +7,173 @@ leaderboard shows each player's best lap and the gap to a real Formula 1 pole la
 Course project for CSE362c / CSE5531 Web Design Concepts, Fall 2026, team TEAM-PRS
 (Pierre Ramez Francis and Mohamed Ali Saafan). The spec is [docs/proposal.pdf](docs/proposal.pdf).
 
-![Home page with the 3D garage](docs/evidence/ui/home-1440.png)
+![The home page: the welcome screen with the race along the bottom](docs/evidence/ui/home-1440.png)
 
-## Prerequisites
+## Run it
 
-| Tool | Version | Notes |
-| --- | --- | --- |
-| Python | 3.10 or newer | Tested with 3.10, 3.13, 3.14 and the 3.15 beta |
-| Node.js and npm | Node 22.22 or newer | Tested with Node 22.23 and npm 10.9. React Router 8 asks for 22.22+ |
-| A browser with WebGL | Chrome, Edge or Firefox | Without WebGL the home page loses its cars and keeps its pictures |
-
-Everything the app loads at runtime is in this repository or bundled by Vite, so once the
-two install steps below have run, the demo works with Wi-Fi off.
-
-## Set up (once)
-
-Run these from the repository root.
+You need **Python 3.10+** and **Node.js 22.22+** (with npm). Then, from the repository root:
 
 ```bash
-python3 -m venv .venv                # Windows: py -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt
-npm --prefix frontend install
+python3 run.py        # Windows: py run.py
 ```
 
-Every command below starts Flask and pytest with `python -m`, so they always run from the
-venv. A bare `flask` or `pytest` can pick up an older copy elsewhere on your PATH (for example
-in `~/.local/bin` from a `pip install --user`), which fails with "No module named 'flask'".
+That is the whole setup. The first run creates the Python environment, installs both sides'
+packages, builds the front end and creates the database from the seed data (a few minutes);
+later runs start in seconds and redo only what changed. Flask then serves the site and the
+API on http://127.0.0.1:5000 (or the next free port) and your browser opens on it. Ctrl+C
+stops it. Everything the app loads is in this repository, so once set up it runs with Wi-Fi off.
 
-The database is created on the first run from `backend/schema.sql` and `backend/seed.sql`,
-in `instance/simrig.sqlite`. This command starts it again from the seed data at any time.
+| Option | What it does |
+| --- | --- |
+| `--lan` | Also listen on your network and print the address to open on a phone on the same Wi-Fi |
+| `--dev` | Vite's dev server with live reload, with Flask behind it for the API |
+| `--reset` | Start the database again from the seed data |
+| `--port 5050` | Try this port first (macOS uses 5000 for AirPlay; the script moves on by itself) |
+| `--no-open` | Do not open a browser |
 
-```bash
-python -m flask --app backend.app init-db
-```
-
-## Run the demo (production build, one server)
-
-```bash
-npm --prefix frontend run build
-python -m flask --app backend.app run
-```
-
-Open http://127.0.0.1:5000. Flask serves the built front end from `frontend/dist` and the
-JSON API under `/api` from the same origin.
-
-## Run for development (two terminals)
-
-```bash
-python -m flask --app backend.app run --debug   # terminal 1: API on port 5000
-npm --prefix frontend run dev                   # terminal 2: open the address Vite prints
-```
-
-Vite forwards `/api` to Flask, so the session cookie works exactly as in the demo. If port
-5000 is taken (macOS uses it for AirPlay), run Flask with `--port 5001` and start Vite with
-`SIMRIG_API=http://127.0.0.1:5001 npm --prefix frontend run dev`.
-
-## Test
-
-```bash
-python -m pytest                    # the API, about 6 seconds
-npm --prefix frontend test          # date handling and the car model adapter, in Node
-npm --prefix frontend run lint      # oxlint
-```
-
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps every file to what it does and lists where to
-look first when something breaks.
-
-## Demo accounts
+### Demo accounts
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Player | `player@simrig.test` | `simrig-player` |
 | Staff | `staff@simrig.test` | `simrig-staff` |
 
-These exist only in the seed data for marking and are listed on the login page. New
-players can also register; registration always creates a player account.
+They exist only in the seed data for marking and are listed on the login page. New players
+can register; registration always creates a player account.
+
+## A tour
+
+The home page is a scroll story. Four cars race along the bottom of the screen, and each
+section brings its car to the lead: scroll on, or press a car to put it in front (the car
+in the lead drops to second and the rest close up behind it). The caption on the right names
+the leader and repaints it. The pictures behind each section crossfade as you scroll.
+
+| | |
+| --- | --- |
+| ![Who are we: the lab in numbers, with the Porsche leading](docs/evidence/ui/home-race-1440.png) | ![Leaderboards on the home page, with the BMW leading](docs/evidence/ui/home-board-1440.png) |
+| ![Rigs filtered to VR, with each rig's free half-hour slots](docs/evidence/ui/j1-rigs-vr-1440.png) | ![A booking made: the slot turns purple and the notice confirms it](docs/evidence/ui/j2-201-booked.png) |
+| ![The staff page after a lap was recorded and the session completed](docs/evidence/ui/staff-after-lap.png) | ![The leaderboard with the new lap and its gap to the pole time](docs/evidence/ui/leaderboard-after-lap.png) |
+
+On a phone every page works with a thumb: the top bar's links become a segmented control,
+slot grids fit the width, the race runs along the bottom and the layout keeps clear of the
+notch and the home indicator.
+
+| | | | |
+| --- | --- | --- | --- |
+| ![Home on a phone](docs/evidence/ui/home-390.png) | ![Today's rigs on the home page, on a phone](docs/evidence/ui/home-race-390.png) | ![Booking on a phone](docs/evidence/ui/j2-201-booked-390.png) | ![Staff page on a phone](docs/evidence/ui/staff-after-lap-390.png) |
+
+Without WebGL the home page keeps its pictures and loses only the race
+([1440 px](docs/evidence/ui/home-no-webgl-1440.png), [390 px](docs/evidence/ui/home-no-webgl-390.png)).
+Every page respects reduced motion.
 
 ## The three journeys
 
 ### J1 Browse
 
-On `/rigs` a player filters by setup (single screen, triple screen or VR),
-VR headset support and day. The page calls `GET /api/rigs?setup=vr&date=YYYY-MM-DD`, and the
-server works out which half-hour slots are free from that day's active bookings. Each rig
-shows a slot strip; a filter with no match shows an empty state. The leaderboard at
-`/leaderboard` calls `GET /api/leaderboard?track=…&car=…`.
+On `/rigs` a player filters by setup (single screen, triple screen or VR), VR headset support
+and day. The page calls `GET /api/rigs?setup=vr&date=YYYY-MM-DD`, and the server works out
+which half-hour slots are free from that day's active bookings. Each rig shows a slot strip;
+a filter with no match shows an empty state ([screenshot](docs/evidence/ui/j1-empty-state-1440.png)).
+The leaderboard at `/leaderboard` calls `GET /api/leaderboard?track=…&car=…`.
 
 ### J2 Create
 
-A logged-in player picks a rig, start time and duration on `/book/:rigId` and
-submits. `POST /api/bookings` checks the login, the rig, a future start on the half-hour
-grid, 30 to 120 minutes in whole slots, opening hours, overlaps with booked or checked-in
-sessions on the same rig (409) and the two-upcoming-bookings limit (409), then stores the
-booking as `booked` and returns 201. The result appears in an `aria-live` region and the
-slot turns purple with a "Yours" label. Players cancel their own future bookings on
-`/bookings`.
+A logged-in player picks a rig, start time and duration on `/book/:rigId` and submits.
+`POST /api/bookings` checks the login, the rig, a future start on the half-hour grid, 30 to
+120 minutes in whole slots, opening hours, overlaps with booked or checked-in sessions on the
+same rig (409) and the two-upcoming-bookings limit (409), then stores the booking as `booked`
+and returns 201. The result appears in an `aria-live` region and the slot turns purple with a
+"Yours" label. Players cancel their own future bookings on `/bookings`.
+Screenshots: [201](docs/evidence/ui/j2-201-booked.png), [400](docs/evidence/ui/j2-400-duration.png),
+[409 overlap](docs/evidence/ui/j2-409-overlap.png), [409 two upcoming](docs/evidence/ui/j2-409-two-upcoming.png),
+[cancelling](docs/evidence/ui/bookings-before-cancel.png).
 
 ### J3 Update
 
-On `/staff` a staff member opens a day's bookings, checks players in, records
-laps (`POST /api/bookings/<id>/laps`) and completes sessions (`PATCH /api/bookings/<id>`).
-Status changes follow a fixed order, from booked to checked in or no-show and from checked
-in to completed. Anything else is a 409, and a player sending the same PATCH gets a 403 with the
-stored status unchanged. New laps update the leaderboard.
+On `/staff` a staff member opens a day's bookings, checks players in, records laps
+(`POST /api/bookings/<id>/laps`) and completes sessions (`PATCH /api/bookings/<id>`). Status
+changes follow a fixed order, from booked to checked in or no-show and from checked in to
+completed. Anything else is a 409, and a player sending the same PATCH gets a 403 with the
+stored status unchanged ([the page refusing a player](docs/evidence/ui/staff-as-player-1440.png)).
+New laps update the leaderboard.
 
 The full API with request and response shapes is in [docs/API.md](docs/API.md).
 
-## Top bar, 404 page and favicon
+## Details worth a look
 
-**Top bar.** The bar is a floating capsule of liquid glass, in the manner of iOS 26. It lets
-the page show through, blurred a touch and a little brighter and more saturated, with a bright edge
-along the top, a thin rim that catches the light at two corners, a soft shadow under it and
-a glint that follows the mouse. The current page's link sits in a smaller glass lens that
-slides to the next link when you navigate; the lens is hidden on pages that have no link
-(home, 404). Once the page scrolls under it the glass darkens a little so the links stay
-readable. Hovering the SimRig logo flares its five start lights in turn. A logged-in user
-gets a round glass plate with their initials, their name and role; a visitor gets a solid
-"Log in" button. On a phone the bar has two rows and the links become a segmented control.
+**The race.** The cars are real models (see Credits) fitted to the road by
+`frontend/src/scenes/cars/gltf.ts`; their wheels roll at road speed, with a rim blur at speed
+and tail-light streaks when a car overtakes. The race renders only while it is on screen. The
+model files have the triangles the race camera can never see cut out
+(`scripts/cull_hidden`, checked pixel for pixel), which takes 59% of the triangles off every frame.
 
-The rim also bends the page behind it, as Apple's glass does along its curved edge, using a
-displacement map drawn for the bar's size (`src/lib/glassMap.ts`). The map reaches the page
-two ways:
+**The top bar.** A floating capsule of liquid glass, in the manner of iOS 26: the page shows
+through it blurred and brighter, with a bright top edge, a rim that catches the light, a
+glint that follows the mouse, and a smaller glass lens that slides to the current page's link.
+Its rim bends the page behind it, through an SVG filter in Chrome and Edge and a live copy of
+the page in Firefox (`frontend/src/components/Header.tsx`, `src/lib/glassMap.ts`). Safari gets
+the blur without the bend, and reduced transparency gets a solid bar.
 
-- Chrome and Edge run the SVG filter inside `backdrop-filter`.
-- Firefox ignores a filter there, so the bar paints a live copy of the page with
-  `-moz-element()` (the `<main>` column, the 3D scene and the two backdrops, lined up again on
-  every scroll) and bends that copy with an ordinary CSS filter.
-- Safari has neither, so it gets the blur, tint and rim without the bend.
+![The top bar bending the slot strips that scroll under it](docs/evidence/ui/topbar-bend-1440.png)
 
-A visitor who asks for reduced transparency gets a plain solid bar in every browser. The bend
-only shows where something with contrast passes under the bar, such as the slot strips or text
-scrolling past; over a dark, empty backdrop there is nothing to bend. The glass colours are
-the `--glass-*` tokens in `tokens.css`, the code is in `frontend/src/components/Header.tsx`
-and `frontend/src/styles/layout/header.css`, and everything rests under reduced motion.
+**404 and favicon.** Unknown addresses show "Off track" over a night chase picture
+([1440 px](docs/evidence/ui/not-found-1440.png), [390 px](docs/evidence/ui/not-found-390.png)).
+The tab icon is an "SR" monogram drawn as paths in `frontend/public/favicon.svg`.
 
-![Top bar over the home hero at 1440 px](docs/evidence/ui/topbar-home-1440.png)
+## Test
 
-![The bar bending the slot strip that scrolls under it, in Chromium](docs/evidence/ui/topbar-bend-1440.png)
+```bash
+.venv/bin/python -m pytest          # the API (Windows: .venv\Scripts\python -m pytest)
+npm --prefix frontend test          # date handling, the race order and the car model adapter
+npm --prefix frontend run lint      # oxlint
+npm --prefix frontend run build     # type-checks and builds
+```
 
-![The same bend in Firefox, through the page copy](docs/evidence/ui/topbar-bend-firefox-1440.png)
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps every file to what it does and lists where to
+look first when something breaks.
 
-![Top bar for a visitor on /rigs at 1440 px](docs/evidence/ui/topbar-1440.png)
+## Without run.py
 
-![Top bar for a logged-in player on /bookings at 1440 px](docs/evidence/ui/topbar-player-1440.png)
+The same steps by hand, for when you want to see each one:
 
-![Top bar for a logged-in player at 390 px](docs/evidence/ui/topbar-player-390.png)
+```bash
+python3 -m venv .venv                          # Windows: py -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+.venv/bin/python -m flask --app backend.app run           # http://127.0.0.1:5000
+.venv/bin/python -m flask --app backend.app init-db       # start the data again from the seed
+```
 
-**404 page.** Any address the app does not know shows "Off track" over the night chase
-picture, with a link back to the start. Its heading rises letter by letter as the page opens
-(an earlier version left the letters hidden under the line below), and the drifting picture
-no longer adds a sideways scroll.
-
-![404 page at 1440 px](docs/evidence/ui/not-found-1440.png)
-
-![404 page at 390 px](docs/evidence/ui/not-found-390.png)
-
-**Favicon.** The tab icon is an "SR" monogram, white letters and a red start-light bar on the
-dark tile. It is drawn as paths in `frontend/public/favicon.svg`, so it needs no font, and it
-stays readable at 16 px.
-
-![The SR favicon at 128, 48, 32 and 16 px](docs/evidence/ui/favicon-sr.png)
+For development run Flask with `--debug` in one terminal and `npm --prefix frontend run dev`
+in another; Vite forwards `/api` to Flask (`SIMRIG_API=http://127.0.0.1:5001` if Flask runs on
+another port). Always start Flask and pytest through the venv's Python: a bare `flask` or
+`pytest` can pick up another copy on your PATH and fail with "No module named 'flask'".
 
 ## Evidence
 
 [docs/evidence/REPORT.md](docs/evidence/REPORT.md) lists 26 checks from the demo checklist,
 each with a JSON transcript of the request, the response and the database rows before and
-after. These commands produce your own on the demo laptop.
+after:
 
 ```bash
-python -m flask --app backend.app init-db
-python -m flask --app backend.app run        # leave running, with the production build
-python scripts/evidence_run.py before-restart
-# stop Flask with Ctrl+C and start it again before the next command
-python scripts/evidence_run.py after-restart
+.venv/bin/python -m flask --app backend.app init-db
+.venv/bin/python -m flask --app backend.app run     # leave running, with the production build
+python3 scripts/evidence_run.py before-restart
+# stop Flask with Ctrl+C and start it again, then:
+python3 scripts/evidence_run.py after-restart
 ```
 
-Screenshots for every journey at 390 and 1440 px, and for the top bar, the 404 page and the favicon, are in [docs/evidence/ui](docs/evidence/ui),
-and test, accessibility, build and security records are next to them. See
-[docs/evidence/README.md](docs/evidence/README.md).
+Screenshots of every journey step at 1440 and 390 px are in [docs/evidence/ui](docs/evidence/ui).
+`node scripts/screenshots.mjs` takes them all again from the production build, on a throwaway
+copy of the seed database. Test, accessibility, build and security records are next to them;
+see [docs/evidence/README.md](docs/evidence/README.md).
 
 ## Project layout
 
 ```text
 simrig/
+  run.py                    one command: set up, build and run
   requirements.txt          Flask and pytest
   backend/
     app.py                  application factory, security headers, serves frontend/dist
@@ -202,28 +185,32 @@ simrig/
     src/pages/              one component per route
     src/components/         header, slot strip, notices, paint swatches; home/ has one file per home section
     src/scenes/             the persistent race canvas, built-in cars and model fitting
-    src/lib/story.ts        home scroll position, race leader and section fades
+    src/lib/story.ts        home scroll position, race order and section fades
     src/store.ts            shared state (Zustand)
     src/api.ts              typed fetch wrapper for /api
     src/styles/             tokens.css, then one partial per part, in order in index.css
     public/models/          the cars' model files (see docs/CAR_MODELS.md)
-    public/images/          rig, car and closing-screen pictures
-    public/env/ posters/ draco/ assets/moments/
-  scripts/                  evidence_run.py, probe_ids.py
+    public/images/          section pictures and rig thumbnails
+    public/env/ draco/ posters/ assets/moments/
+  scripts/
+    evidence_run.py         the evidence checks; probe_ids.py, a defect probe
+    screenshots.mjs         retakes docs/evidence/ui
+    cull_hidden/            cuts the triangles the race never sees out of the model files
   docs/                     proposal.pdf, API.md, ARCHITECTURE.md, CAR_MODELS.md, DECISIONS.md, ASSETS.md, learning-log.md, evidence/
 ```
 
 ## Car models
 
-The four cars race along the bottom of the home page, and the leader changes as you scroll through the sections. The seed points each car at a model file in `frontend/public/models/`, named
-as the browser fetches it (`/models/<file>`). A car whose file is missing, or fails to load,
-shows its built-in version instead, designed in code for SimRig. To change a car's model,
-copy the `.glb` into `frontend/public/models/`, set its `model_path` in `backend/seed.sql`
-and run `init-db`. [docs/CAR_MODELS.md](docs/CAR_MODELS.md) has the steps, the options for turning,
-sizing and repainting a model, and how to read the `[SimRig race]` console line.
+The seed points each car at a model file in `frontend/public/models/`, named as the browser
+fetches it (`/models/<file>`). A car whose file is missing, or fails to load, races as its
+built-in version, designed in code for SimRig. To change a car's model, copy the `.glb` into
+`frontend/public/models/`, set its `model_path` in `backend/seed.sql` and run
+`python3 run.py --reset`. [docs/CAR_MODELS.md](docs/CAR_MODELS.md) has the steps, the options
+for turning, sizing and repainting a model, and how to read the `[SimRig race]` console line.
 
 ## Credits
 
-The four cars are Sketchfab models (CC BY and CC BY-NC licences), the pictures are concept images by the team, the studio lighting is Poly Haven's
-Studio Small 03 (CC0), and the typefaces are Saira and Martian Mono (SIL OFL). Full credits
-are on the `/credits` page and in [docs/ASSETS.md](docs/ASSETS.md).
+The four cars are Sketchfab models (CC BY and CC BY-NC licences), the section pictures are
+racing screenshots supplied for the project, the studio lighting is Poly Haven's Studio
+Small 03 (CC0), and the typefaces are Saira and Martian Mono (SIL OFL). Full credits are on
+the `/credits` page and in [docs/ASSETS.md](docs/ASSETS.md).

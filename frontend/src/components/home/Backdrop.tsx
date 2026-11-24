@@ -20,22 +20,45 @@ export function Backdrop() {
     const layers = Array.from(element.querySelectorAll<HTMLElement>('.backdrop__layer'))
     // Later layers paint over earlier ones. Keep the lower layer opaque until the upper
     // one covers it, so the page colour doesn't bleed through between two pictures.
+    // A layer at opacity 0 is also hidden, so the compositor neither draws it nor runs its
+    // cursor drift; the hero and the first sections cover at most two of the four at once.
+    // Written only when a value changes, so a scroll inside one section costs nothing.
+    const shown = layers.map(() => '')
     function paint() {
       layers.forEach((layer, index) => {
         const distance = story.section - index
-        layer.style.opacity = String(distance >= 2 ? 0 : Math.min(1, Math.max(0, distance)))
+        const opacity = String(distance >= 2 ? 0 : Math.min(1, Math.max(0, distance)))
+        if (opacity === shown[index]) return
+        shown[index] = opacity
+        layer.style.opacity = opacity
+        layer.style.visibility = opacity === '0' ? 'hidden' : ''
       })
     }
     paint()
     const unsubscribe = subscribeStory(paint)
 
+    // The drift follows the cursor through a CSS transition, so one write a frame, rounded,
+    // is all it needs: each write restarts the transition on every layer.
+    let frame = 0
+    let px = '0'
+    let py = '0'
+    function drift() {
+      frame = 0
+      element?.style.setProperty('--px', px)
+      element?.style.setProperty('--py', py)
+    }
     function move(event: PointerEvent) {
       if (event.pointerType === 'touch' || useStore.getState().reducedMotion) return
-      element?.style.setProperty('--px', String((event.clientX / window.innerWidth) * 2 - 1))
-      element?.style.setProperty('--py', String((event.clientY / window.innerHeight) * 2 - 1))
+      const x = ((event.clientX / window.innerWidth) * 2 - 1).toFixed(3)
+      const y = ((event.clientY / window.innerHeight) * 2 - 1).toFixed(3)
+      if (x === px && y === py) return
+      px = x
+      py = y
+      if (!frame) frame = requestAnimationFrame(drift)
     }
     window.addEventListener('pointermove', move, { passive: true })
     return () => {
+      if (frame) cancelAnimationFrame(frame)
       unsubscribe()
       window.removeEventListener('pointermove', move)
     }

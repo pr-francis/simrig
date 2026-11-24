@@ -10,14 +10,14 @@
   --edge: max(var(--gutter), calc((100% - var(--content-max)) / 2));
   --inset: max(var(--space-2), calc(var(--edge) - var(--space-4)));
   position: fixed;
-  top: var(--space-2);
+  top: calc(var(--space-2) + var(--safe-top));
   left: var(--inset);
   right: var(--inset);
   z-index: var(--layer-header);
   display: flex;
   align-items: center;
   gap: var(--space-5);
-  height: calc(var(--header-height) - var(--space-2));
+  height: calc(var(--header-bar) - var(--space-2));
   padding: 0 var(--space-4);
   isolation: isolate;
   border-radius: 999px;
@@ -294,6 +294,16 @@ html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
   }
 }
 
+/* Press: the same pane, at once, on touch and mouse alike. */
+.site-nav a:not([aria-current='page']):active {
+  color: var(--color-ink);
+}
+
+.site-nav a:not([aria-current='page']):active::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+
 .site-nav a[aria-current='page'] {
   color: var(--color-ink);
 }
@@ -404,7 +414,7 @@ html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
 
 @media (max-width: 48rem) {
   :root {
-    --header-height: 6.5rem;
+    --header-bar: 6.5rem;
   }
 
   .site-header {

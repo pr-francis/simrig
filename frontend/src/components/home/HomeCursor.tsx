@@ -1,13 +1,12 @@
 /**
  * A ring that follows the cursor on the home page, a beat behind it. It swells over links
- * and buttons, and says "Spin" over a car you can click, so the page tells you what the
+ * and buttons, and says "Lead" over a car you can press to put in front, so the page tells you what the
  * cursor can do. It sits beside the real cursor, which stays: this is decoration. Fine
  * pointers only, and not under reduced motion.
  */
 import { useEffect, useRef } from 'react'
+import { INTERACTIVE } from '../../lib/story'
 import { useStore } from '../../store'
-
-const INTERACTIVE = 'a, button, [role="button"], input, select, textarea, summary, label'
 
 export function HomeCursor() {
   const root = useRef<HTMLDivElement>(null)
@@ -23,6 +22,7 @@ export function HomeCursor() {
     let targetY = -100
     let frame = 0
     let state = ''
+    let over: Element | null = null
 
     function draw() {
       frame = 0
@@ -31,22 +31,29 @@ export function HomeCursor() {
       if (element) element.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
       if (Math.abs(targetX - x) > 0.1 || Math.abs(targetY - y) > 0.1) frame = requestAnimationFrame(draw)
     }
+    // The race marks the page (data-car) when the pointer is over a car, a frame after the move.
+    function show() {
+      if (!element) return
+      let next = 'idle'
+      if (over?.closest(INTERACTIVE)) next = 'link'
+      else if (document.documentElement.dataset.car !== undefined) next = 'car'
+      if (next !== state) {
+        state = next
+        element.dataset.state = next
+        if (label) label.textContent = next === 'car' ? 'Lead' : ''
+      }
+    }
     function move(event: PointerEvent) {
       if (event.pointerType === 'touch' || !element) return
       targetX = event.clientX
       targetY = event.clientY
       if (!frame) frame = requestAnimationFrame(draw)
-      const target = event.target as Element | null
-      let next = 'idle'
-      if (target?.closest(INTERACTIVE)) next = 'link'
-      else if (target?.tagName === 'CANVAS' && document.documentElement.dataset.car !== undefined) next = 'car'
-      if (next !== state) {
-        state = next
-        element.dataset.state = next
-        if (label) label.textContent = next === 'car' ? 'Spin' : ''
-      }
+      over = event.target as Element | null
+      show()
       element.dataset.shown = ''
     }
+    const marks = new MutationObserver(show)
+    marks.observe(document.documentElement, { attributes: true, attributeFilter: ['data-car'] })
     const press = () => element.setAttribute('data-press', '')
     const release = () => element.removeAttribute('data-press')
     const leave = () => {
@@ -61,6 +68,7 @@ export function HomeCursor() {
     document.documentElement.addEventListener('pointerleave', leave)
     return () => {
       if (frame) cancelAnimationFrame(frame)
+      marks.disconnect()
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerdown', press)
       window.removeEventListener('pointerup', release)

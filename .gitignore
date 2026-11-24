@@ -24,3 +24,6 @@ Thumbs.db
 .evidence-tmp/
 docs/evidence/.evidence-state.json
 candidate_pics
+
+# Local tool logs
+.taste-skill/

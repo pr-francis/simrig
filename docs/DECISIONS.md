@@ -16,6 +16,7 @@ decisions go at the end of their section.
 | @fontsource-variable/saira, @fontsource-variable/martian-mono | `frontend` | Self-hosted OFL fonts, bundled by Vite, so no font CDN at runtime |
 | oxlint, @vitejs/plugin-react, @types/node | `frontend` (dev, from the template) | Linting and the React plugin that came with the scaffold |
 | @gltf-transform/cli 4.5.1 | run with `npx` when a model file needs compressing, not installed | The command in `docs/CAR_MODELS.md`; not needed to run the app |
+| meshoptimizer 1.3.0 | `scripts/cull_hidden` only | Re-encodes a model's index buffers after `scripts/cull_hidden` cuts the triangles the race camera never sees; offline, not needed to run the app |
 
 Nothing else is installed. The evidence script uses the Python standard library only, and
 the front end's tests (`npm test`) use Node's own test runner, so they add no package.
