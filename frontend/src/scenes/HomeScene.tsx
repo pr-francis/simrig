@@ -133,6 +133,8 @@ function Raceway({ cars }: { cars: Car[] }) {
   useLayoutEffect(() => {
     if (!(camera instanceof OrthographicCamera)) return
     Object.assign(camera, { left: -width / 2, right: width / 2, top: height / 2, bottom: -height / 2 })
+    // The bundled model files have the triangles this view never sees cut out
+    // (scripts/cull_hidden): if its direction changes, cut them again from the originals.
     camera.position.set(0, 8.4, 16)
     camera.lookAt(0, 0.65, 0.15)
     camera.updateProjectionMatrix()

@@ -154,6 +154,18 @@ npx @gltf-transform/cli@4.5.1 optimize my-car-original.glb frontend/public/model
   --compress meshopt --texture-compress webp --texture-size 2048 --palette false --instance false
 ```
 
+## Hidden triangles
+
+The race sees every car from one direction, so most of a car model is never on screen: the
+engine under a closed cover, the cabin floor, the underside, the far side's wheels. The four
+bundled files have those triangles cut out by `scripts/cull_hidden` (its README says how it
+decides and how it checks the result), which leaves the vertices, textures and materials as
+they were. The race draws the same pixels from the cut files as from the originals.
+
+A new model works without this step. Run it when a new model is heavy, and again on the
+originals if the race camera moves or the cars are ever shown from another side. The
+originals are in git history before the commit that cut them.
+
 ## Credits
 
 Check each model's licence before you commit it. Add its author, source and licence to

@@ -54,8 +54,13 @@ test('the four bundled models keep their triangles and roll about four grounded 
         try {
           assert.equal(car.wheels.length, 4)
           assert.equal(triangleCount(car.root), triangleCount(scene), 'wheel splitting preserves all triangles')
-          for (const wheel of car.wheels) {
-            assert.ok(wheel.rim && wheel.spin.children.length, 'the axle carries the original wheel geometry')
+          for (const wheel of car.wheels) assert.ok(wheel.rim && wheel.spin.children.length, 'the axle carries the original wheel geometry')
+          // The race camera sees each car from its left (x < 0 here, once the race turns it). The
+          // right-hand wheels are hidden behind the body, so the files keep only a token triangle
+          // of them (docs/ASSETS.md); the visible tyres must roll true.
+          const visible = car.wheels.filter((wheel) => wheel.pivot.position.x < 0)
+          assert.equal(visible.length, 2)
+          for (const wheel of visible) {
             const before = wheelBottom(wheel.spin)
             wheel.spin.rotation.x = Math.PI / 2
             const after = wheelBottom(wheel.spin)

@@ -1,0 +1,9 @@
+{
+  "name": "simrig-cull-hidden",
+  "private": true,
+  "type": "module",
+  "description": "Removes the triangles the race camera can never see from the bundled car models. Offline only.",
+  "dependencies": {
+    "meshoptimizer": "1.3.0"
+  }
+}
