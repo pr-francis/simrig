@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -117,11 +118,23 @@ def build(npm: str) -> None:
     run([npm, "run", "build"], cwd=FRONTEND)
 
 
+def in_use(port: int) -> bool:
+    # Vite listens on ::1 on some systems and Flask on 127.0.0.1, so ask both.
+    for family, address in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        try:
+            with socket.socket(family, socket.SOCK_STREAM) as sock:
+                sock.settimeout(0.5)
+                if sock.connect_ex((address, port)) == 0:
+                    return True
+        except OSError:
+            continue  # no IPv6 here
+    return False
+
+
 def free_port(start: int) -> int:
     for port in range(start, start + 50):
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-            if sock.connect_ex(("127.0.0.1", port)) != 0:
-                return port
+        if not in_use(port):
+            return port
     fail(f"No free port from {start} to {start + 49}.")
     return start
 
@@ -133,6 +146,35 @@ def lan_address() -> str | None:
             return sock.getsockname()[0]
     except OSError:
         return None
+
+
+def start(command: list[str], cwd: Path, env: dict[str, str] | None = None) -> subprocess.Popen:
+    """Each server in a process group of its own, so stopping it also stops what it started
+    (Flask's reloader, the node process npm runs)."""
+    if WINDOWS:
+        return subprocess.Popen(command, cwd=cwd, env=env, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+    return subprocess.Popen(command, cwd=cwd, env=env, start_new_session=True)
+
+
+def stop(process: subprocess.Popen) -> None:
+    if process.poll() is not None:
+        return
+    try:
+        if WINDOWS:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
+        else:
+            os.killpg(process.pid, signal.SIGTERM)
+        process.wait(timeout=10)
+    except (ProcessLookupError, subprocess.TimeoutExpired):
+        if not WINDOWS:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+
+def interrupt(*_: object) -> None:
+    raise KeyboardInterrupt
 
 
 def wait_for(url: str, process: subprocess.Popen, seconds: float = 30) -> None:
@@ -172,17 +214,17 @@ def main() -> None:
     flask = [str(VENV_PYTHON), "-m", "flask", "--app", "backend.app", "run", "--host", host, "--port", str(api_port)]
     if args.dev:
         flask.append("--debug")
-    processes = [subprocess.Popen(flask, cwd=ROOT)]
+    # Closing the terminal or a plain `kill` stops the servers as Ctrl+C does.
+    signal.signal(signal.SIGTERM, interrupt)
+    processes = [start(flask, ROOT)]
     try:
         wait_for(f"http://127.0.0.1:{api_port}/api/me", processes[0])
         site_port = api_port
         if args.dev:
             site_port = free_port(5173)
-            vite = [npm, "run", "dev", "--", "--port", str(site_port), "--strictPort"]
-            if args.lan:
-                vite.append("--host")
+            vite = [npm, "run", "dev", "--", "--port", str(site_port), "--strictPort", "--host", host]
             env = {**os.environ, "SIMRIG_API": f"http://127.0.0.1:{api_port}"}
-            processes.append(subprocess.Popen(vite, cwd=FRONTEND, env=env))
+            processes.append(start(vite, FRONTEND, env))
             wait_for(f"http://127.0.0.1:{site_port}/", processes[1])
 
         url = f"http://127.0.0.1:{site_port}/"
@@ -200,13 +242,7 @@ def main() -> None:
         say("Stopping…")
     finally:
         for process in processes:
-            if process.poll() is None:
-                process.terminate()
-        for process in processes:
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
+            stop(process)
 
 
 if __name__ == "__main__":
