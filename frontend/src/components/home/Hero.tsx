@@ -1,9 +1,7 @@
 /**
  * The welcome section: a night-chase picture, five start lights that go out, and the
  * headline arriving as they do. The picture drifts slowly and slides against the cursor, a
- * warm light follows the cursor over it, and the letters of "SimRig" rise towards it. The
- * section has no 3D car of its own: the canvas stays hidden until the page scrolls on to
- * the first car (lib/story.ts), so it is the same with or without WebGL.
+ * warm light follows the cursor over it, and the letters of "SimRig" rise towards it.
  *
  * The lights are the page's one entrance: they take about a second, and any move, key or
  * scroll skips to the end of them. Under reduced motion there is no sequence at all.
@@ -17,23 +15,6 @@ const LIGHTS = [0, 1, 2, 3, 4]
 const LIGHTS_OUT_MS = 1150 // the five lights come on over 850 ms, hold, then go out
 const SETTLED_MS = 1800 // after the headline has risen, its mask comes off so letters can lift
 
-/** Tells the scene whether the hero is on screen, so the turntable stops when scrolled away. */
-function useHeroVisibility(ref: React.RefObject<HTMLElement | null>) {
-  const setHeroInView = useStore((state) => state.setHeroInView)
-  useEffect(() => {
-    const element = ref.current
-    if (!element || !('IntersectionObserver' in window)) return
-    const observer = new IntersectionObserver(([entry]) => setHeroInView(entry.isIntersecting), {
-      threshold: 0.05,
-    })
-    observer.observe(element)
-    return () => {
-      observer.disconnect()
-      setHeroInView(true)
-    }
-  }, [ref, setHeroInView])
-}
-
 export function Hero() {
   const reduced = useStore((state) => state.reducedMotion)
   const heroRef = useRef<HTMLElement>(null)
@@ -45,7 +26,6 @@ export function Hero() {
   useEffect(() => {
     settledRef.current = settled
   }, [settled])
-  useHeroVisibility(heroRef)
 
   // The lights go out on their own, or at the first sign that the visitor is in a hurry.
   useEffect(() => {

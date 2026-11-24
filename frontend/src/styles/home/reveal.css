@@ -138,14 +138,18 @@
   color: var(--color-ink-dim);
 }
 
-/* Beside the car the four figures are a two by two block, so none reaches under it. */
 @media (min-width: 64rem) {
   .facts {
-    max-width: 34rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-block: var(--space-4);
   }
 
-  .facts__figure {
-    font-size: var(--text-5xl);
+  .facts__item {
+    padding: var(--space-3);
+  }
+
+  .who__team {
+    max-width: none;
   }
 }
 

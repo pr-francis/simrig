@@ -78,7 +78,7 @@ function TrackTower({ track, carId, order }: { track: Track; carId: number; orde
   )
 }
 
-/** The section carries its own car: the one the camera is on while this section is on screen. */
+/** Show the leaderboards for the car that leads the race here. */
 export function Leaderboards({ car }: { car: Car | null }) {
   const tracks = useLoad((signal) => api.tracks(signal), [])
   const garage = useStore((state) => state.garage)
@@ -93,7 +93,7 @@ export function Leaderboards({ car }: { car: Car | null }) {
           Compare each driver's best lap with the 2025 Formula 1 pole time at the same circuit.
         </p>
         {garage && !garage.length ? (
-          <p className="board__empty">There are no cars in the garage yet, so there are no leaderboards.</p>
+          <p className="board__empty">There are no cars in the lineup yet, so there are no leaderboards.</p>
         ) : tracks.error && !tracks.data ? (
           <p className="board__empty">
             The leaderboards did not load.{' '}

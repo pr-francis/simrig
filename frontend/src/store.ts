@@ -33,21 +33,14 @@ interface AppState {
   webgl: boolean
   disableWebGL: () => void
 
-  /** the home hero is on screen, so the turntable should keep rendering */
-  heroInView: boolean
-  setHeroInView: (value: boolean) => void
-
-  autoRotate: boolean
-  setAutoRotate: (value: boolean) => void
-
-  /** the cars in the home-page garage, in the order of the cars table */
+  /** cars in the home-page race, in the order of the cars table */
   garage: Car[] | null
   setGarage: (cars: Car[]) => void
-  /** the car the scroll story is showing, by id; null on the welcome section, which has none */
+  /** the leading car for the current section, by id */
   carId: number | null
   /** which story section is nearest the viewport, counted from the top of the page */
   storyIndex: number
-  /** that section's car, as an index into the garage; null for none */
+  /** the leading car as an index into the lineup; null with no cars */
   storyCar: number | null
   /** the story has moved to another section (set by the scroll listener in lib/story.ts) */
   setStory: (section: number, car: number | null) => void
@@ -58,9 +51,6 @@ interface AppState {
   paintable: Record<number, boolean>
   setPaintable: (carId: number, value: boolean) => void
 
-  /** the scene has drawn its first frame with the car in it */
-  sceneReady: boolean
-  setSceneReady: (value: boolean) => void
 }
 
 export const useStore = create<AppState>()((set) => ({
@@ -68,21 +58,10 @@ export const useStore = create<AppState>()((set) => ({
   setUser: (user) => set({ user: user ?? false }),
 
   reducedMotion: prefersReducedMotion(),
-  setReducedMotion: (reducedMotion) =>
-    set((state) => ({
-      reducedMotion,
-      autoRotate: reducedMotion ? false : state.autoRotate,
-    })),
+  setReducedMotion: (reducedMotion) => set({ reducedMotion }),
 
   webgl: typeof document !== 'undefined' ? detectWebGL() : false,
   disableWebGL: () => set({ webgl: false }),
-
-  heroInView: true,
-  setHeroInView: (heroInView) => set({ heroInView }),
-
-  // The car rests until the visitor drags it round: an idle page draws no frames.
-  autoRotate: false,
-  setAutoRotate: (autoRotate) => set({ autoRotate }),
 
   garage: null,
   setGarage: (cars) =>
@@ -112,7 +91,4 @@ export const useStore = create<AppState>()((set) => ({
   paintable: {},
   setPaintable: (carId, value) =>
     set((state) => (state.paintable[carId] === value ? state : { paintable: { ...state.paintable, [carId]: value } })),
-
-  sceneReady: false,
-  setSceneReady: (sceneReady) => set({ sceneReady }),
 }))

@@ -20,6 +20,7 @@
  */
 import {
   Box3,
+  type BufferGeometry,
   Color,
   Group,
   Matrix4,
@@ -34,17 +35,18 @@ import {
 import type { BuiltCar } from './design'
 import type { CarMaterials } from './materials'
 import { finishWindowGlass, isWindowGlass } from './glassFinish.ts'
+import { rigImportedWheels } from './importedWheels.ts'
 import { finishModelPaint, type PaintFinish } from './paintFinish.ts'
 
 export const CAR_LENGTH = 4.6 // metres, the procedural cars' length
 
 // Paint slots are properties of these assets, not of the database that happened to
 // seed them. Older installations and fresh ones should render the same model alike.
-const BUNDLED_PAINT: Record<string, { paint: string; finish: PaintFinish }> = {
+const BUNDLED_MODELS: Record<string, { paint: string; finish: PaintFinish; rotate?: number }> = {
   '/models/2004_porsche_carrera_gt.glb': { paint: 'c1_paint', finish: 'metallic' },
   '/models/2005_pagani_zonda_f.glb': { paint: 'pagaanivehicle_exterior_mm_ext1', finish: 'metallic' },
   '/models/2005_bmw_m3_e46_gtr_-_nfs_most_wanted.glb': { paint: 'mmat_carpaint_blue1', finish: 'gloss' },
-  '/models/2021_lamborghini_countach_lpi_800-4.glb': { paint: 'material.012', finish: 'gloss' },
+  '/models/2021_lamborghini_countach_lpi_800-4.glb': { paint: 'material.012', finish: 'gloss', rotate: 180 },
 }
 
 export interface ModelOptions {
@@ -67,15 +69,15 @@ export function parseModelPath(path: string): { url: string; options: ModelOptio
   const hash = path.indexOf('#')
   const url = hash === -1 ? path : path.slice(0, hash)
   const params = new URLSearchParams(hash === -1 ? '' : path.slice(hash + 1))
-  const rotate = Number(params.get('rotate') ?? 0)
+  const bundled = BUNDLED_MODELS[url]
+  const rotate = Number(params.get('rotate') ?? bundled?.rotate ?? 0)
   const length = Number(params.get('length') ?? CAR_LENGTH)
   const metal = params.get('metal') === null ? Number.NaN : Number(params.get('metal'))
-  const bundled = BUNDLED_PAINT[url]
   const finish = params.get('finish')?.trim().toLowerCase() ?? bundled?.finish
   return {
     url,
     options: {
-      rotate: Number.isFinite(rotate) ? rotate : 0,
+      rotate: Number.isFinite(rotate) ? rotate : (bundled?.rotate ?? 0),
       length: Number.isFinite(length) && length > 1 && length < 12 ? length : CAR_LENGTH,
       paint: params.get('paint')?.trim().toLowerCase() || bundled?.paint || 'paint',
       hide: (params.get('hide') ?? '')
@@ -159,7 +161,7 @@ function biggestParts(root: Object3D, count: number): string[] {
  * Fit a loaded model to the garage. initialPaint, when given, is the colour the swatches
  * have chosen for this car, so the model first draws in it rather than in its own paint.
  */
-export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint: string | null = null): AdaptedModel {
+export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint: string | null = null, url = ''): AdaptedModel {
   const model = source.clone(true)
   const lines: string[] = []
 
@@ -257,6 +259,9 @@ export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint:
   const body = new Group()
   body.add(model)
   root.add(body)
+  const wheelGeometry: BufferGeometry[] = []
+  const wheels = rigImportedWheels(body, model, url, wheelGeometry)
+  if (wheels.length) lines.push(`rigged ${wheels.length} rolling wheels`)
 
   const colours = { primary: shared, secondary: new Color(), accent: new Color() }
   const baseEmissive = new Map(lit.map((material) => [material, material.emissiveIntensity]))
@@ -286,9 +291,10 @@ export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint:
       root,
       body,
       materials,
-      wheels: [],
+      wheels,
       dispose() {
-        // Geometry and textures belong to the cached model; only the copied materials are ours.
+        // The source meshes and textures belong to the cached loader result.
+        for (const geometry of wheelGeometry) geometry.dispose()
         materials.dispose()
       },
     },

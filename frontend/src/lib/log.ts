@@ -1,9 +1,9 @@
 /**
  * Console lines tagged with the part of the app they come from, so a problem is easy to
- * find: filter the browser console by "[SimRig" for everything, or "[SimRig garage]" for
+ * find: filter the browser console by "[SimRig" for everything, or "[SimRig race]" for
  * the 3D cars alone.
  */
-type Area = 'garage' | 'scene' | 'moment'
+type Area = 'race' | 'scene' | 'moment'
 
 export const log = {
   info(area: Area, message: string, ...detail: unknown[]) {

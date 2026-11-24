@@ -1,7 +1,7 @@
 /* Development chrome, not part of the design under test: plain, small and out of the way. */
 .data-toggle {
   position: fixed;
-  bottom: 12px;
+  bottom: calc(var(--race-space) + 12px);
   left: 50%;
   z-index: 1000;
   display: flex;

@@ -146,8 +146,8 @@ simrig/
   frontend/
     src/pages/              one component per route
     src/components/         header, slot strip, notices, paint swatches; home/ has one file per home section
-    src/scenes/             the persistent canvas; garage/ holds the home garage, cars/ the built-in cars and model fitting
-    src/lib/story.ts        scroll position to car index and section fade (the home page's scroll story)
+    src/scenes/             the persistent race canvas, built-in cars and model fitting
+    src/lib/story.ts        home scroll position, race leader and section fades
     src/store.ts            shared state (Zustand)
     src/api.ts              typed fetch wrapper for /api
     src/styles/             tokens.css, then one partial per part, in order in index.css
@@ -160,12 +160,12 @@ simrig/
 
 ## Car models
 
-The home page is a scroll story: a welcome section, then one car per section (the Porsche Carrera GT, BMW M3 GTR and Lamborghini Countach, with the Pagani Zonda F parked between them for the camera to pass). The seed points each car at a model file in `frontend/public/models/`, named
+The four cars race along the bottom of the home page, and the leader changes as you scroll through the sections. The seed points each car at a model file in `frontend/public/models/`, named
 as the browser fetches it (`/models/<file>`). A car whose file is missing, or fails to load,
 shows its built-in version instead, designed in code for SimRig. To change a car's model,
 copy the `.glb` into `frontend/public/models/`, set its `model_path` in `backend/seed.sql`
 and run `init-db`. [docs/CAR_MODELS.md](docs/CAR_MODELS.md) has the steps, the options for turning,
-sizing and repainting a model, and how to read the `[SimRig garage]` console line.
+sizing and repainting a model, and how to read the `[SimRig race]` console line.
 
 ## Credits
 

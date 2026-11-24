@@ -1,4 +1,4 @@
-/* The garage's controls beside the scroll story: the dots, and the car's name and paints. */
+/* The scroll story's section dots and race leader controls. */
 
 /* --- Story HUD: fixed beside the sections on a wide screen --------------------------- */
 
@@ -72,17 +72,23 @@
   outline-offset: -4px;
 }
 
-/* The car on screen: its number in the story, its name, its paints and how to play with it. */
 .story-hud__car {
   position: fixed;
   right: calc(var(--gutter) + var(--space-6));
-  bottom: var(--space-6);
+  bottom: calc(var(--race-height) + var(--space-3));
   z-index: calc(var(--layer-content) + 1);
   display: grid;
   gap: var(--space-2);
   justify-items: start;
-  width: min(20rem, 26vw);
-  animation: hud-in 420ms var(--ease-out) both;
+  max-width: min(18rem, 20vw);
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--color-lights);
+  background: rgb(5 6 8 / 0.82);
+  animation: hud-in 420ms var(--ease-out);
+}
+
+html[data-race-finished] .story-hud__car {
+  visibility: hidden;
 }
 
 @keyframes hud-in {
@@ -92,23 +98,19 @@
   }
 }
 
-.story-hud__count {
+.story-hud__label {
   color: var(--color-lights);
-  font-size: var(--text-sm);
-  letter-spacing: 0.08em;
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .story-hud__name {
   font-stretch: var(--stretch-condensed);
   font-weight: var(--weight-heavy);
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
   line-height: var(--leading-none);
   text-shadow: 0 2px 20px var(--color-pit);
-}
-
-.story-hud__hint {
-  color: var(--color-ink-dim);
-  font-size: var(--text-sm);
 }
 
 /* --- Paint swatches ------------------------------------------------------------------ */
@@ -150,17 +152,6 @@
   outline-color: var(--color-flag);
   outline-offset: 3px;
   transition: transform var(--duration-press) var(--ease-out);
-}
-
-/* A grab cursor over the car, where a pointer can drag. */
-@media (hover: hover) and (pointer: fine) {
-  .scene-layer[data-active='true'] canvas {
-    cursor: grab;
-  }
-
-  .scene-layer canvas[data-dragging] {
-    cursor: grabbing;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

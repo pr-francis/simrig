@@ -29,9 +29,9 @@ says where to look first when something goes wrong.
 | `components/home/` | The home page, one file per section: `Hero`, `RigsToday`, `Leaderboards`, `BookingSteps`, and `StoryHud` (section dots and the car's caption) |
 | `lib/` | Formatting, hooks, the moment loader, `log.ts`, and `story.ts` (scroll position to car index and section fade) |
 | `scenes/SceneCanvas.tsx`, `scenes/registry.ts` | The canvas and which route draws which scene |
-| `scenes/HomeScene.tsx` | The garage, put together from `scenes/garage/` |
-| `scenes/garage/` | `Stage` (lights, floor, fog), `GarageCar` (procedural or model), `ProceduralCar`, `ModelCar`, `Bay` (turntable, shadow, paint, roll-in), `CameraRig` (travels along the row with the scroll), `Turntable` (drag), `Pointer` (cursor), and `controller.ts` and `motion.ts`, the springs and tweens with no React in them |
-| `scenes/cars/` | The procedural cars: `loft.ts` builds bodies from cross-sections, `parts.ts` wheels and wings, `materials.ts` paint and light, one file per design (`formula`, `gt`, `prototype`, `concept`), and `gltf.ts`, which fits a model file into a bay |
+| `scenes/HomeScene.tsx` | The fixed home race, with car positions driven by the scroll story |
+| `scenes/race/`, `scenes/garage/StudioLighting.tsx` | Car loading and paint, road and nitrous shaders, and the lighting shared with the car lab |
+| `scenes/cars/` | The procedural car designs and `gltf.ts`, which fits imported models to the track |
 | `lab/` | Development only: the car lab page (`/lab.html?car=gt&views=front,side`) and the garage's test data with its toggle (`/?cars=worst`) |
 | `styles/index.css` | The stylesheet's order: tokens, base, shell, components, pages, home, phone overrides |
 | `styles/tokens.css` | Every colour, typeface, size, space, duration and curve |
@@ -47,8 +47,8 @@ and `assets/moments/` for the booking section's moment, which stays unedited.
 | --- | --- |
 | An API call fails or returns the wrong code | `python -m pytest backend/tests/test_<journey>.py -x`, then the route in `backend/api/` |
 | The database looks wrong after editing the seed | `python -m flask --app backend.app init-db` reloads it |
-| A car model does not show, or sits wrong | The browser console, filtered by `[SimRig garage]`, and `docs/CAR_MODELS.md` |
-| The 3D garage is missing and the poster stays | The console line `[SimRig scene]`; without WebGL the poster is expected |
+| A car model does not show, or sits wrong | The browser console, filtered by `[SimRig race]`, and `docs/CAR_MODELS.md` |
+| The home race is missing | The console line `[SimRig scene]`; the race requires WebGL |
 | A style is wrong | Find the class in `styles/`; files are named after what they style, in cascade order in `styles/index.css` |
 | Motion looks wrong | Durations and curves are tokens in `tokens.css`; reduced-motion rules sit beside the rule they soften |
 | A procedural car's shape | `npm --prefix frontend run dev`, then `/lab.html?car=gt` (or formula, prototype, concept) |

@@ -1,11 +1,8 @@
 # Showing your own car models
 
-Every car in the garage is built in code from its class's design until the `cars` table
-gives it a model file. Then that file is drawn in the car's bay instead, fitted to the
-turntable automatically. The home page shows a car in each section after the welcome one: the first, third and
-fourth rows, with the second parked between them for the camera to pass (`STORY_CARS` in
-`pages/HomePage.tsx`). The built-in car stays as the fallback, so a file that fails to
-load costs only its own bay.
+A car uses the model file specified in the `cars` table. The race uses a built-in design
+based on the car's class when a model is missing or fails to load. The whole lineup runs
+at the bottom of the home page, with the leader changing as you scroll through sections.
 
 ## The four steps
 
@@ -40,7 +37,7 @@ load costs only its own bay.
 | Column | For a model car |
 | --- | --- |
 | `name` | The name in the car's caption beside the page, the leaderboards and the booking pictures. |
-| `class` | `Formula`, `GT`, `Prototype` or `Road`; any other word counts as `Road`. It sets how far the camera stands, and which built-in car shows if the file fails. |
+| `class` | `Formula`, `GT`, `Prototype` or `Road`. It selects the built-in design, with `Road` as the default. |
 | `model_path` | The file's address under `frontend/public`, so it starts with `/models/`. Options go after a `#` (next section). |
 | `palette` | `NULL` keeps the model's own paint and hides the swatches. A JSON list of up to three colours, such as `'["#d50000", "#c9c6bd", "#3a3c40"]'`, repaints the model's paint and shows the swatches; the first colour is the one it starts in. Leave a car with a printed livery at `NULL`, because repainting tints the livery too. |
 
@@ -48,7 +45,7 @@ load costs only its own bay.
 
 | Option | Use it when | Example |
 | --- | --- | --- |
-| `rotate` | The car faces away from the camera or sideways. Degrees about the vertical. | `#rotate=180` |
+| `rotate` | The car faces the wrong direction on the track. Degrees about the vertical. | `#rotate=180` |
 | `length` | The car looks too big or too small next to the others. Its real length in metres (default 4.6). | `#length=4.1` |
 | `hide` | The file brings a ground plane, a backdrop or a second object, so the car floats or looks tiny. Names, or parts of names, from the console line, separated by commas. | `#hide=Ground,Plane` |
 | `paint` | The swatches or finish target the wrong parts, or none. The name, or part of the name, of the paint material (default `paint`). | `#paint=Body_Main` |
@@ -66,11 +63,9 @@ The garage finish keeps the texture and gives the base a wider highlight than
 the coat. Metallic paint represents the combined reflection of many unresolved flakes;
 there is no screen-sized glitter or added noise in the panel normals.
 
-The garage and lab use the same reflection lighting. A softened studio photograph supplies
-fill; two broad, feathered softboxes define the shoulders and doors. Both are fixed as
-the camera moves. To check a change, compare the same swatch at the same turntable angle,
-then drag from a front three-quarter view towards a side view. The lacquer highlight
-should travel across the fender without a second hard stripe or a flashing point.
+The race and car lab use the same reflection probe. A softened studio photograph supplies
+fill, and two broad, feathered softboxes define the shoulders and doors. To compare paint
+finishes in the lab, use the same camera angle and swatch.
 
 For imports, `finish` only affects the slots selected by `paint`. Authored colour, normal,
 roughness and metalness textures and any existing clearcoat stay in place. A palette overrides
@@ -116,14 +111,31 @@ References:
 - [Epic's Automotive Materials Pack, “Car Paint”](https://dev.epicgames.com/documentation/en-us/unreal-engine/automotive-materials-pack-in-unreal-engine#carpaint) treats undercoat flakes, lacquer gloss and orange peel as separate controls. We keep the lacquer smooth instead of introducing dimples to suggest metal.
 - [Günther et al., *Efficient Acquisition and Realistic Rendering of Car Paint*](https://www.sci.utah.edu/~wald/Publications/2005/CarPaint/carpaint.pdf) separates the fitted reflectance from spatial sparkle. At the website's whole-car viewing distance, highlight width matters more than individual flakes.
 
+## Wheel motion on the home page
+
+The four bundled models have measured axle and rim profiles in `scenes/cars/importedWheels.ts`.
+The loader separates the original rolling geometry from the body and fixed brake parts. The
+Countach's baked front steering angle is corrected at the wheel. Other imports keep their
+authored geometry.
+
+Wheel rotation follows road speed and tyre radius. At speed, a depth-tested rim material
+averages the spoke pattern along the direction of rotation. The blur runs on the rim faces
+with the tyres still rendered in 3D. Reduced-motion mode holds the wheels still with sharp rims.
+
+The local rim approach fits a small, side-on WebGL scene. Reverse-engineering notes identify
+a dedicated Forza wheel blur shader and a spinning rim image for other cars in Gran Turismo 3.
+The Need for Speed Shift exporter describes a dedicated blurred rim material. The Codemasters
+GRID 2 slides describe motion blur as a post-process cost. Epic's example explains why a linear
+blur can look wrong on a fast wheel. [ForzaTech notes](https://github.com/Doliman100/ForzaTech-extraction-tools) · [GT3 renderer notes](https://github.com/matt-pulsipher/GT3-revisited/blob/master/docs/dev/RACE.md) · [Shift exporter](https://forumzmodeler.com/viewtopic.php?t=4147) · [GRID 2 rendering slides](https://media.gdcvault.com/GDC2014/Presentations/Kettlewell_Richard_Rendering_in_Codemasters.pdf) · [Epic's radial blur reference](https://dev.epicgames.com/documentation/unreal-engine/using-radial-motion-blur-in-unreal-engine)
+
 ## Reading the console
 
-Open the browser's developer tools and filter the console by `[SimRig garage]`. Every
+Open the browser's developer tools and filter the console by `[SimRig race]`. Every
 model prints one entry when it loads: its size as authored, whether it was turned, its
 scale, and which materials the swatches repaint. When the proportions do not look like a
 car, the entry adds the biggest parts by name, which is where a `#hide=` name comes from.
 
-A file that fails prints a warning instead, and its bay shows the built-in car. The usual
+A file that fails prints a warning, and the race shows the built-in car. The usual
 causes are a `model_path` that does not start with `/models/`, a file name that differs in
 upper and lower case, or a database that still holds the old seed (run `init-db` again).
 
@@ -153,5 +165,5 @@ Check each model's licence before you commit it. Add its author, source and lice
 `npm --prefix frontend test` runs the model adapter's tests in Node, with no browser:
 scaling, centring, turning, hidden parts, shared paint and instanced wheels
 (`frontend/src/scenes/cars/gltf.test.ts`). The adapter itself is
-`frontend/src/scenes/cars/gltf.ts`, and the bay that loads it is
-`frontend/src/scenes/garage/ModelCar.tsx`.
+`frontend/src/scenes/cars/gltf.ts`, and the race loads models in
+`frontend/src/scenes/race/RaceCar.tsx`.
