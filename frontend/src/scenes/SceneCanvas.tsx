@@ -33,7 +33,7 @@ export default function SceneCanvas({ sceneKey }: { sceneKey: SceneKey | null })
   const active = Scene !== null
 
   return (
-    <div className="scene-layer" data-active={active} aria-hidden="true">
+    <div id="scene-layer" className="scene-layer" data-active={active} aria-hidden="true">
       <SceneErrorBoundary onError={disableWebGL}>
         <Canvas
           frameloop={active ? 'demand' : 'never'}

@@ -114,6 +114,61 @@ stored status unchanged. New laps update the leaderboard.
 
 The full API with request and response shapes is in [docs/API.md](docs/API.md).
 
+## Top bar, 404 page and favicon
+
+**Top bar.** The bar is a floating capsule of liquid glass, in the manner of iOS 26. It lets
+the page show through, blurred a touch and a little brighter and more saturated, with a bright edge
+along the top, a thin rim that catches the light at two corners, a soft shadow under it and
+a glint that follows the mouse. The current page's link sits in a smaller glass lens that
+slides to the next link when you navigate; the lens is hidden on pages that have no link
+(home, 404). Once the page scrolls under it the glass darkens a little so the links stay
+readable. Hovering the SimRig logo flares its five start lights in turn. A logged-in user
+gets a round glass plate with their initials, their name and role; a visitor gets a solid
+"Log in" button. On a phone the bar has two rows and the links become a segmented control.
+
+The rim also bends the page behind it, as Apple's glass does along its curved edge, using a
+displacement map drawn for the bar's size (`src/lib/glassMap.ts`). The map reaches the page
+two ways:
+
+- Chrome and Edge run the SVG filter inside `backdrop-filter`.
+- Firefox ignores a filter there, so the bar paints a live copy of the page with
+  `-moz-element()` (the `<main>` column, the 3D scene and the two backdrops, lined up again on
+  every scroll) and bends that copy with an ordinary CSS filter.
+- Safari has neither, so it gets the blur, tint and rim without the bend.
+
+A visitor who asks for reduced transparency gets a plain solid bar in every browser. The bend
+only shows where something with contrast passes under the bar, such as the slot strips or text
+scrolling past; over a dark, empty backdrop there is nothing to bend. The glass colours are
+the `--glass-*` tokens in `tokens.css`, the code is in `frontend/src/components/Header.tsx`
+and `frontend/src/styles/layout/header.css`, and everything rests under reduced motion.
+
+![Top bar over the home hero at 1440 px](docs/evidence/ui/topbar-home-1440.png)
+
+![The bar bending the slot strip that scrolls under it, in Chromium](docs/evidence/ui/topbar-bend-1440.png)
+
+![The same bend in Firefox, through the page copy](docs/evidence/ui/topbar-bend-firefox-1440.png)
+
+![Top bar for a visitor on /rigs at 1440 px](docs/evidence/ui/topbar-1440.png)
+
+![Top bar for a logged-in player on /bookings at 1440 px](docs/evidence/ui/topbar-player-1440.png)
+
+![Top bar for a logged-in player at 390 px](docs/evidence/ui/topbar-player-390.png)
+
+**404 page.** Any address the app does not know shows "Off track" over the night chase
+picture, with a link back to the start. Its heading rises letter by letter as the page opens
+(an earlier version left the letters hidden under the line below), and the drifting picture
+no longer adds a sideways scroll.
+
+![404 page at 1440 px](docs/evidence/ui/not-found-1440.png)
+
+![404 page at 390 px](docs/evidence/ui/not-found-390.png)
+
+**Favicon.** The tab icon is an "SR" monogram, white letters and a red start-light bar on the
+dark tile. It is drawn as paths in `frontend/public/favicon.svg`, so it needs no font, and it
+stays readable at 16 px.
+
+![The SR favicon at 128, 48, 32 and 16 px](docs/evidence/ui/favicon-sr.png)
+
 ## Evidence
 
 [docs/evidence/REPORT.md](docs/evidence/REPORT.md) lists 26 checks from the demo checklist,
@@ -128,7 +183,7 @@ python scripts/evidence_run.py before-restart
 python scripts/evidence_run.py after-restart
 ```
 
-Screenshots for every journey at 390 and 1440 px are in [docs/evidence/ui](docs/evidence/ui),
+Screenshots for every journey at 390 and 1440 px, and for the top bar, the 404 page and the favicon, are in [docs/evidence/ui](docs/evidence/ui),
 and test, accessibility, build and security records are next to them. See
 [docs/evidence/README.md](docs/evidence/README.md).
 

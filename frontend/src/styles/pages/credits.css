@@ -37,9 +37,16 @@
 .off-track {
   position: relative;
   isolation: isolate;
+  /* The drifting picture is a little larger than the page; it must not add a sideways scroll. */
+  overflow: clip;
   display: grid;
   align-items: end;
-  min-height: calc(100svh - var(--header-height));
+  min-height: 100svh;
+}
+
+/* The picture runs up under the floating glass bar, so the bar has something to refract. */
+main:has(> .off-track) {
+  padding-top: 0;
 }
 
 .off-track::before {

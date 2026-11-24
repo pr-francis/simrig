@@ -83,7 +83,7 @@ export default function App() {
         Skip to content
       </a>
       <Header />
-      {sceneKey === 'home' ? <Backdrop /> : null}
+      {sceneKey === 'home' ? <Backdrop /> : <div id="page-backdrop" className="page-backdrop" aria-hidden="true" />}
       {webgl && canvasMounted ? (
         <Suspense fallback={null}>
           <SceneCanvas sceneKey={sceneKey} />

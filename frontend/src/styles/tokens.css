@@ -34,6 +34,15 @@
   --color-flag: #ffd23f;         /* focus ring, cautions */
   --color-on-ink: #050608;       /* text on a white button */
 
+  /* Liquid glass, the top bar. Ink at low strength over whatever the page shows through. */
+  --glass-fill: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --glass-sheen: color-mix(in srgb, var(--color-ink) 17%, transparent);
+  --glass-lens: color-mix(in srgb, var(--color-ink) 22%, transparent);
+  --glass-specular: color-mix(in srgb, var(--color-ink) 58%, transparent);
+  --glass-rim: color-mix(in srgb, var(--color-ink) 24%, transparent);
+  --glass-rim-dim: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --glass-shadow: color-mix(in srgb, var(--color-pit) 75%, transparent);
+
   /* Fine grid on the tinted photo layers. */
   --photo-grid:
     linear-gradient(rgb(157 166 180 / 0.09) 1px, transparent 1px) 0 0 / 2rem 2rem,
