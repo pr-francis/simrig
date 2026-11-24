@@ -39,6 +39,7 @@ export interface WheelRig {
   spin: Group
   radius: number
   steers: boolean
+  rim?: { offset: number; radius: number; alloy: string; spokes: number }
 }
 
 export interface BuiltCar {

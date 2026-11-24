@@ -168,7 +168,7 @@ test('metallic finish keeps an authored clearcoat and respects a swatch and meta
   assert.equal(authored.vertexColors, true)
 })
 
-test('existing bundled paths resolve to their paint slots without reseeding', () => {
+test('existing bundled paths resolve to their paint slots and orientation without reseeding', () => {
   const legacy = parseModelPath('/models/2004_porsche_carrera_gt.glb#metal=0.55').options
   assert.equal(legacy.finish, 'metallic')
   assert.equal(legacy.paint, 'c1_paint')
@@ -176,6 +176,8 @@ test('existing bundled paths resolve to their paint slots without reseeding', ()
   const countach = '/models/2021_lamborghini_countach_lpi_800-4.glb'
   assert.equal(parseModelPath(countach).options.paint, 'material.012')
   assert.equal(parseModelPath(countach).options.finish, 'gloss')
+  assert.equal(parseModelPath(countach).options.rotate, 180)
+  assert.equal(parseModelPath(`${countach}#rotate=0`).options.rotate, 0)
   assert.equal(parseModelPath(`${countach}#paint=custom&finish=metallic`).options.paint, 'custom')
   assert.equal(parseModelPath(`${countach}#finish=metallic`).options.finish, 'metallic')
   assert.equal(parseModelPath(`${countach}#finish=authored`).options.finish, null)

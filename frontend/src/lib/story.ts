@@ -1,29 +1,19 @@
-/**
- * The home page's scroll story: a welcome section with no car, then one car per section.
- * The page scrolls normally; this module turns the scroll position into three things.
- *
- *   - `story.progress`, a fractional car index (1.5 is halfway from the second car to the
- *     third; -1 is the welcome section, where no car is on screen), which the canvas reads
- *     every frame to slide the camera along the row of cars;
- *   - `story.section`, the same for sections, which fades the backdrop pictures and the
- *     canvas itself in as the welcome section leaves;
- *   - `--away` and `--shift` on each section, which the stylesheet uses to fade a section
- *     and move it a little as it comes in and leaves, so the sections replace each other.
- *
- * Mark a section with data-story; the sections in document order are the story's. The one
- * nearest the viewport also carries data-active (on a phone, every section it has reached). The
- * caller says which car (an index into the garage) each one has, or null for none. A
- * section marked data-story="end" (the closing screen) is not part of the story.
- */
+/** Scroll positions shared by the race, backdrop and section navigation. */
 import { useEffect } from 'react'
 import { useStore } from '../store'
 
 /** Read by the canvas each frame; written only by useScrollStory. */
-export const story = { progress: -1, section: 0 }
+export const story = { section: 0, finish: 0 }
+
+/** The Countach starts ahead; each story section brings its featured car to the lead. */
+export function raceLeader(section: number, carCount: number): number | null {
+  if (!carCount) return null
+  return section === 0 ? Math.min(3, carCount - 1) : (section - 1) % carCount
+}
 
 const listeners = new Set<() => void>()
 
-/** Call back whenever story.progress changes. Returns the unsubscribe function. */
+/** Call back whenever the scroll position advances or rewinds the story. */
 export function subscribeStory(listener: () => void): () => void {
   listeners.add(listener)
   return () => {
@@ -34,16 +24,9 @@ export function subscribeStory(listener: () => void): () => void {
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
-/**
- * Where the camera is between two cars, from where the next section's top edge is on screen.
- * On a wide screen the cars change while the boundary crosses the middle of the screen. On a
- * phone the car sits above the content, which covers it as it scrolls up, so the change
- * happens earlier, while the car is hidden.
- */
-function crossing(boundaryTop: number, viewport: number, wide: boolean): number {
-  const from = viewport * (wide ? 0.8 : 0.95)
-  const to = viewport * (wide ? 0.2 : 0.5)
-  return smooth(clamp((from - boundaryTop) / (from - to)))
+/** A pass starts as the next section enters and finishes as it reaches the top. */
+function crossing(boundaryTop: number, viewport: number): number {
+  return clamp((0.93 * viewport - boundaryTop) / (0.86 * viewport))
 }
 
 /** How present a section is: 1 when it fills the view, falling to 0 as it enters or leaves. */
@@ -54,7 +37,7 @@ function presence(rect: DOMRect, viewport: number) {
   return { away: 1 - visible, shift: entering < leaving ? 1 : -1 }
 }
 
-export function useScrollStory(cars: readonly (number | null)[], carCount: number) {
+export function useScrollStory(carCount: number) {
   const setStory = useStore((state) => state.setStory)
 
   useEffect(() => {
@@ -64,25 +47,16 @@ export function useScrollStory(cars: readonly (number | null)[], carCount: numbe
     if (!carSections.length) return
     const wide = window.matchMedia('(min-width: 64rem)')
     const root = document.documentElement
-    // The garage position of each section: its car's index, or -1 (the welcome section) for none.
-    const stops = carSections.map((_, i) => {
-      const car = cars[i] ?? null
-      return car === null ? -1 : Math.min(car, carCount - 1)
-    })
     let frame = 0
-    let lastKey = ''
+    let lastSection = -1
 
     function update() {
       frame = 0
       const viewport = window.innerHeight
-      let progress = stops[0]
       let section = 0
       for (let i = 1; i < carSections.length; i++) {
-        const crossed = crossing(carSections[i].getBoundingClientRect().top, viewport, wide.matches)
-        section += crossed
-        progress += crossed * (stops[i] - stops[i - 1])
+        section += crossing(carSections[i].getBoundingClientRect().top, viewport)
       }
-      progress = clamp(progress, -1, Math.max(-1, carCount - 1))
       for (const section of sections) {
         const { away, shift } = presence(section.getBoundingClientRect(), viewport)
         section.style.setProperty('--away', away.toFixed(3))
@@ -97,24 +71,22 @@ export function useScrollStory(cars: readonly (number | null)[], carCount: numbe
         if (i === index) el.setAttribute('data-active', '')
         else if (wide.matches) el.removeAttribute('data-active')
       })
+      const endingTop = ending?.getBoundingClientRect().top ?? viewport
       if (ending) {
-        const reached = ending.getBoundingClientRect().top < viewport * 0.5
+        const reached = endingTop < viewport * 0.5
         if (reached) ending.setAttribute('data-active', '')
         else if (wide.matches) ending.removeAttribute('data-active')
       }
-      const car = cars[index] ?? null
-      const key = `${index}:${car}`
-      if (key !== lastKey) {
-        lastKey = key
-        setStory(index, car === null ? null : Math.min(car, carCount - 1))
-        if (car === null || carCount === 0) delete root.dataset.car
-        else root.dataset.car = ''
+      if (index !== lastSection) {
+        lastSection = index
+        setStory(index, raceLeader(index, carCount))
       }
-      // The canvas fades in as the welcome section leaves.
-      root.style.setProperty('--scene-in', clamp(section).toFixed(3))
-      if (progress !== story.progress || section !== story.section) {
-        story.progress = progress
+      const finish = smooth(clamp((viewport - endingTop) / (viewport * 0.65)))
+      root.style.setProperty('--race-visibility', (1 - finish).toFixed(3))
+      root.toggleAttribute('data-race-finished', finish >= 1)
+      if (section !== story.section || finish !== story.finish) {
         story.section = section
+        story.finish = finish
         for (const listener of listeners) listener()
       }
     }
@@ -138,10 +110,10 @@ export function useScrollStory(cars: readonly (number | null)[], carCount: numbe
         section.style.removeProperty('--shift')
         section.removeAttribute('data-active')
       }
-      root.style.removeProperty('--scene-in')
-      delete root.dataset.car
-      story.progress = -1
+      root.style.removeProperty('--race-visibility')
+      delete root.dataset.raceFinished
       story.section = 0
+      story.finish = 0
     }
-  }, [cars, carCount, setStory])
+  }, [carCount, setStory])
 }

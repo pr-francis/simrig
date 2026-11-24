@@ -1,8 +1,4 @@
-/**
- * Fixed beside the story on a wide screen: a dot per section to jump to it, and the name,
- * paints and a hint for the car on screen. Without WebGL there is no car, so the paints
- * and the hint stay away and only the dots remain.
- */
+/** Section navigation and paint controls for the race leader. */
 import { useEffect, useRef } from 'react'
 import { story, subscribeStory } from '../../lib/story'
 import { useStore } from '../../store'
@@ -64,14 +60,11 @@ export function StoryHud() {
           />
         ))}
       </nav>
-      {webgl && car && storyIndex > 0 ? (
+      {webgl && car ? (
         <div className="story-hud__car" key={car.id}>
-          <p className="story-hud__count">
-            <span className="time">{String(storyIndex).padStart(2, '0')}</span> / {String(SECTIONS.length - 1).padStart(2, '0')}
-          </p>
+          <p className="story-hud__label">Race leader</p>
           <p className="story-hud__name">{car.name}</p>
           <Swatches car={car} />
-          <p className="story-hud__hint">Move the cursor to change the view, click to spin the car, or drag to turn it.</p>
         </div>
       ) : null}
     </aside>

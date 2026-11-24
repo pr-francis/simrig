@@ -1,5 +1,5 @@
 /**
- * Who are we? The first section with a car. What the lab is, in four figures that count up
+ * Who are we? What the lab is, in four figures that count up
  * as the section arrives, and who made it.
  */
 import { useStore } from '../../store'
@@ -13,7 +13,7 @@ const INDEX = 1
 const FACTS = [
   { to: 6, label: 'Rigs', note: 'Single screen, triple screen and VR' },
   { to: 3, label: 'Circuits', note: 'Monza, Spa-Francorchamps and Suzuka' },
-  { to: 4, label: 'Cars', note: 'See them in the garage' },
+  { to: 4, label: 'Cars', note: 'Porsche, Pagani, BMW and Lamborghini' },
   { to: 12, label: 'Hours a day', note: 'Open 10:00 to 22:00' },
 ]
 

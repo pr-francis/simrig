@@ -1,6 +1,6 @@
 /*
   SimRig design tokens. Every colour, typeface, size and space in the app comes
-  from here (the 3D scene reads the colours too, through cssVar()).
+  from here.
 
   The palette is the night-time timing screen: black glass, white figures, and
   colours that always mean the same thing and always come with a text label.
@@ -97,9 +97,8 @@
   --header-height: 3.5rem;
   --tap: 2.75rem;                /* minimum touch target */
 
-  /* Desktop story split, shared by the page layout and the 3D canvas. */
-  --story-copy-share: 0.62;
-  --story-copy-end: calc(50% + min(var(--content-max), 100% - 2 * var(--gutter)) * (var(--story-copy-share) - 0.5));
+  --race-height: clamp(6.5rem, 22vw, 12rem);
+  --race-space: 0px;
 
   /* Shape and motion */
   --radius-sm: 2px;
@@ -120,7 +119,6 @@
   --r-lg: var(--radius-md);
 
   /* Layers */
-  --layer-scene: 0;
   --layer-content: 1;
   --layer-header: 10;
   --layer-intro: 100;

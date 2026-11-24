@@ -2,23 +2,13 @@
 
 /* --- Screens: the home sections after the hero ------------------------------------- */
 
-/* Each section is a screen of the scroll story. On a wide screen it is exactly one viewport
-   tall and transparent, with its words in the left 62% and the section's car drawn behind
-   the right 38% by the shared canvas. On a phone the car has the top of the screen to
-   itself: each section starts with a spacer that shows it, then its words slide up on a
-   tinted panel that lets the photo show through. */
+/* Give the content room above the race, and let longer sections extend past the viewport. */
 
 .screen {
   position: relative;
   z-index: var(--layer-content);
-  display: block;
-  padding: 0;
-}
-
-.screen::before {
-  content: '';
-  display: block;
-  height: 38svh;
+  min-height: 100svh;
+  padding: calc(var(--header-height) + var(--space-5)) var(--gutter) calc(var(--race-space) + var(--space-7));
 }
 
 .wrap {
@@ -29,9 +19,12 @@
 
 .screen > .wrap {
   position: relative;
-  z-index: 1;
-  padding: var(--space-6) var(--gutter) var(--space-7);
-  background: linear-gradient(to bottom, rgb(5 6 8 / 0.68), rgb(5 6 8 / 0.82) var(--space-6), rgb(5 6 8 / 0.76));
+}
+
+@media (width < 64rem) {
+  .screen {
+    background: linear-gradient(to bottom, rgb(5 6 8 / 0.38), rgb(5 6 8 / 0.72));
+  }
 }
 
 .screen h2 {
@@ -54,26 +47,36 @@
 }
 
 @media (min-width: 64rem) {
+  :root {
+    --race-height: clamp(6.5rem, 27svh, 16rem);
+  }
+
   .screen {
     display: grid;
     align-content: center;
-    height: 100svh;
-    padding: var(--space-section-top) var(--gutter) var(--space-section-bottom);
+    padding: calc(var(--header-height) + var(--space-3)) var(--gutter) calc(var(--race-space) + var(--space-3));
   }
 
-  .screen::before {
-    display: none;
+  .screen h2 {
+    font-size: clamp(var(--text-3xl), 6svh, var(--text-5xl));
   }
 
-  /* The words keep to the left 62% of the page's grid; the right 38% is the car's. */
+  .screen .section-intro {
+    max-width: none;
+    margin-block: var(--space-3) var(--space-4);
+  }
+
   .screen > .wrap {
-    padding: 0 calc(min(100%, var(--content-max)) * (1 - var(--story-copy-share))) 0 0;
-    background: none;
+    padding-right: var(--tap);
     /* The section fades and drifts a little as it comes in and leaves, so the sections
        replace each other. lib/story.ts sets --away (0 to 1) and --shift (-1 to 1). */
     opacity: calc(1 - var(--away, 0));
     transform: translate3d(0, calc(var(--shift, 0) * 3.5rem), 0);
     will-change: opacity, transform;
+  }
+
+  html[data-race] .screen > .wrap {
+    padding-right: min(24vw, 19rem);
   }
 }
 
@@ -219,6 +222,34 @@
   }
 }
 
+@media (min-width: 64rem) {
+  .boards {
+    gap: var(--space-3);
+  }
+
+  .tower--compact tbody :is(th, td) {
+    padding-block: var(--space-1);
+  }
+
+  .tower--compact .pos {
+    min-width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .day-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .day-board__rig {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
+
+  .day-board .strip__cells {
+    gap: 2px;
+  }
+}
+
 /* How booking works: three steps in order, each with the piece of SimRig it ends in. */
 .steps {
   display: grid;
@@ -316,40 +347,23 @@
   }
 }
 
-/* Beside the car the steps stack: number, words, then the piece of SimRig the step ends in. */
 @media (min-width: 64rem) {
   .steps {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   .steps > li {
-    grid-template-columns: 2rem minmax(0, 1fr) 15rem;
-    grid-template-rows: auto 1fr;
-    grid-template-areas: 'n t a' 'n p a';
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-2);
     padding-top: var(--space-4);
   }
 
-  .steps__number {
-    grid-area: n;
-  }
-
   .steps h3 {
-    grid-area: t;
     font-size: var(--text-2xl);
   }
 
-  .steps li > p {
-    grid-area: p;
-  }
-
   .steps__panel {
-    grid-area: a;
-    align-self: start;
-    min-height: 0;
-    margin-top: 0;
-    padding: var(--space-3) var(--space-4);
+    margin-top: var(--space-2);
+    padding: var(--space-3);
   }
 }
 
@@ -441,10 +455,7 @@
 
 /* --- Magnetic scrolling ---------------------------------------------------------------- */
 
-/* While the home page is open its sections are snap points. On a wide screen, where every
-   section is one viewport, the page always comes to rest on one and a flick moves a single
-   section; elsewhere (a phone, whose sections can be taller than the screen) it is only
-   drawn to the top of a section it stops near. */
+/* On desktop a flick moves one section at a time. Phones snap near section starts. */
 html[data-snap] {
   scroll-snap-type: y proximity;
   scroll-padding-top: 0;

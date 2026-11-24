@@ -1,83 +1,21 @@
-/* The scene layer: the one persistent 3D canvas behind the pages. */
+/* The race shares the bottom of the viewport with the home story. */
 
-/* --- Scene layer (the one persistent canvas) --------------------------------------- */
+html[data-race] {
+  --race-space: var(--race-height);
+}
 
 .scene-layer {
   position: fixed;
-  inset: 0;
-  z-index: var(--layer-scene);
+  inset: auto 0 0;
+  height: var(--race-height);
+  z-index: calc(var(--layer-content) + 1);
   visibility: hidden;
   pointer-events: none;
 }
 
 .scene-layer[data-active='true'] {
   visibility: visible;
-  pointer-events: auto;
-  /* The welcome section has no car: the canvas fades in as it scrolls away (lib/story.ts). */
-  opacity: var(--scene-in, 1);
-}
-
-/* While no car is on screen the canvas has nothing to drag. */
-html:not([data-car]) .scene-layer[data-active='true'] {
-  pointer-events: none;
-}
-
-.scene-layer canvas {
-  touch-action: pan-y;
-}
-
-.garage-frame {
-  display: none;
-}
-
-@media (min-width: 64rem) {
-  /* The camera measures this area, leaving room for the story copy, dots and car controls. */
-  .garage-frame {
-    display: block;
-    position: fixed;
-    inset: 13% var(--tap) 21% calc(var(--story-copy-end) + var(--space-4));
-    pointer-events: none;
-  }
-
-  /* Cars can cross the seam while the camera pans. Fade the scene out before the text. */
-  .scene-layer[data-active='true'] {
-    mask-image: linear-gradient(to right, transparent var(--story-copy-end),
-      #000 calc(var(--story-copy-end) + var(--space-4)), #000 calc(100% - var(--tap)), transparent);
-  }
-}
-
-/* On a page with a 3D scene, clicks and drags in empty areas reach the canvas below: the
-   car can be dragged wherever the words are not. On a wide screen the words are the
-   children of each section's .wrap, and the 38% beside them is empty; on a phone the
-   panel of words is the whole .wrap and the spacer above it is empty. */
-main[data-3d],
-main[data-3d] .screen {
-  pointer-events: none;
-}
-
-main[data-3d] .screen > .wrap {
-  pointer-events: auto;
-}
-
-@media (min-width: 64rem) {
-  main[data-3d] .screen > .wrap {
-    pointer-events: none;
-  }
-
-  main[data-3d] .screen > .wrap > * {
-    pointer-events: auto;
-  }
-}
-
-/* Without WebGL there is no car, so no room is kept for one. */
-main[data-webgl='false'] .screen::before {
-  display: none;
-}
-
-@media (min-width: 64rem) {
-  main[data-webgl='false'] .screen > .wrap {
-    padding-right: 0;
-  }
+  opacity: var(--race-visibility, 1);
 }
 
 /* --- Backdrop: the home page's pictures behind the 3D canvas -------------------------- */
@@ -103,7 +41,7 @@ main[data-webgl='false'] .screen::before {
   will-change: opacity, transform;
 }
 
-/* Keep the words readable on the left without hiding the photo below the car. */
+/* Keep the words readable on the left while the photo fills the view. */
 .backdrop::after {
   content: '';
   position: absolute;
