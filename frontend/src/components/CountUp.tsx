@@ -16,12 +16,8 @@ export function CountUp({ to, active }: { to: number; active: boolean }) {
   useEffect(() => {
     const target = element.current
     if (!target) return
-    if (reduced) {
+    if (reduced || !active) {
       target.textContent = String(to)
-      return
-    }
-    if (!active) {
-      target.textContent = '0'
       return
     }
     const start = performance.now()
@@ -38,7 +34,7 @@ export function CountUp({ to, active }: { to: number; active: boolean }) {
     <>
       <span className="visually-hidden">{to}</span>
       <span ref={element} className="time" aria-hidden="true">
-        {reduced ? to : 0}
+        {to}
       </span>
     </>
   )

@@ -79,10 +79,11 @@ function TrackTower({ track, carId, order }: { track: Track; carId: number; orde
 }
 
 /** Show the leaderboards for the car that leads the race here. */
-export function Leaderboards({ car }: { car: Car | null }) {
+export function Leaderboards({ car, retryCars }: { car: Car | null; retryCars: (() => void) | null }) {
   const tracks = useLoad((signal) => api.tracks(signal), [])
   const garage = useStore((state) => state.garage)
   const carId = car?.id ?? null
+  const retry = !garage && retryCars ? retryCars : tracks.error && !tracks.data ? tracks.reload : null
   return (
     <section className="screen" id="board" data-story aria-labelledby="board-title">
       <div className="wrap">
@@ -94,10 +95,10 @@ export function Leaderboards({ car }: { car: Car | null }) {
         </p>
         {garage && !garage.length ? (
           <p className="board__empty">There are no cars in the lineup yet, so there are no leaderboards.</p>
-        ) : tracks.error && !tracks.data ? (
+        ) : retry ? (
           <p className="board__empty">
             The leaderboards did not load.{' '}
-            <button type="button" className="link-button" onClick={tracks.reload}>
+            <button type="button" className="link-button" onClick={retry}>
               Try again
             </button>
           </p>

@@ -293,6 +293,17 @@
   translate: none;
 }
 
+/* A swipe can bring a whole table into view before the desktop stagger starts.
+   Keep the entrance, but show the data immediately on narrow screens. */
+@media (width < 64rem) {
+  .screen[data-active] [data-reveal],
+  .screen[data-active] .day-board .strip__cells > li,
+  .screen[data-active] .tower--compact tbody tr {
+    transition-delay: 0ms;
+    transition-duration: 180ms;
+  }
+}
+
 /* --- Reduced motion: everything is already where it ends up ---------------------------- */
 
 @media (prefers-reduced-motion: reduce) {

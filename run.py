@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import os
+import shlex
 import shutil
 import signal
 import socket
@@ -148,6 +150,43 @@ def lan_address() -> str | None:
         return None
 
 
+def network_info(*command: str) -> str:
+    """Optional Linux diagnostics must never prevent startup."""
+    try:
+        return subprocess.check_output(command, stderr=subprocess.DEVNULL, timeout=2, text=True).strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def phone_instructions(port: int) -> None:
+    address = lan_address()
+    if not address:
+        say(f"Could not detect the LAN address. Use your computer's Wi-Fi IP with port {port}.")
+        return
+    url = f"http://{address}:{port}/"
+    say(f"On a phone on the same Wi-Fi: {url}")
+    say(f"Connection test: {url}api/me (expect JSON)")
+    if not sys.platform.startswith("linux") or not shutil.which("firewall-cmd"):
+        return
+    for line in network_info("ip", "-o", "-4", "addr", "show").splitlines():
+        fields = line.split()
+        if len(fields) < 4 or not fields[3].startswith(address + "/"):
+            continue
+        network = ipaddress.IPv4Interface(fields[3]).network
+        if not network.is_private:
+            return
+        interface = fields[1].split("@")[0]
+        zone = network_info("firewall-cmd", "--get-zone-of-interface", interface)
+        if not zone or zone == "no zone":
+            zone = network_info("firewall-cmd", "--get-default-zone")
+        if not zone:
+            return
+        rule = f'rule family="ipv4" source address="{network}" port port="{port}" protocol="tcp" accept'
+        say("If the phone cannot connect, allow this port for 15 minutes on trusted Wi-Fi only:")
+        say(f"sudo firewall-cmd --zone={shlex.quote(zone)} --add-rich-rule={shlex.quote(rule)} --timeout=15m")
+        return
+
+
 def start(command: list[str], cwd: Path, env: dict[str, str] | None = None) -> subprocess.Popen:
     """Each server in a process group of its own, so stopping it also stops what it started
     (Flask's reloader, the node process npm runs)."""
@@ -211,7 +250,9 @@ def main() -> None:
 
     host = "0.0.0.0" if args.lan else "127.0.0.1"
     api_port = free_port(args.port)
-    flask = [str(VENV_PYTHON), "-m", "flask", "--app", "backend.app", "run", "--host", host, "--port", str(api_port)]
+    # In development only Vite needs LAN access. It proxies /api to local Flask.
+    api_host = "127.0.0.1" if args.dev else host
+    flask = [str(VENV_PYTHON), "-m", "flask", "--app", "backend.app", "run", "--host", api_host, "--port", str(api_port)]
     if args.dev:
         flask.append("--debug")
     # Closing the terminal or a plain `kill` stops the servers as Ctrl+C does.
@@ -229,8 +270,8 @@ def main() -> None:
 
         url = f"http://127.0.0.1:{site_port}/"
         say(f"SimRig is running at {url}")
-        if args.lan and (address := lan_address()):
-            say(f"On a phone on the same Wi-Fi: http://{address}:{site_port}/")
+        if args.lan:
+            phone_instructions(site_port)
         say("Demo logins: player@simrig.test / simrig-player, staff@simrig.test / simrig-staff")
         say("Press Ctrl+C to stop.")
         if not args.no_open:

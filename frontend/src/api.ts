@@ -136,6 +136,19 @@ interface RequestOptions {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await send<T>(path, options)
+  } catch (error) {
+    // Retry a transient read once. Never replay a booking or other mutation.
+    if ((options.method ?? 'GET') !== 'GET' || !(error instanceof ApiError)
+      || ![0, 408, 502, 503, 504].includes(error.status)) throw error
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    options.signal?.throwIfAborted()
+    return send<T>(path, options)
+  }
+}
+
+async function send<T>(path: string, options: RequestOptions): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   let body: string | undefined
   if (options.json !== undefined) {
@@ -144,6 +157,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 
   let response: Response
+  let text: string
   try {
     response = await fetch(`/api${path}`, {
       method: options.method ?? 'GET',
@@ -151,14 +165,15 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       body,
       credentials: 'same-origin',
       signal: options.signal,
+      priority: 'high',
     })
+    text = await response.text()
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
     throw new ApiError(0, 'The SimRig server is not responding. Check that Flask is running.')
   }
 
   if (response.status === 204) return undefined as T
-  const text = await response.text()
   let data: unknown = null
   if (text) {
     try {
@@ -171,6 +186,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     const payload = (data ?? {}) as { error?: string; field?: string }
     throw new ApiError(response.status, payload.error ?? `Request failed with status ${response.status}.`, payload.field)
   }
+  if (data === null) throw new ApiError(0, 'The server returned an invalid response. Please try again.')
   return data as T
 }
 

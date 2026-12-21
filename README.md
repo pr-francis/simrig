@@ -31,6 +31,19 @@ stops it. Everything the app loads is in this repository, so once set up it runs
 | `--port 5050` | Try this port first (macOS uses 5000 for AirPlay; the script moves on by itself) |
 | `--no-open` | Do not open a browser |
 
+### Connecting a phone
+
+Run `python3 run.py --lan` on a trusted network. Use the printed phone URL in Safari,
+including `http://` and the selected port. Open the printed `/api/me` link first.
+If it shows `{"user":null}`, the phone reached SimRig and you are signed out.
+If only the home page fails, try adding `?quality=off` to the home URL.
+
+If the test times out, check that both devices are on the same network and that
+guest Wi-Fi or client isolation isn't blocking connections. On Linux with firewalld,
+the launcher can print a command to allow the selected TCP port from the local subnet
+for 15 minutes. Run it in a second terminal only if you trust that network.
+The launcher never changes firewall settings itself.
+
 ### Demo accounts
 
 | Role | Email | Password |
@@ -110,12 +123,13 @@ model files have the triangles the race camera can never see cut out
 (`scripts/cull_hidden`, checked pixel for pixel), which takes 59% of the triangles off every frame.
 
 **Graphics selection** runs once before React requests the 3D code. The WebGL 2 probe
-uses the renderer family when available, CPU thread count, reported memory and viewport
-pixel count at the race's capped pixel ratio. These are estimates. The page never runs
+uses the renderer family when available, CPU thread count, reported memory, pointer type and the
+estimated pixel count of the race strip at the capped pixel ratio. For strips up to 400,000 pixels,
+iPhones and selected mobile GPUs get three points toward Full. The page never runs
 a benchmark or waits for slow frames to change quality.
 
-- **Full** lights live 3D models with moving point lights on recognized faster GPUs with sufficient resources.
-- **Lite** uses cached views of the cars on integrated or unrecognized GPUs and caps the
+- **Full** lights live 3D models with moving point lights when Auto scores at least four points.
+- **Lite** uses cached views of the cars on lower-scoring devices and caps the
   canvas pixel ratio at 1. The shader approximates passing lights on the cached paint.
   Each rim uses its model's measured position, size, alloy colour and spoke count.
   The spokes blur over the brake detail while the highlights stay in place.
@@ -135,7 +149,7 @@ wheel and road marking blur. At 60 FPS the shutter spans about 16.7 ms, versus 6
 
 Load `/?quality=full`, `/?quality=lite` or `/?quality=off` to compare. The old
 `/?quality=still` address opens the no-race layout. Load `/?perf=1` to see the initial
-choice and, while the race is running, FPS and draw counts in the browser console.
+choice, Auto score breakdown and, while the race is running, FPS and draw counts in the browser console.
 These counters are diagnostic only. Reload without a quality override to return to automatic selection.
 
 **The top bar.** A floating capsule of liquid glass, in the manner of iOS 26: the page shows

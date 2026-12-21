@@ -50,7 +50,7 @@ export function HomePage() {
       <Hero />
       <WhoAreWe />
       <RigsToday />
-      <Leaderboards car={garage?.[raceLeader(3, carCount) ?? 0] ?? null} />
+      <Leaderboards retryCars={cars.error ? cars.reload : null} car={garage?.[raceLeader(3, carCount) ?? 0] ?? null} />
       <BookingSteps car={garage?.[raceLeader(4, carCount) ?? 0] ?? null} />
       <StoryHud />
       <GraphicsShortcuts />

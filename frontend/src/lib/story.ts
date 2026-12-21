@@ -111,7 +111,10 @@ export function useScrollStory(carCount: number) {
       // On a phone a section is taller than the screen and the next one's top is still well
       // up it when the story moves on, so a section that has arrived stays arrived.
       carSections.forEach((el, i) => {
-        if (i === index) el.toggleAttribute('data-active', true)
+        // Reveal content as it enters, independently of which car leads. A fast
+        // swipe or a late layout change can skip the midpoint of a section.
+        const visible = boxes[i].top < scroll + viewport && boxes[i].bottom > scroll
+        if (visible || i === index) el.toggleAttribute('data-active', true)
         else if (wide.matches) el.toggleAttribute('data-active', false)
       })
       if (ending) {

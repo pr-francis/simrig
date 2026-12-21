@@ -80,6 +80,7 @@ export function Backdrop() {
           src={`/images/backdrop-${name}.webp`}
           alt=""
           decoding="async"
+          fetchPriority="low"
           draggable={false}
         />
       ))}
