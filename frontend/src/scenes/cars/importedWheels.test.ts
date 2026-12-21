@@ -50,6 +50,31 @@ test('the four bundled models keep their triangles and roll about four grounded 
         const bytes = await readFile(new URL(`../../../public/models/${file}`, import.meta.url))
         const { scene } = await loader.parseAsync(Uint8Array.from(bytes).buffer, '')
         const { url, options } = parseModelPath(`/models/${file}`)
+        const cached = adaptGltf(scene, options, null, url, false)
+        try {
+          const near = cached.car.wheels.filter(({ pivot }) => pivot.position.x < 0)
+          assert.equal(near.length, 2)
+          assert.ok(near.every(({ rim }) => rim && rim.radius > 0))
+          if (file.includes('countach')) {
+            const front = near.find(({ steers }) => steers)!
+            assert.ok(front.spin.children.length, 'steered wheels are corrected before caching')
+            const point = new Vector3()
+            let reach = 0
+            front.spin.traverse((mesh) => {
+              if (!(mesh instanceof Mesh)) return
+              for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+                mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrix)
+                reach = Math.max(reach, Math.abs(point.x))
+              }
+            })
+            assert.ok(reach < 0.2, 'front tyre stays parallel to the car')
+          } else {
+            assert.ok(near.every(({ spin }) => !spin.children.length), 'no geometry split for straight wheels')
+          }
+          assert.equal(triangleCount(cached.car.root), triangleCount(scene), 'cached cars retain their original wheels')
+        } finally {
+          cached.car.dispose()
+        }
         const { car } = adaptGltf(scene, options, null, url)
         try {
           assert.equal(car.wheels.length, 4)

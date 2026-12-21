@@ -74,6 +74,7 @@ html[data-race] .hero__copy {
   animation: hero-drift 34s var(--ease-in-out) infinite alternate;
 }
 
+.hero[data-lite] .hero__photo,
 .hero:not([data-active]) .hero__photo {
   animation-play-state: paused;
 }

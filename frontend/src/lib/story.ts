@@ -54,9 +54,9 @@ function crossing(boundaryTop: number, viewport: number): number {
 }
 
 /** How present a section is: 1 when it fills the view, falling to 0 as it enters or leaves. */
-function presence(rect: DOMRect, viewport: number) {
-  const entering = clamp((viewport - rect.top) / (viewport * 0.6))
-  const leaving = clamp(rect.bottom / (viewport * 0.6))
+function presence(top: number, bottom: number, viewport: number) {
+  const entering = clamp((viewport - top) / (viewport * 0.6))
+  const leaving = clamp(bottom / (viewport * 0.6))
   const visible = Math.min(entering, leaving)
   return { away: 1 - visible, shift: entering < leaving ? 1 : -1 }
 }
@@ -67,33 +67,43 @@ export function useScrollStory(carCount: number) {
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'))
     const carSections = sections.filter((section) => section.dataset.story !== 'end')
-    const ending = sections.find((section) => section.dataset.story === 'end') ?? null
+    const ending = sections.find((section) => section.dataset.story === 'end')
     if (!carSections.length) return
     const wide = window.matchMedia('(min-width: 64rem)')
     const root = document.documentElement
     let frame = 0
     let lastSection = -1
-    const written = sections.map(() => '')
+    const written = carSections.map(() => '')
+    // Sections stay in normal flow. Only their inner wrappers move during scroll.
+    let boxes: { top: number; bottom: number }[] = []
+    let end: number | undefined
     let raceVisibility = ''
 
     function update() {
       frame = 0
       const viewport = window.innerHeight
-      // Every box is read before anything is written. A read after a write makes the browser
-      // recalculate the page's style and layout on the spot, once per section per frame.
-      const boxes = sections.map((element) => element.getBoundingClientRect())
-      const endingTop = ending?.getBoundingClientRect().top ?? viewport
-      let section = 0
-      for (let i = 1; i < carSections.length; i++) {
-        section += crossing(boxes[sections.indexOf(carSections[i])].top, viewport)
+      const scroll = window.scrollY
+      if (!boxes.length) {
+        boxes = carSections.map((element) => {
+          const rect = element.getBoundingClientRect()
+          return { top: rect.top + scroll, bottom: rect.bottom + scroll }
+        })
+        end = ending ? ending.getBoundingClientRect().top + scroll : undefined
       }
-      sections.forEach((element, i) => {
-        const { away, shift } = presence(boxes[i], viewport)
-        const next = `${away.toFixed(3)} ${(shift * away).toFixed(3)}`
-        if (next === written[i]) return // unchanged: no style work for this section
+      const endingTop = end === undefined ? viewport : end - scroll
+      let section = 0
+      carSections.forEach((element, i) => {
+        const top = boxes[i].top - scroll
+        if (i > 0) section += crossing(top, viewport)
+        if (!wide.matches) return // Only desktop CSS uses the fade and shift.
+        const { away, shift } = presence(top, boxes[i].bottom - scroll, viewport)
+        const fade = away.toFixed(3)
+        const offset = (shift * away).toFixed(3)
+        const next = fade + ' ' + offset
+        if (next === written[i]) return
         written[i] = next
-        element.style.setProperty('--away', away.toFixed(3))
-        element.style.setProperty('--shift', (shift * away).toFixed(3))
+        element.style.setProperty('--away', fade)
+        element.style.setProperty('--shift', offset)
       })
       const index = Math.round(section)
       // The section on screen is marked, so the stylesheet can play its entrance (and rewind it
@@ -132,16 +142,20 @@ export function useScrollStory(carCount: number) {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
+    const resize = () => {
+      boxes = []
+      schedule()
+    }
     update()
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
+    window.addEventListener('resize', resize)
     // Sections grow when their data arrives, which moves every boundary below them.
-    const observer = new ResizeObserver(schedule)
-    for (const section of sections) observer.observe(section)
+    const observer = new ResizeObserver(resize)
+    for (const section of sections) observer.observe(section, { box: 'border-box' })
     return () => {
       if (frame) cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
+      window.removeEventListener('resize', resize)
       observer.disconnect()
       for (const section of sections) {
         section.style.removeProperty('--away')

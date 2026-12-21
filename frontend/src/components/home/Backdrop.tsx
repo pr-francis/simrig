@@ -6,12 +6,13 @@
  */
 import { useEffect, useRef } from 'react'
 import { story, subscribeStory } from '../../lib/story'
-import { useStore } from '../../store'
+import { lightEffects, useStore } from '../../store'
 
 // The welcome section is its own picture and has no layer here: layer j is section j + 1.
 const LAYERS = ['who', 'rigs', 'board', 'booking']
 
 export function Backdrop() {
+  const driftEnabled = useStore((state) => !lightEffects(state) && !state.reducedMotion)
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -35,7 +36,12 @@ export function Backdrop() {
       })
     }
     paint()
-    const unsubscribe = subscribeStory(paint)
+    return subscribeStory(paint)
+  }, [])
+
+  useEffect(() => {
+    const element = root.current
+    if (!element || !driftEnabled) return
 
     // The drift follows the cursor through a CSS transition, so one write a frame, rounded,
     // is all it needs: each write restarts the transition on every layer.
@@ -48,7 +54,7 @@ export function Backdrop() {
       element?.style.setProperty('--py', py)
     }
     function move(event: PointerEvent) {
-      if (event.pointerType === 'touch' || useStore.getState().reducedMotion) return
+      if (event.pointerType === 'touch' || story.section === 0) return
       const x = ((event.clientX / window.innerWidth) * 2 - 1).toFixed(3)
       const y = ((event.clientY / window.innerHeight) * 2 - 1).toFixed(3)
       if (x === px && y === py) return
@@ -59,10 +65,11 @@ export function Backdrop() {
     window.addEventListener('pointermove', move, { passive: true })
     return () => {
       if (frame) cancelAnimationFrame(frame)
-      unsubscribe()
+      element.style.removeProperty('--px')
+      element.style.removeProperty('--py')
       window.removeEventListener('pointermove', move)
     }
-  }, [])
+  }, [driftEnabled])
 
   return (
     <div id="home-backdrop" className="backdrop" ref={root} aria-hidden="true">

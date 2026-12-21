@@ -1,8 +1,8 @@
 /** The home story loads the race lineup; each section loads its own content. */
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api'
-import { useStore } from '../store'
+import { raceQuality, useStore } from '../store'
 import { useLoad, useTitle } from '../lib/hooks'
 import { raceLeader, useScrollStory } from '../lib/story'
 import { BookingSteps } from '../components/home/BookingSteps'
@@ -11,6 +11,7 @@ import { WhoAreWe } from '../components/home/WhoAreWe'
 import { Leaderboards } from '../components/home/Leaderboards'
 import { RigsToday } from '../components/home/RigsToday'
 import { HomeCursor } from '../components/home/HomeCursor'
+import { GraphicsShortcuts } from '../components/home/GraphicsShortcuts'
 import { StoryHud } from '../components/home/StoryHud'
 
 // Development only: ?cars=worst, one or empty swaps the garage's cars for test lists
@@ -24,11 +25,11 @@ export function HomePage() {
   const [params] = useSearchParams()
   const testCars = DataToggle ? params.get('cars') : null
   const garage = useStore((state) => state.garage)
-  const webgl = useStore((state) => state.webgl)
+  const raceEnabled = useStore(raceQuality) !== 'off'
   const carCount = garage?.length ?? 0
-  const showRace = webgl && (garage ? carCount > 0 : !cars.error)
+  const showRace = raceEnabled && (garage ? carCount > 0 : !cars.error)
   useScrollStory(carCount)
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-race', showRace)
     return () => { delete document.documentElement.dataset.race }
   }, [showRace])
@@ -52,6 +53,7 @@ export function HomePage() {
       <Leaderboards car={garage?.[raceLeader(3, carCount) ?? 0] ?? null} />
       <BookingSteps car={garage?.[raceLeader(4, carCount) ?? 0] ?? null} />
       <StoryHud />
+      <GraphicsShortcuts />
       <HomeCursor />
       {DataToggle && testCars ? (
         <Suspense fallback={null}>

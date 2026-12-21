@@ -21,16 +21,24 @@ function diffuser() {
 
 /** One reflection probe for the garage and the car lab. The HDR supplies fill;
  * a large overhead softbox and an offset side panel describe the body contours. */
-export function StudioLighting() {
+export function StudioLighting({ track = false }: { track?: boolean }) {
   const map = useMemo(() => diffuser(), [])
   useEffect(() => () => map.dispose(), [map])
   return (
     <Environment resolution={256} frames={1} environmentIntensity={0.9}>
-      <Environment files="/env/studio.hdr" background="only" backgroundIntensity={0.45} backgroundBlurriness={0.25} />
-      <Lightformer position={[-2.5, 5, 1.5]} scale={[9, 4]}>
-        <meshBasicMaterial color={[4, 4, 4]} map={map} transparent depthWrite={false} toneMapped={false} />
+      <Environment files="/env/studio.hdr" background="only" backgroundIntensity={track ? 0.14 : 0.45} backgroundBlurriness={0.25} />
+      {track && (
+        <>
+          {/* Dark ground and narrow trackside light banks reflected in the doors. */}
+          <Lightformer position={[0, -2, 0]} scale={[40, 40]} color="#171b24" />
+          <Lightformer position={[0, 0.9, 5]} scale={[15, 0.32]} color="#bedcff" intensity={3.6} map={map} />
+          <Lightformer position={[-5, 1.4, -2]} scale={[1.1, 4]} color="#ffbf83" intensity={4} map={map} />
+        </>
+      )}
+      <Lightformer position={[-2.5, 5, 1.5]} scale={track ? [10, 1.25] : [9, 4]}>
+        <meshBasicMaterial color={track ? [3.6, 4.1, 5] : [4, 4, 4]} map={map} transparent depthWrite={false} toneMapped={false} />
       </Lightformer>
-      <Lightformer position={[5, 2.5, -2]} scale={[7, 2.5]}>
+      <Lightformer position={[5, 2.5, -2]} scale={track ? [6, 0.7] : [7, 2.5]}>
         <meshBasicMaterial color={[2.5, 2.5, 2.5]} map={map} transparent depthWrite={false} toneMapped={false} />
       </Lightformer>
     </Environment>

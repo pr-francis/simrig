@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { api } from '../api'
 import { refractionMap } from '../lib/glassMap'
 import { useMediaQuery } from '../lib/hooks'
-import { useStore } from '../store'
+import { lightEffects, useStore } from '../store'
 import { Notice } from './Notice'
 import { Odometer } from './Odometer'
 
@@ -44,6 +44,7 @@ function glassMode(): GlassMode | null {
 
 export function Header() {
   const user = useStore((state) => state.user)
+  const lite = useStore(lightEffects)
   const phone = useMediaQuery('(max-width: 48rem)')
   const location = useLocation()
   const bar = useRef<HTMLElement>(null)
@@ -97,7 +98,7 @@ export function Header() {
   useEffect(() => {
     const element = bar.current
     const image = refraction.current
-    const mode = glassMode()
+    const mode = lite ? null : glassMode()
     if (!element || !image || !mode) return
     const canvas = document.createElement('canvas')
     let frame = 0
@@ -174,7 +175,7 @@ export function Header() {
       window.removeEventListener('resize', measure)
       delete element.dataset.glass
     }
-  }, [])
+  }, [lite])
 
   // One red marker under the current page's link. It slides to the next link on navigation,
   // and is hidden on pages that have no link (home, 404). Its place is measured, then handed
@@ -283,7 +284,7 @@ export function Header() {
           </feComponentTransfer>
         </filter>
       </svg>
-      <header className="site-header" ref={bar} onPointerMove={moveGlint}>
+      <header className="site-header" ref={bar} data-lite={lite || undefined} onPointerMove={lite ? undefined : moveGlint}>
         <span className="glass-mirror" ref={mirror} aria-hidden="true" />
         <span className="glass-tint" aria-hidden="true" />
         <NavLink to="/" className="wordmark" aria-label="SimRig home">
@@ -321,11 +322,12 @@ function resetClosingPhoto(event: PointerEvent<HTMLElement>) {
 export function Footer() {
   const location = useLocation()
   const closing = location.pathname === '/'
+  const lite = useStore(lightEffects)
   return (
     <footer
       className={closing ? 'site-footer closing' : 'site-footer'}
       data-story={closing ? 'end' : undefined}
-      onPointerMove={closing ? panClosingPhoto : undefined}
+      onPointerMove={closing && !lite ? panClosingPhoto : undefined}
       onPointerLeave={closing ? resetClosingPhoto : undefined}
     >
       <div className="wrap">

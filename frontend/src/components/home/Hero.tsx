@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { useStore } from '../../store'
+import { lightEffects, useStore } from '../../store'
 import { SplitText } from '../SplitText'
 
 const LIGHTS = [0, 1, 2, 3, 4]
@@ -16,6 +16,7 @@ const LIGHTS_OUT_MS = 1150 // the five lights come on over 850 ms, hold, then go
 const SETTLED_MS = 1800 // after the headline has risen, its mask comes off so letters can lift
 
 export function Hero() {
+  const lite = useStore(lightEffects)
   const reduced = useStore((state) => state.reducedMotion)
   const heroRef = useRef<HTMLElement>(null)
   const photoRef = useRef<HTMLDivElement>(null)
@@ -54,10 +55,10 @@ export function Hero() {
     const hero = heroRef.current
     const photo = photoRef.current
     const glow = glowRef.current
-    if (!hero || !photo || !glow || reduced || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    if (!hero || !photo || !glow || lite || reduced || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const letters = Array.from(hero.querySelectorAll<HTMLElement>('.split__char[data-prox]'))
     // Where each letter's middle is inside the hero, measured once the headline has settled
-    // (and again if the window changes), so a pointer move reads the layout only once.
+    // (and again if the window changes). The hero starts at the document origin.
     let centres: { x: number; y: number }[] | null = null
     function measure() {
       if (!hero) return
@@ -71,13 +72,16 @@ export function Hero() {
         return { x: at.left + at.width / 2 - origin.left, y: at.top + at.height / 2 - origin.top }
       })
     }
-    const forget = () => {
-      centres = null
-    }
     const target = { x: 0.5, y: 0.5 }
     const current = { x: 0.5, y: 0.5 }
     let width = hero.clientWidth
     let height = hero.clientHeight
+    const observer = new ResizeObserver(() => {
+      width = hero.clientWidth
+      height = hero.clientHeight
+      centres = null
+    })
+    observer.observe(hero)
     let frame = 0
 
     function draw() {
@@ -93,21 +97,20 @@ export function Hero() {
     }
     function move(event: PointerEvent) {
       if (!hero || !glow || event.pointerType === 'touch') return
-      const box = hero.getBoundingClientRect()
-      const inside = box.bottom > 0 && box.top < window.innerHeight
-      glow.style.opacity = inside ? '1' : '0'
-      if (!inside) return
-      width = box.width
-      height = box.height
-      target.x = (event.clientX - box.left) / box.width
-      target.y = (event.clientY - box.top) / box.height
+      if (event.pageY >= height) {
+        glow.style.opacity = '0'
+        return
+      }
+      glow.style.opacity = '1'
+      target.x = event.pageX / width
+      target.y = event.pageY / height
       if (!frame) frame = requestAnimationFrame(draw)
       if (!settledRef.current) return
       if (!centres) measure()
       letters.forEach((letter, index) => {
         const at = centres?.[index]
         if (!at) return
-        const distance = Math.hypot(event.clientX - box.left - at.x, event.clientY - box.top - at.y)
+        const distance = Math.hypot(event.pageX - at.x, event.pageY - at.y)
         const lift = Math.max(0, 1 - distance / 190)
         letter.style.translate = lift ? `0 ${(-lift * 0.12).toFixed(3)}em` : ''
         letter.style.scale = lift ? String(1 + lift * 0.07) : ''
@@ -121,12 +124,11 @@ export function Hero() {
       }
     }
     window.addEventListener('pointermove', move, { passive: true })
-    window.addEventListener('resize', forget)
     document.documentElement.addEventListener('pointerleave', leave)
     return () => {
       if (frame) cancelAnimationFrame(frame)
       window.removeEventListener('pointermove', move)
-      window.removeEventListener('resize', forget)
+      observer.disconnect()
       document.documentElement.removeEventListener('pointerleave', leave)
       // Leave nothing behind if the effect stops (reduced motion turned on mid-visit).
       photo.style.transform = ''
@@ -136,13 +138,14 @@ export function Hero() {
         letter.style.scale = ''
       }
     }
-  }, [reduced])
+  }, [lite, reduced])
 
   return (
     <section
       className="hero"
       id="top"
       data-story
+      data-lite={lite || undefined}
       data-go={go ? '' : undefined}
       data-settled={settled ? '' : undefined}
       ref={heroRef}

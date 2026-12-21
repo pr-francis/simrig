@@ -164,7 +164,9 @@ function biggestParts(root: Object3D, count: number): string[] {
  * Fit a loaded model to the garage. initialPaint, when given, is the colour the swatches
  * have chosen for this car, so the model first draws in it rather than in its own paint.
  */
-export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint: string | null = null, url = ''): AdaptedModel {
+export function adaptGltf(
+  source: Object3D, options: ModelOptions, initialPaint: string | null = null, url = '', animateWheels = true,
+): AdaptedModel {
   const model = source.clone(true)
   const lines: string[] = []
 
@@ -281,7 +283,13 @@ export function adaptGltf(source: Object3D, options: ModelOptions, initialPaint:
   body.add(model)
   root.add(body)
   const wheelGeometry: BufferGeometry[] = []
-  const wheels = rigImportedWheels(body, model, url, wheelGeometry)
+  const wheels = rigImportedWheels(body, model, url, wheelGeometry, animateWheels)
+  // The animated wheel pivots live outside the imported model. Its remaining
+  // nodes keep their fitted local transforms as the parent moves down the road.
+  model.traverse((node) => {
+    if (node.matrixAutoUpdate) node.updateMatrix()
+    node.matrixAutoUpdate = false
+  })
   if (wheels.length) lines.push(`rigged ${wheels.length} rolling wheels`)
 
   const colours = { primary: shared, secondary: new Color(), accent: new Color() }

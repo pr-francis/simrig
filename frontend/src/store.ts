@@ -4,21 +4,10 @@
  */
 import { create } from 'zustand'
 import type { Car, User } from './api'
+import { initialQuality, type Quality } from './lib/quality'
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-export function detectWebGL(): boolean {
-  try {
-    const canvas = document.createElement('canvas')
-    const context = canvas.getContext('webgl2') ?? canvas.getContext('webgl')
-    // Hand the probe context back at once; browsers cap how many can be alive.
-    context?.getExtension('WEBGL_lose_context')?.loseContext()
-    return context !== null
-  } catch {
-    return false
-  }
 }
 
 interface AppState {
@@ -29,8 +18,7 @@ interface AppState {
   reducedMotion: boolean
   setReducedMotion: (value: boolean) => void
 
-  /** false when WebGL is missing or the 3D scene failed; pages show the poster instead */
-  webgl: boolean
+  quality: Quality
   disableWebGL: () => void
 
   /** cars in the home-page race, in the order of the cars table */
@@ -55,6 +43,14 @@ interface AppState {
 
 }
 
+export const raceQuality = (state: AppState) => state.reducedMotion ? 'off' : state.quality
+export const lightEffects = (state: AppState) => raceQuality(state) !== 'full'
+
+const quality = initialQuality()
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('perf')) {
+  console.info(`[SimRig perf] Initial quality: ${prefersReducedMotion() ? 'off (reduced motion)' : quality}`)
+}
+
 export const useStore = create<AppState>()((set) => ({
   user: null,
   setUser: (user) => set({ user: user ?? false }),
@@ -62,8 +58,8 @@ export const useStore = create<AppState>()((set) => ({
   reducedMotion: prefersReducedMotion(),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
 
-  webgl: typeof document !== 'undefined' ? detectWebGL() : false,
-  disableWebGL: () => set({ webgl: false }),
+  quality,
+  disableWebGL: () => set({ quality: 'off' }),
 
   garage: null,
   setGarage: (cars) =>

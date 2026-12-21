@@ -62,7 +62,7 @@ notch and the home indicator.
 | --- | --- | --- | --- |
 | ![Home on a phone](docs/evidence/ui/home-390.png) | ![Today's rigs on the home page, on a phone](docs/evidence/ui/home-race-390.png) | ![Booking on a phone](docs/evidence/ui/j2-201-booked-390.png) | ![Staff page on a phone](docs/evidence/ui/staff-after-lap-390.png) |
 
-Without WebGL the home page keeps its pictures and loses only the race
+Without WebGL 2 the home page keeps its pictures, simplifies the header and hides the race
 ([1440 px](docs/evidence/ui/home-no-webgl-1440.png), [390 px](docs/evidence/ui/home-no-webgl-390.png)).
 Every page respects reduced motion.
 
@@ -102,10 +102,41 @@ The full API with request and response shapes is in [docs/API.md](docs/API.md).
 ## Details worth a look
 
 **The race.** The cars are real models (see Credits) fitted to the road by
-`frontend/src/scenes/cars/gltf.ts`; their wheels roll at road speed, with a rim blur at speed
-and tail-light streaks when a car overtakes. The race renders only while it is on screen. The
+`frontend/src/scenes/cars/gltf.ts`. Their wheels roll at road speed and tail-light streaks
+lengthen during overtakes. A shared reflection probe lights the paint and glass. The lamps
+move with the road, and tyre contact shadows follow each model's axle positions.
+The race renders only while it is on screen. The
 model files have the triangles the race camera can never see cut out
 (`scripts/cull_hidden`, checked pixel for pixel), which takes 59% of the triangles off every frame.
+
+**Graphics selection** runs once before React requests the 3D code. The WebGL 2 probe
+uses the renderer family when available, CPU thread count, reported memory and viewport
+pixel count at the race's capped pixel ratio. These are estimates. The page never runs
+a benchmark or waits for slow frames to change quality.
+
+- **Full** lights live 3D models with moving point lights on recognized faster GPUs with sufficient resources.
+- **Lite** uses cached views of the cars on integrated or unrecognized GPUs and caps the
+  canvas pixel ratio at 1. The shader approximates passing lights on the cached paint.
+  Each rim uses its model's measured position, size, alloy colour and spoke count.
+  The spokes blur over the brake detail while the highlights stay in place.
+  Overtaking, car clicks and paint changes work without glass refraction or photo parallax.
+- **Off** skips the scene code, models and lighting on software renderers, devices with
+  very limited resources, or when WebGL 2 is unavailable. Reduced motion also uses this
+  layout. The pictures, booking links, section navigation and leaderboards remain.
+
+On the home page, use the top-row keys **Shift+1** for Auto, **Shift+2** for Full,
+**Shift+3** for Lite and **Shift+4** for None. A brief label shows the selection and
+the effective mode. Auto clears the URL override and runs the hardware check again.
+The track and cars fade in together after their first complete frame.
+
+The startup rules live in `frontend/src/lib/quality.ts`. In both race modes,
+`frontend/src/scenes/race/wheelMotion.ts` smooths the time between frames to set
+wheel and road marking blur. At 60 FPS the shutter spans about 16.7 ms, versus 6.9 ms at 144 FPS.
+
+Load `/?quality=full`, `/?quality=lite` or `/?quality=off` to compare. The old
+`/?quality=still` address opens the no-race layout. Load `/?perf=1` to see the initial
+choice and, while the race is running, FPS and draw counts in the browser console.
+These counters are diagnostic only. Reload without a quality override to return to automatic selection.
 
 **The top bar.** A floating capsule of liquid glass, in the manner of iOS 26: the page shows
 through it blurred and brighter, with a bright top edge, a rim that catches the light, a
@@ -124,7 +155,7 @@ The tab icon is an "SR" monogram drawn as paths in `frontend/public/favicon.svg`
 
 ```bash
 .venv/bin/python -m pytest          # the API (Windows: .venv\Scripts\python -m pytest)
-npm --prefix frontend test          # date handling, the race order and the car model adapter
+npm --prefix frontend test          # date handling, race order, adaptive graphics and car models
 npm --prefix frontend run lint      # oxlint
 npm --prefix frontend run build     # type-checks and builds
 ```

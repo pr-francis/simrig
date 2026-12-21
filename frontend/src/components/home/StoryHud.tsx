@@ -1,7 +1,7 @@
 /** Section navigation and paint controls for the race leader. */
 import { useEffect, useRef } from 'react'
 import { story, subscribeStory } from '../../lib/story'
-import { useStore } from '../../store'
+import { raceQuality, useStore } from '../../store'
 import { Swatches } from '../Garage'
 
 const SECTIONS = [
@@ -35,7 +35,7 @@ export function StoryHud() {
   const garage = useStore((state) => state.garage)
   const carId = useStore((state) => state.carId)
   const storyIndex = useStore((state) => state.storyIndex)
-  const webgl = useStore((state) => state.webgl)
+  const raceEnabled = useStore(raceQuality) !== 'off'
   const reducedMotion = useStore((state) => state.reducedMotion)
   const car = garage?.find((c) => c.id === carId) ?? null
 
@@ -60,7 +60,7 @@ export function StoryHud() {
           />
         ))}
       </nav>
-      {webgl && car ? (
+      {raceEnabled && car ? (
         <div className="story-hud__car" key={car.id}>
           <p className="story-hud__label">Race leader</p>
           <p className="story-hud__name">{car.name}</p>

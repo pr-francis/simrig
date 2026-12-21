@@ -444,6 +444,13 @@ html.m-enter .wordmark__lights span:nth-child(5) { animation-delay: 360ms; }
   }
 }
 
+/* Avoid both the live refraction and the CSS blur on slower devices. */
+.site-header[data-lite],
+.site-header[data-lite][data-scrolled] {
+  backdrop-filter: none;
+  background-color: color-mix(in srgb, var(--color-pit) 90%, transparent);
+}
+
 /* Anyone who asks for less transparency gets a plain pane: no blur, no bending, a solid fill. */
 @media (prefers-reduced-transparency: reduce) {
   .site-header,

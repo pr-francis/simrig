@@ -29,23 +29,25 @@ class SceneErrorBoundary extends Component<{ onError: () => void; children: Reac
 
 export default function SceneCanvas({ sceneKey }: { sceneKey: SceneKey | null }) {
   const disableWebGL = useStore((state) => state.disableWebGL)
+  const quality = useStore((state) => state.quality)
   const Scene = sceneKey ? scenes[sceneKey] : null
   const active = Scene !== null
 
   return (
-    <div id="scene-layer" className="scene-layer" data-active={active} aria-hidden="true">
+    <div id="scene-layer" className="scene-layer" data-active={active} data-quality={quality} aria-hidden="true">
       <SceneErrorBoundary onError={disableWebGL}>
         <Canvas
           frameloop={active ? 'demand' : 'never'}
-          dpr={[1, 1.5]}
+          dpr={quality === 'full' ? [1, 1.5] : 1}
           orthographic
           camera={{ near: 0.1, far: 100 }}
           // Neutral tone mapping keeps car paint's hue, where the default bleaches bright colours.
-          gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
+          gl={{ antialias: quality === 'full', powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', (event) => {
               event.preventDefault()
-              disableWebGL()
+              // A removed canvas can emit this during intentional teardown.
+              if (gl.domElement.isConnected) disableWebGL()
             })
           }}
         >

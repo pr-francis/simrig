@@ -31,5 +31,20 @@ export function finishModelPaint(material: MeshStandardMaterial, finish: PaintFi
   } else {
     physical.clearcoatRoughness = Math.max(physical.clearcoatRoughness, layers.clearcoatRoughness)
   }
+  // The probe's bright panels describe reflections. Reduce their diffuse
+  // contribution on panels facing the dark track, particularly near the sills.
+  // The fitted car sits at y=0 in both the race and the Lite capture scene.
+  physical.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', /* glsl */ `
+      #include <aomap_fragment>
+      vec3 up = viewMatrix[1].xyz;
+      float elevation = cameraPosition.y - dot(vViewPosition, up);
+      float sky = smoothstep(-.45, .93, dot(geometryNormal, up));
+      float clearance = smoothstep(.08, .65, elevation);
+      reflectedLight.indirectDiffuse *= (.12 + .43 * sky) * (.38 + .62 * clearance);
+      reflectedLight.indirectSpecular *= .55 + .45 * clearance;
+    `)
+  }
+  physical.customProgramCacheKey = () => 'race:paint-ground-v1'
   return physical
 }

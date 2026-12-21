@@ -50,7 +50,7 @@ export function HomeCursor() {
       if (!frame) frame = requestAnimationFrame(draw)
       over = event.target as Element | null
       show()
-      element.dataset.shown = ''
+      if (element.dataset.shown === undefined) element.dataset.shown = ''
     }
     const marks = new MutationObserver(show)
     marks.observe(document.documentElement, { attributes: true, attributeFilter: ['data-car'] })

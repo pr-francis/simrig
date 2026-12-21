@@ -66,3 +66,33 @@ html[data-race] {
     transition: none;
   }
 }
+
+/* Keep scroll-controlled opacity on the parent independent of the entrance. */
+.scene-layer canvas {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.scene-layer canvas[data-ready] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 650ms ease-out, transform 800ms cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-layer canvas[data-ready] { transition: none; }
+}
+
+.graphics-notice:not(:empty) {
+  position: fixed;
+  top: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: calc(var(--layer-header) + 1);
+  padding: .6rem 1rem;
+  border: 1px solid #ffffff38;
+  border-left: 3px solid #ff2828;
+  background: #090b10ed;
+  color: white;
+  font: 600 .8rem var(--font-time);
+  white-space: nowrap;
+  pointer-events: none;
+}

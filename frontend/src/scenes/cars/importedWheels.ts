@@ -175,7 +175,7 @@ function splitPart(mesh: Mesh, canonical: Matrix4, kind: Part, axles: [Axle, Axl
  * materials, and the brake calipers can steer with the hub without rolling with the rim.
  */
 export function rigImportedWheels(
-  body: Group, model: Object3D, url: string, owned: BufferGeometry[],
+  body: Group, model: Object3D, url: string, owned: BufferGeometry[], animate = true,
 ): WheelRig[] {
   const profile = profiles[url]
   if (!profile) return []
@@ -207,6 +207,10 @@ export function rigImportedWheels(
     }
     return { pivot, spin, fixed, toPivot, rim, radius: axle.radius * scale, steers: i === 1 }
   }))
+
+  // Lite needs the rim positions, but only a model authored with steering
+  // lock (the Countach) needs its wheel geometry separated and straightened.
+  if (!animate && !profile.axles.some((axle) => axle.straighten)) return wheels
 
   // Collect before editing the graph. Skip unfamiliar or skinned assets rather than moving their body parts.
   const sources: { mesh: Mesh; kind: Part }[] = []

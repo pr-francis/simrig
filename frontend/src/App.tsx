@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { api } from './api'
-import { useStore } from './store'
+import { raceQuality, useStore } from './store'
 import { Footer, Header } from './components/Header'
 import { RequireRole } from './components/bits'
 import { sceneFor } from './scenes/registry'
@@ -70,7 +70,8 @@ export default function App() {
 
   const location = useLocation()
   const sceneKey = sceneFor(location.pathname)
-  const webgl = useStore((state) => state.webgl)
+  const quality = useStore(raceQuality)
+  const raceEnabled = quality !== 'off'
 
   // The canvas mounts with the first scene route and then stays for the session.
   const wantsCanvas = sceneKey !== null
@@ -84,12 +85,12 @@ export default function App() {
       </a>
       <Header />
       {sceneKey === 'home' ? <Backdrop /> : <div id="page-backdrop" className="page-backdrop" aria-hidden="true" />}
-      {webgl && canvasMounted ? (
+      {raceEnabled && canvasMounted ? (
         <Suspense fallback={null}>
-          <SceneCanvas sceneKey={sceneKey} />
+          <SceneCanvas key={quality} sceneKey={sceneKey} />
         </Suspense>
       ) : null}
-      <main id="main" ref={mainRef} data-3d={sceneKey ?? undefined} data-webgl={String(webgl)}>
+      <main id="main" ref={mainRef} data-3d={sceneKey ?? undefined} data-webgl={String(raceEnabled)} data-quality={quality}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/rigs" element={<RigsPage />} />
